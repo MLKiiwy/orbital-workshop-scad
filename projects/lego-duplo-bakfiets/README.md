@@ -51,12 +51,12 @@ lays all five pieces out flat in print orientation, and `"assembled"` is the sho
 
 | Part | | Feature | What it is |
 |---|---|---|---|
-| **F** Frame | F1 | beam | The flat spine, one DUPLO plate thick, chamfered onto the bed |
+| **F** Frame | F1 | beam | The flat spine, one DUPLO plate thick, exactly as wide as the forks |
 | | F2 | cargo deck | 2x2 DUPLO studs up — **B3** clicks onto this |
 | | F3 | rider stand | A stud per foot, one DUPLO pitch apart, with a wall to straddle |
 | | F4 | rear rack | Two studs over the back wheel, on flared side stays (`rear_rack`) |
 | | F5 | steering | Column, handlebar fan with its triangular hole, and the grips |
-| | F6 | fork legs | One cheek each side of each wheel, mirrored about the midplane |
+| | F6 | fork legs | One cheek each side of each wheel; a deep haunch carries the load into F1 |
 | | F7 | dropouts | Axle hole + pinch neck + lead-in slot, cut in the right cheek only |
 | | F8 | kickstand | Optional parking stub, foot coplanar with the frame (`kickstand`) |
 | **B** Cargo box | B1 | shell | The flared walls — vertical at the back, leaning out at the front |
@@ -275,7 +275,8 @@ and it needs no support. `bar_hole_w = 0` leaves the fan solid.
 | | Assembled envelope | 170 x 45.8 x 69.2 mm (the tent is the widest part) |
 | | Wheelbase | 128 mm |
 | **W** | Wheel | 42 mm diameter, 12 mm tread, centred on the bike midplane |
-| **F6** | Fork | cheeks at +/-6.9 to +/-10.9 mm, 4 mm thick each |
+| **F6** | Fork | cheeks at +/-6.9 to +/-10.9 mm, 4 mm thick each, flush with the beam |
+| **F6** | Fork root | 79 mm2 minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.0 mm clear of the column |
 | **F4** | Rear rack | centred on the rear axle, two studs 16 mm apart, clears the tyre by 3 mm |
 | **F5** | Handlebar | 42 mm wide, about the width of the cargo box |
@@ -283,8 +284,8 @@ and it needs no support. `bar_hole_w = 0` leaves the fan solid.
 | **T** | Headroom under the tent | 44 mm above the box floor |
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
 | | Print plate | 229.6 x 95.8 x 52.6 mm, all five pieces at once |
-| | Solid volume | F 42.2, B 15.0, T 10.1, W 8.3 cm3 each |
-| | Mass (upper bound, solid x 1.27) | ~107 g for all 5 pieces; far less at 15% infill |
+| | Solid volume | F 44.8, B 15.0, T 10.1, W 8.3 cm3 each |
+| | Mass (upper bound, solid x 1.27) | ~110 g for all 5 pieces; far less at 15% infill |
 
 ## Why
 
@@ -308,10 +309,46 @@ Each wheel sits in a **symmetric fork**, centred on the bike's midplane with a c
 each side. Only the right-hand cheek is cut; the left one stays solid and stops the wheel
 tilting under a sideways shove.
 
-**Both forks are slim legs**, not slabs: a low run along the beam, a foot wide enough to
-straddle the dropout, and a triangular lightening window (apex up, so its ceiling is two
-45-degree slopes and it still needs no support). Keeping the front one low is what lets
-the cargo box lean out over the front wheel. `fork_window = false` fills them back in.
+**Both forks are legs, not slabs**: a low run along the beam, a haunch climbing to the
+arch over the axle, and a foot wide enough to straddle the dropout. Keeping them clear of
+the box is what lets the cargo box lean out over the front wheel.
+
+### F1 + F6 — the fork root
+
+Everything the wheels do to this bike arrives at the frame through the short stretch of
+fork leg between the axle and the end of the beam, so that is the piece that decides
+whether it survives a toddler. Measured as cross-sectional area along the bike, the first
+version collapsed there:
+
+| x, mm (from the rear axle) | 16 | 17 | 18 | 20 | 22 | **24** |
+|---|---|---|---|---|---|---|
+| area, first version | 65.6 | 35.7 | 35.7 | 51.5 | 76.8 | **334.9** |
+| area, now | 117.1 | 83.3 | **79.3** | 87.2 | 110.5 | **351.6** |
+
+Two 4 x 9.6 mm fins is 76.8 mm² of material, and the lightening window was eating **half
+of that** at the worst section — then the beam started and the area jumped 4.4x in one
+step. Three things fix it:
+
+- **The cheeks are flush with the beam.** `beam_w` is 22 mm against cheeks that span
+  21.8 mm, so the fork legs are the beam's own outer edges rather than fins standing
+  0.9 mm proud of a narrower beam. `beam_w >= 2 * fork_y1` is asserted.
+- **Each leg leaves the beam as a deep haunch.** Its top edge climbs in one straight line
+  from the beam's top surface to the arch over the axle, instead of running flat and then
+  jumping. Nothing sits outboard of the tyre, so that depth is free — it costs 2.7 cm³ of
+  filament across the whole frame. The section is 160 mm² at the arch against 77 mm² where
+  it meets the beam.
+- **The window moved up out of the way** and shrank, so it sits in the haunch rather than
+  across the full-depth band at beam height. `fork_window = false` still fills both in.
+
+The worst section is now **79.3 mm²** at both ends, 2.2x the old 35.7 mm²; because the
+material also moved to the extremes of a deeper section, bending strength at that station
+is about 2.4x better. Both ends of the beam now stop the same distance from their tyre,
+so the two fork roots are equally strong — the front one used to be 1 mm shorter.
+
+Finally, the corner where the beam's end face meets the inside of a cheek is a square
+reentrant notch sitting directly in the load path, which is exactly where a crack starts.
+It gets a 2 mm fillet (`fork_fillet`), asserted not to reach off the end of the beam into
+the tyre.
 
 The right cheek is a real **bicycle dropout** — an axle hole with a slot running down out
 of its bottom edge, and a **neck** between them that is deliberately narrower than the
@@ -376,7 +413,7 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | **Bike** | | |
 | `wheelbase` | `128` | Distance from rear axle to front axle, mm |
 | `ground_clearance` | `4` | Gap between the underside of the frame and the ground, mm |
-| `beam_w` | `20` | Width of the main frame beam (Y), mm |
+| `beam_w` | `22` | Width of the main frame beam (Y), mm. Must be at least as wide as the fork cheeks (2 x `fork_y1`, 21.8 mm at the defaults), asserted, so the cheeks are the beam's own outer edges. |
 | `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
 | `bar_x` | `43` | X position of the handlebar, mm |
 | `bar_z` | `52` | Height of the handlebar above the ground, mm |
@@ -409,13 +446,14 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | `web_t` | `2.4` | Thickness of the wheel web, mm |
 | `spoke_holes` | `6` | Number of lightening holes in the web |
 | `spoke_hole_d` | `7` | Diameter of each lightening hole, mm |
-| **Axle snap fit** | | |
+| **Fork and axle snap fit** | | |
 | `axle_d` | `6` | Diameter of the wheel's snap peg, mm |
 | `axle_hole_d` | `6.3` | Diameter of the hole in the frame the peg snaps through, mm |
 | `barb_d` | `7.6` | Diameter of the retaining barb at the tip of the peg, mm. Its underside is a flat shelf, so once it is through the cheek the wheel cannot be pulled back off. |
 | `barb_cone_h` | `1.4` | Length of the barb's lead-in cone, mm |
-| `fork_window` | `true` | Cut a lightening window in each front fork leg |
+| `fork_window` | `true` | Cut a lightening window in each fork leg |
 | `cheek_t` | `4` | Thickness of each fork cheek, mm |
+| `fork_fillet` | `2` | Radius of the fillet in the corner where the beam's end meets the inside of a fork cheek, mm. That corner is the most loaded notch on the frame. 0 leaves it square. |
 | `fork_gap` | `0.3` | Axial gap between the wheel hub and each fork cheek, mm |
 | `dropout_pinch` | `0.3` | How much the dropout slot narrows at its neck, so the axle snaps in and stays, mm |
 | `dropout_neck_h` | `1.6` | Height of that neck, mm. Taller = harder to press in, harder to ever come out. |
@@ -502,6 +540,7 @@ print:
 | Figure's feet will not reach the studs | Adjust `rider_z`; the stud spacing is fixed to the DUPLO pitch |
 | Wheel wobbles on its axle | Lower `axle_hole_d` toward `axle_d` |
 | Peg petals snapped on assembly | Raise `slot_depth` or lower `barb_d` |
+| A fork leg cracked where it meets the beam | `fork_window = false`, raise `cheek_t` (and `beam_w` with it), or raise `fork_fillet` |
 
 ## Export
 
