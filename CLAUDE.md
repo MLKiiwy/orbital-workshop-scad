@@ -6,6 +6,14 @@ Monorepo of parametric OpenSCAD models for 3D printing. License: CC BY-NC-SA 4.0
 - One directory per project: `projects/<kebab-case-name>/` containing
   - `README.md` — what we build and **why**, parameters, print settings, hardware (BOM), status. Start from `projects/_template/README.md`.
   - `<kebab-case-name>.scad` — main model (extra `.scad` parts allowed for multi-part builds).
+    A model with several printed parts may split its geometry into `parts/<part>.scad`, one
+    file per part, each with the standard two-line header. The main model keeps **all**
+    Customizer parameters (OpenSCAD's Customizer only reads the root file) and pulls the
+    part files in with `include`, so they resolve the parameters from its scope; each part
+    file owns its own derived values, `assert()`s and `echo` lines. Such a part file renders
+    nothing on its own, and `scripts/validate.sh` resolves it to the main model that
+    includes it. Give every part a short name used in the `part=` choice, the filename, the
+    module name and the README's part table.
   - `exports/` — generated STL/3MF, git-ignored. Never commit exports.
 - Shared libraries live in `libs/` as git submodules. Project-shared helper modules go in `libs/common/` if they ever emerge.
 - When a project is added, add a row to the Projects table in the root `README.md`.

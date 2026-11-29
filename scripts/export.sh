@@ -3,6 +3,8 @@
 # Usage: scripts/export.sh <file.scad> [3mf|stl|png] [-D name=value ...]
 # 3MF exports pass -D use_colors=false first, so preview colors do not turn
 # into separate filaments in the slicer; add -D use_colors=true to keep them.
+# A -D part=<name> is reflected in the output filename (<model>-<part>.<fmt>),
+# so exporting a multi-part model one piece at a time keeps every piece.
 # SPDX-License-Identifier: CC-BY-NC-SA-4.0
 set -eu
 
@@ -24,7 +26,22 @@ if [ -z "$bin" ]; then "$ROOT/scripts/check-openscad.sh"; exit 1; fi
 dir="$(cd "$(dirname "$src")" && pwd)"
 name="$(basename "$src" .scad)"
 mkdir -p "$dir/exports"
-out="$dir/exports/$name.$fmt"
+
+# Name the file after the piece whenever the model's `part` parameter is given, so
+# exporting the pieces of one model in turn does not overwrite a single file. As in
+# OpenSCAD itself, the last -D wins.
+suffix=""
+prev=""
+for arg in "$@"; do
+  val=""
+  case "$arg" in
+    -Dpart=*) val="${arg#-Dpart=}" ;;
+    part=*)   [ "$prev" = "-D" ] && val="${arg#part=}" ;;
+  esac
+  [ -n "$val" ] && suffix="-$(printf '%s' "$val" | tr -d "\"'" | sed 's/[^A-Za-z0-9._-]/-/g')"
+  prev="$arg"
+done
+out="$dir/exports/$name$suffix.$fmt"
 
 # Prefer the Manifold backend when supported (much faster).
 backend=()
