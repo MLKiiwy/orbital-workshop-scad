@@ -58,8 +58,10 @@ fn_render  = 128; // [64:8:256]
 wheelbase        = 128; // [80:1:140]
 // Gap between the underside of the frame and the ground, mm
 ground_clearance = 4;   // [2:0.5:10]
-// Width of the main frame beam (Y), mm
-beam_w     = 20;        // [10:1:28]
+// Width of the main frame beam (Y), mm. Must be at least as wide as the fork cheeks
+// (2 x fork_y1 = 21.8 mm at the defaults) so the cheeks are the beam's own outer edges
+// and not fins standing proud of it.
+beam_w     = 22;        // [10:1:28]
 // X position of the centre of the 2x2 cargo-box mounting deck, mm
 deck_x     = 70;        // [40:1:80]
 // X position of the handlebar, mm
@@ -125,7 +127,7 @@ spoke_holes  = 6;   // [0:1:12]
 // Diameter of each lightening hole, mm
 spoke_hole_d = 7;   // [3:0.5:9]
 
-/* [Axle snap fit] */
+/* [Fork and axle snap fit] */
 // Diameter of the wheel's snap peg, mm
 axle_d         = 6;   // [4:0.1:10]
 // Diameter of the hole in the frame the peg snaps through, mm
@@ -135,10 +137,13 @@ axle_hole_d    = 6.3; // [4:0.1:11]
 barb_d         = 7.6; // [5:0.1:12]
 // Length of the barb's lead-in cone, mm
 barb_cone_h    = 1.4; // [0.6:0.1:3]
-// Cut a lightening window in each front fork leg
+// Cut a lightening window in each fork leg
 fork_window    = true;
 // Thickness of each fork cheek, mm
 cheek_t        = 4;   // [3:0.2:8]
+// Radius of the fillet in the corner where the beam's end meets the inside of a fork
+// cheek, mm. That corner is the most loaded notch on the frame. 0 leaves it square.
+fork_fillet    = 2;   // [0:0.1:4]
 // Axial gap between the wheel hub and each fork cheek, mm
 fork_gap       = 0.3; // [0.15:0.05:1]
 // How much the dropout slot narrows at its neck, so the axle snaps in and stays, mm

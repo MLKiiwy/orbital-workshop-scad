@@ -37,8 +37,22 @@ fork_tail = 8;
 // tent have to clear, not the tube.
 grip_d = tube_d * 1.15;
 
-beam_x0 = ceil(wheel_d / 2) + 2;
-beam_x1 = wheelbase - ceil(wheel_d / 2) - 1;
+// The beam stops this far short of each tyre's outermost radius. Both ends use the same
+// gap, so the frame is symmetric and the two fork roots are equally strong.
+beam_end_gap = 2;
+beam_x0      = ceil(wheel_d / 2) + beam_end_gap;
+beam_x1      = wheelbase - ceil(wheel_d / 2) - beam_end_gap;
+
+// How far a tyre reaches along X at the height of the beam's top surface. The beam stops
+// short of this, and the root fillet has to stop short of it too.
+tyre_reach = sqrt(pow(axle_z, 2) - pow(axle_z - beam_z1, 2));
+
+// Where each fork leg stops once it has run back along the beam. From here the leg's top
+// edge climbs in one straight line to the arch over the axle, so the wheel load reaches
+// the beam through a deep haunch instead of a flat 9.6 mm stub. Nothing sits outboard of
+// the tyre, so that depth costs only a little filament.
+fork_root_r = beam_x0 + 6; // rear leg, inboard end
+fork_root_f = beam_x1 - 6; // front leg, inboard end
 
 // printed extents of the frame, used by the print-plate layout
 // The rack reaches further back than the fork does once rack_len grows, so it, not the
@@ -49,6 +63,14 @@ frame_y_half = max(beam_w / 2, fork_y1, bar_w / 2, rider_w / 2, rack_w / 2, kick
 
 // --- validation ------------------------------------------------------
 assert(axle_z > ground_clearance, "wheel radius must exceed ground_clearance");
+assert(
+    beam_w >= 2 * fork_y1,
+    "beam_w is narrower than the fork cheeks, which would leave them standing proud of the beam: raise beam_w"
+);
+assert(
+    beam_x0 - fork_fillet > tyre_reach + 0.5 && wheelbase - beam_x1 - fork_fillet > tyre_reach + 0.5,
+    "fork_fillet reaches off the end of the beam into the tyre: reduce fork_fillet"
+);
 assert(beam_x1 > beam_x0 + pad_xy, "wheelbase is too short for the frame beam");
 assert(deck_x - pad_xy / 2 > beam_x0 && deck_x + pad_xy / 2 < beam_x1, "the 2x2 deck must sit within the frame beam");
 assert(fork_y0 > wheel_w / 2 + hub_proud, "the fork cheeks would foul the wheel hub: raise fork_gap");
@@ -71,6 +93,20 @@ assert(
     "the rear rack runs into the rider's footrest: lower rack_x or rack_len"
 );
 
+echo(
+    str(
+        "F6 fork root: ",
+        2 * cheek_t * (axle_z + 3 - beam_z0),
+        " mm2 of leg at the arch vs ",
+        2 * cheek_t * (beam_z1 - beam_z0),
+        " mm2 at the beam; cheeks ",
+        2 * fork_y1,
+        " mm across a ",
+        beam_w,
+        " mm beam, corner fillet r=",
+        fork_fillet
+    )
+);
 echo(
     str(
         "F dropout: neck ",
@@ -244,65 +280,82 @@ module frame_steering() {
 }
 
 // --- F6: fork legs ----------------------------------------------------
-// One cheek each side of each wheel, mirrored about the midplane.
+// One cheek each side of each wheel, mirrored about the midplane. The cheeks are exactly
+// as far apart as the beam is wide, so they read as the beam's own outer edges rather
+// than as fins bolted to its sides, and each leg leaves the beam as a deep triangular
+// haunch: its top edge climbs in one line from the beam's top surface to the arch over
+// the axle. That haunch is the whole load path from the wheel into the frame.
 module frame_fork_legs() {
     yflip_copy() {
-        // Rear: the same slim leg as the front -- a low run along the beam, a
-        // foot wide enough to straddle the dropout, and a lightening window.
+        // Rear: a low run along the beam, a haunch climbing to the arch, and a foot wide
+        // enough to straddle the dropout.
         difference() {
             xz_plate(
                 [
-                    [-fork_tail, beam_z0], [beam_x0 + 6, beam_z0],
-                    [beam_x0 + 6, beam_z1], [12, beam_z1],
-                    [fork_tail, axle_z + 3], [0, axle_z + 7], [-fork_tail, axle_z + 3]
+                    [-fork_tail, beam_z0], [fork_root_r, beam_z0],
+                    [fork_root_r, beam_z1], [fork_tail, axle_z + 3],
+                    [0, axle_z + 7], [-fork_tail, axle_z + 3]
                 ],
                 3,
                 fork_yc,
                 cheek_t
             );
-            if (fork_window) xz_plate(
-                [
-                    [12, beam_z0 + 1.5], [23, beam_z0 + 1.5],
-                    [17.5, beam_z0 + 7.5]
-                ],
-                1.5,
-                fork_yc,
-                cheek_t + ovr * 2
-            );
+            if (fork_window) frame_fork_window(0, 1);
         }
-        // Front: a slim fork leg. The tall slab that used to rise alongside the
-        // box is gone, so the box can lean out over the wheel; what is left is a
-        // bed-contact foot wide enough to straddle the dropout slot, plus a low
-        // run back along the beam.
+        // Front: the same leg the other way round. The tall slab that used to rise
+        // alongside the box is gone, so the box can lean out over the wheel.
         difference() {
             xz_plate(
                 [
-                    [beam_x1 - 6, beam_z0], [wheelbase + fork_tail, beam_z0],
+                    [fork_root_f, beam_z0], [wheelbase + fork_tail, beam_z0],
                     [wheelbase + fork_tail, axle_z + 3], [wheelbase, axle_z + 7],
-                    [wheelbase - fork_tail, axle_z + 3], [wheelbase - 12, beam_z1],
-                    [beam_x1 - 6, beam_z1]
+                    [wheelbase - fork_tail, axle_z + 3], [fork_root_f, beam_z1]
                 ],
                 3,
                 fork_yc,
                 cheek_t
             );
-            // lightening window; apex up so its ceiling is two 45-degree slopes
-            if (fork_window)
-                xz_plate(
-                    [
-                        [wheelbase - 18, beam_z0 + 1.5], [wheelbase - 7, beam_z0 + 1.5],
-                        [wheelbase - 12.5, beam_z0 + 7.5]
-                    ],
-                    1.5,
-                    fork_yc,
-                    cheek_t + ovr * 2
-                );
+            if (fork_window) frame_fork_window(wheelbase, -1);
         }
         // axle bosses
         for (x = [0, wheelbase])
             translate([x, fork_yc, axle_z])
                 ycyl(d = boss_d, l = cheek_t);
     }
+}
+
+// Lightening window in a fork leg, as a triangle with its apex up so its ceiling is two
+// steep slopes and it prints unsupported. It sits in the haunch, clear of the full-depth
+// section at beam height: that section is what carries the wheel, and the window used to
+// eat half of it. s = +1 for the rear leg, -1 for the front.
+module frame_fork_window(x_axle, s) {
+    win_x0 = x_axle + s * 12; // nearest the axle
+    win_x1 = x_axle + s * 23; // nearest the beam
+    win_z0 = beam_z0 + 3;
+    win_z1 = win_z0 + 6;
+    xz_plate(
+        [
+            [win_x0, win_z0], [win_x1, win_z0],
+            [(win_x0 + win_x1) / 2, win_z1]
+        ],
+        1.5,
+        fork_yc,
+        cheek_t + ovr * 2
+    );
+}
+
+// Fillet in the reentrant corner where the end face of the beam meets the inside of a
+// fork cheek. Printed flat, that corner is the sharpest notch on the frame and sits
+// directly in the wheel's load path, so it is where a crack would start.
+// s = +1 when the beam runs toward +X from x_end, -1 when it runs the other way.
+module frame_fork_fillet(x_end, s) {
+    if (fork_fillet > 0) yflip_copy()
+        translate([x_end, fork_y0, beam_z0])
+            linear_extrude(height = beam_z1 - beam_z0)
+                difference() {
+                    polygon([[0, 0], [-s * fork_fillet, 0], [-s * fork_fillet, -fork_fillet], [0, -fork_fillet]]);
+                    translate([-s * fork_fillet, -fork_fillet]) circle(r = fork_fillet, $fn = 32);
+                }
 }
 
 // --- F7: dropout ------------------------------------------------------
@@ -356,6 +409,8 @@ module frame_part() {
             if (rear_rack) frame_rear_rack();
             frame_steering();
             frame_fork_legs();
+            frame_fork_fillet(beam_x0, 1);
+            frame_fork_fillet(beam_x1, -1);
             if (kickstand) frame_kickstand();
         }
         // F7: one dropout per axle, cut through the right-hand cheek only
