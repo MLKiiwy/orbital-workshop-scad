@@ -7,6 +7,12 @@
 #   no files  : all tracked project .scad files (scripts/scad-files.sh)
 #   --render  : also export each project's main model (scripts/export.sh) and,
 #               when makerworld.json exists, generate and render its MakerWorld copy
+#
+# A project's extra .scad part files (e.g. projects/<name>/parts/*.scad) are
+# include-only: they read their parameters out of the main model's scope and so
+# produce no geometry on their own. Every input is therefore resolved to its
+# project's main model, projects/<name>/<name>.scad, and deduplicated — asking
+# for a part file validates the model that includes it.
 # SPDX-License-Identifier: CC-BY-NC-SA-4.0
 set -u
 
@@ -23,6 +29,23 @@ else
   while IFS= read -r f; do files+=("$f"); done < <(scripts/scad-files.sh)
 fi
 [ ${#files[@]} -eq 0 ] && { echo "validate: no .scad files"; exit 0; }
+
+# Resolve each input to the main model that renders it, then deduplicate.
+models=()
+for f in "${files[@]}"; do
+  f="${f#./}"
+  m="$f"
+  case "$f" in
+    projects/*/makerworld/*) ;;                 # generated single-file copies render as-is
+    projects/*/*)
+      rel="${f#projects/}"; proj="${rel%%/*}"
+      [ -f "projects/$proj/$proj.scad" ] && m="projects/$proj/$proj.scad"
+      ;;
+  esac
+  [ "$m" = "$f" ] || echo "• $f is an include-only part file — validating $m"
+  case " ${models[*]-} " in *" $m "*) ;; *) models+=("$m") ;; esac
+done
+files=("${models[@]}")
 
 validator="$ROOT/.claude/skills/openscad/scripts/openscad-validate.sh"
 if [ ! -f "$validator" ]; then
