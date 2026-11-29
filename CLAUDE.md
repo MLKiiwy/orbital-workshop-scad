@@ -9,6 +9,16 @@ Monorepo of parametric OpenSCAD models for 3D printing. License: CC BY-NC-SA 4.0
   - `exports/` — generated STL/3MF, git-ignored. Never commit exports.
 - Shared libraries live in `libs/` as git submodules. Project-shared helper modules go in `libs/common/` if they ever emerge.
 - When a project is added, add a row to the Projects table in the root `README.md`.
+- Ideas live in `ideas/<kebab-case-name>/` **before** they become projects: a `README.md`
+  (started from `ideas/_template/README.md`) plus research notes as `research-<topic>.md`, and
+  optional `refs/` and `sketches/` directories. No `.scad` geometry in `ideas/`.
+  - **Respect that structure**, keep all of an idea's research inside its own directory, cite a
+    source URL for every external fact, and use metric/SI units there too.
+  - **Update the table in `ideas/README.md` every time** an idea is created, its status changes,
+    research changes the conclusion, or it is promoted — and bump the *Updated* date
+    (`YYYY-MM-DD`). Status values are defined in that file.
+  - Promoting an idea means creating `projects/<name>/` from it and setting the idea's status to
+    `promoted` with a link; the research stays in `ideas/`.
 - MakerWorld uploads: never upload the main `.scad`. Generate a single-file copy with `scripts/makerworld.py` (config in `projects/<name>/makerworld.json`, output in `projects/<name>/makerworld/`, git-ignored — never commit it), following [docs/makerworld-parametric.md](docs/makerworld-parametric.md). Regenerate it whenever the main model changes.
 
 ## Modeling rules

@@ -28,6 +28,10 @@ projects/<project-name>/   one directory per 3D project
   makerworld.json          optional: what changes in the MakerWorld copy
   makerworld/              generated MakerWorld copy of the model (git-ignored)
 projects/_template/        starting point for a new project
+ideas/<idea-name>/         ideas being researched before they become projects
+  README.md                what, why, concept, competition, open questions
+  research-*.md            research notes (specs, competitors, parts)
+ideas/README.md            the ideas index: structure, status values and the table
 docs/print-setup.md        printer, filament, slicer profiles and the design limits they imply
 docs/makerworld-parametric.md  MakerWorld Parametric Model Maker rules, with sources
 libs/                      shared OpenSCAD libraries (git submodules, see Libraries below)
@@ -132,6 +136,13 @@ sources are in [docs/makerworld-parametric.md](docs/makerworld-parametric.md).
 Libraries are included with a path relative to the project file, e.g.
 `include <../../libs/BOSL2/std.scad>`, so models work identically in VSCode,
 the OpenSCAD GUI and the command line.
+
+## Ideas
+
+Projects start as ideas in [`ideas/`](ideas/) — one directory per idea, with a README (what,
+why, concept, open questions) and its research notes, before any geometry is written. The
+[ideas index](ideas/README.md) explains the structure and lists every idea with its status and
+dates; it is updated whenever an idea is created, changed or promoted to `projects/`.
 
 ## Projects
 
