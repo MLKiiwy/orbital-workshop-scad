@@ -68,18 +68,17 @@ deck_x       = 70;      // [40:1:80]
 bar_x        = 43;      // [20:1:50]
 // Height of the handlebar above the ground, mm
 bar_z        = 52;      // [35:1:70]
-// Total handlebar width, mm, tip to tip. Roughly the width of the cargo box.
-bar_w        = 42;      // [20:1:48]
+// Total handlebar width, mm, tip to tip. Wide enough that the grips stand clear of the
+// rain tent, so a figure's hands reach them with nothing in the way.
+bar_w        = 56;      // [30:1:72]
 // Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close
 // around, so it is the first thing to change if the figure will not hold on. LEGO does
 // not publish a DUPLO bar diameter; 6.4 mm is System's 3.18 mm bar at DUPLO's 2x scale.
 bar_d        = 6.4;     // [4:0.1:10]
-// Length of bare bar left at each end for a hand to grip, mm
-bar_grip_len = 12;      // [6:0.5:20]
-// How far the grips sweep up from the straight middle of the bar, degrees. Keep this at
-// 45 or above: printed flat, each grip has to climb away from its strut rather than
-// reach out into mid-air.
-bar_sweep    = 45;      // [45:1:75]
+// Length of bare bar left at each end for a hand to grip, mm. The bar is straight and
+// horizontal, so this is also how far each end reaches past the strut holding it up:
+// printed flat that length is an unsupported overhang, which the render echoes.
+bar_grip_len = 10;      // [6:0.5:20]
 // Height of the handlebar above the top of the steering column, mm
 bar_brace_h  = 20;      // [10:1:32]
 // Diameter of the two struts bracing the bar back to the column, mm
@@ -287,6 +286,15 @@ echo(
     )
 );
 echo(str("print plate ", plate_w, " x ", plate_d, " mm (build volume is 325 x 320)"));
+// How far each handlebar grip stands outboard of the tent at the bar's own height. This
+// is what decides whether a figure's hands reach the bar with nothing in the way.
+echo(
+    str(
+        "F5 grip clears the tent by ",
+        bar_w / 2 - bar_d / 2 - tent_sy(max(0, bar_z - box_rim_z)) / 2,
+        " mm per side"
+    )
+);
 echo(str("F2 deck studs ", beam_z1, " -> ", deck_stud_top, " mm; B3 socket cavity is ", duplo_plate_h - 1, " mm deep"));
 
 // =====================================================================

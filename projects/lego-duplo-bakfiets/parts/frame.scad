@@ -35,13 +35,12 @@ fork_tail = 8;
 
 // F5 geometry. The column stops short of the bar and two struts splay from its top out
 // to two points on the bar, so column, brace and bar stay three separate members. The
-// bar's ends are left bare for a figure's hands and sweep up, which is also what makes
-// them printable: a grip climbs away from its strut instead of reaching into mid-air.
+// bar is straight and horizontal, so each end reaches bar_grip_len past its strut with
+// nothing under it; the struts sit as far out as the wanted grip length allows.
 column_x    = bar_x + 3; // where the column meets the beam
 column_foot = column_d * column_flare; // diameter of its flared foot
 column_top  = bar_z - bar_brace_h;
-brace_y     = bar_w / 2 - bar_grip_len * cos(bar_sweep); // a strut meets the bar here
-grip_tip_z  = bar_z + bar_grip_len * sin(bar_sweep);
+brace_y     = bar_w / 2 - bar_grip_len; // where a strut meets the bar
 
 // The beam stops this far short of each tyre's outermost radius. Both ends use the same
 // gap, so the frame is symmetric and the two fork roots are equally strong.
@@ -65,9 +64,9 @@ fork_root_f = beam_x1 - 6; // front leg, inboard end
 // wheel, can set the rear end of the printed frame.
 frame_x_min  = min(-fork_tail, rear_rack ? rack_x - rack_len / 2 : -fork_tail);
 frame_x_max  = wheelbase + fork_tail;
-// bar_w is measured tip to tip at the grip centres, so the bar itself reaches half its
-// own diameter further out; that is what makes the handlebar the widest thing on the bike.
-frame_y_half = max(beam_w / 2, fork_y1, bar_w / 2 + bar_d / 2, rider_w / 2, rack_w / 2, kickstand ? kickstand_y : 0);
+// bar_w is the bar's full length, its round ends included, so the bar reaches exactly
+// bar_w / 2 -- and that is what makes the handlebar the widest thing on the bike.
+frame_y_half = max(beam_w / 2, fork_y1, bar_w / 2, rider_w / 2, rack_w / 2, kickstand ? kickstand_y : 0);
 
 // --- validation ------------------------------------------------------
 assert(axle_z > ground_clearance, "wheel radius must exceed ground_clearance");
@@ -108,8 +107,8 @@ assert(
     "the rider's foot studs run into the foot of the steering column: lower rider_x or raise bar_x"
 );
 assert(
-    bar_sweep >= 45,
-    "bar_sweep below 45 degrees makes each grip's underside an overhang steeper than 45 degrees: raise it"
+    bar_brace_h >= brace_y,
+    "the brace struts lie flatter than 45 degrees and will not print: raise bar_brace_h, or move them out with a shorter bar_grip_len"
 );
 assert(brace_y > bar_d, "bar_grip_len leaves no straight bar between the two brace struts: shorten it or widen bar_w");
 assert(
@@ -117,6 +116,21 @@ assert(
     "the rear rack runs into the rider's footrest: lower rack_x or rack_len"
 );
 
+echo(
+    str(
+        "F5 bar: ",
+        bar_w,
+        " mm tip to tip, struts at +/-",
+        brace_y,
+        " at ",
+        atan(bar_brace_h / brace_y),
+        " deg; each grip is ",
+        bar_grip_len,
+        " mm of bar with nothing under it, middle bridges ",
+        2 * brace_y,
+        " mm"
+    )
+);
 echo(
     str(
         "F6 fork root: ",
@@ -282,8 +296,9 @@ module frame_rear_rack() {
 
 // --- F5: steering column, handlebar and brace ------------------------
 // Three distinct members rather than one fused web: a round column up from the beam, two
-// struts splaying from its top to two points on the bar, and the bar itself -- a plain
-// cylinder whose ends are left bare so a DUPLO figure can close its hands round them.
+// struts splaying from its top to two points on the bar, and the bar itself -- one
+// straight horizontal cylinder, bare at each end so a DUPLO figure can close its hands
+// round it clear of the rain tent.
 module frame_steering() {
     // column: a cylinder, raked back a little, flaring into the beam at its foot
     hull() {
@@ -300,13 +315,9 @@ module frame_steering() {
             translate([bar_x, 0, column_top]) sphere(d = bar_brace_d);
             translate([bar_x, brace_y, bar_z]) sphere(d = bar_brace_d);
         }
-    // bar: straight between the struts, then a bare swept-up grip at each end
+    // bar: one straight horizontal cylinder, bare for bar_grip_len past each strut
     translate([bar_x, 0, bar_z])
-        ycyl(d = bar_d, l = 2 * brace_y);
-    yflip_copy() hull() {
-        translate([bar_x, brace_y, bar_z]) sphere(d = bar_d);
-        translate([bar_x, bar_w / 2, grip_tip_z]) sphere(d = bar_d);
-    }
+        ycyl(d = bar_d, l = bar_w, rounding = bar_d / 2 - 0.01);
 }
 
 // --- F6: fork legs ----------------------------------------------------
