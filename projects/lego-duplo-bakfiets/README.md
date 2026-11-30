@@ -273,16 +273,17 @@ bridge is about 14 mm rather than 28.
 Three separate members, not one fused web:
 
 ```
-      seen from the front
+      seen from the rear, the tent drawn in dashes
 
-        \___________/       <- bar: swept-up grips, bare cylinder
-          \       /
-           \     /          <- brace: two struts, two points on the bar
-            \   /
-             \ /            <- one point on the column
-              |
-              |             <- column: a plain cylinder
-             /_\            <- flared foot into the beam
+      o===========================o   <- bar: one straight cylinder
+      '--grip--' \         / '--grip--'
+       :  :::::::  \       /  :::::::  :
+       :  :: tent   \     /    tent ::  :   <- brace: two struts,
+       :  ::::::::   \   /   :::::::::  :      two points on the bar
+                      \ /
+                       |                <- one point on the column
+                       |                <- column: a plain cylinder
+                      /_\               <- flared foot into the beam
 ```
 
 - The **column** is a cylinder, raked back slightly, flaring at its foot where it meets
@@ -291,14 +292,21 @@ Three separate members, not one fused web:
 - The **brace** is a triangle: one point on the top of the column, two on the bar
   (`bar_brace_d`, `bar_brace_h`). It stops the bar twisting without fusing it to the
   column.
-- The **bar** is a plain cylinder of `bar_d`, straight between the two struts and then
-  left bare for `bar_grip_len` at each end so a DUPLO figure can close its hands round it.
+- The **bar** is one straight horizontal cylinder of `bar_d`, left bare for
+  `bar_grip_len` at each end so a DUPLO figure can close its hands round it.
 
-**Why the grips sweep up.** Printed flat, a horizontal bar end reaching past its strut
-would be a cantilever hanging in mid-air. Sweeping each grip up at `bar_sweep` turns it
-into a rod climbing away from its strut, which prints unsupported as long as the sweep
-stays at 45 degrees or more — asserted. The straight middle of the bar bridges the 25 mm
-between the two struts, which is anchored at both ends and so prints fine.
+At 56 mm tip to tip the bar is wider than the rain tent (45.8 mm), so each grip stands
+**2.9 mm clear of the tent** at its own height and a figure's hands reach it with nothing
+in the way. `echo` prints that clearance every render.
+
+**The grips are the one place this model needs care when printing.** A straight
+horizontal grip that is free for a hand *is* an unsupported cantilever of exactly that
+length: 10 mm at the defaults, which the render echoes. The struts sit as far out as the
+wanted grip length allows (±18 mm, rising at 48 degrees), so the overhang is as short as
+a straight bar can make it, and the 36 mm between them is a bridge anchored at both ends,
+which prints fine. If the grip tips droop, shorten `bar_grip_len` — that moves the struts
+outward one-for-one. There is no way to have both a straight horizontal grip and no
+overhang; an upswept grip would print clean, at the cost of not being straight.
 
 **`bar_d = 6.4` mm is an estimate.** LEGO publishes no DUPLO bar diameter; this is
 System's 3.18 mm bar at DUPLO's nominal 2x scale. It is the first thing to adjust after a
@@ -308,18 +316,18 @@ test print if the figure will not hold on.
 
 | | | |
 |---|---|---|
-| | Assembled envelope | 170 x 48.4 x 69.2 mm (the handlebar is the widest part) |
+| | Assembled envelope | 170 x 56 x 69.2 mm (the handlebar is the widest part) |
 | | Wheelbase | 128 mm |
 | **W** | Wheel | 42 mm diameter, 12 mm tread, centred on the bike midplane |
 | **F6** | Fork | cheeks at +/-6.9 to +/-11.9 mm, 5 mm thick each, flush with the 24 mm beam |
 | **F6** | Fork root | 99 mm2 minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.0 mm clear of the column |
 | **F4** | Rear rack | two studs 16 mm apart, 26 mm platform covering its 23.8 mm stays |
-| **F5** | Handlebar | 6.4 mm bar, 42 mm tip to tip, 12 mm bare grip each end swept up 45 deg |
+| **F5** | Handlebar | 6.4 mm straight bar, 56 mm tip to tip, 10 mm bare grip each end |
 | **B** | Cargo box | 58.8 x 41.8 mm at the rim, 35.8 mm square at the floor |
 | **T** | Headroom under the tent | 44 mm above the box floor |
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
-| | Print plate | 229.6 x 102.2 x 59.7 mm, all five pieces at once |
+| | Print plate | 229.6 x 109.8 x 51.2 mm, all five pieces at once |
 | | Solid volume | F 46.3, B 15.0, T 10.1, W 8.3 cm3 each |
 | | Mass (upper bound, solid x 1.27) | ~112 g for all 5 pieces; far less at 15% infill |
 
@@ -335,8 +343,10 @@ Constraints that drove the design:
 - **Toddler-safe.** The wheels are the only pieces small enough to matter, so they are
   `>= 32 mm` (asserted) — below that a wheel fits the 31.7 mm small-parts test cylinder —
   **and** they are captive: once snapped into the fork they cannot be pulled back off.
-- **No supports, anywhere.** Every piece is modelled in its print orientation and the
-  default `part = "plate"` exports all five already laid out on the bed.
+- **No supports, anywhere — with one knowing exception.** Every piece is modelled in its
+  print orientation and the default `part = "plate"` exports all five already laid out on
+  the bed. The only overhang left is each handlebar grip, 10 mm of straight horizontal
+  bar that has to be bare for a hand to hold (see [F5](#f5--the-steering-column-and-handlebar)).
 - **A two-wheeler falls over.** Hence the wide tread and the kickstand stub (see below).
 
 ## W4 + F7 — the wheel mount
@@ -455,10 +465,9 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
 | `bar_x` | `43` | X position of the handlebar, mm |
 | `bar_z` | `52` | Height of the handlebar above the ground, mm |
-| `bar_w` | `42` | Total handlebar width, mm, tip to tip. Roughly the width of the cargo box. |
+| `bar_w` | `56` | Total handlebar width, mm, tip to tip. Wide enough that the grips stand clear of the rain tent, so a figure's hands reach them with nothing in the way. |
 | `bar_d` | `6.4` | Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish a DUPLO bar diameter; 6.4 mm is System's 3.18 mm bar at DUPLO's 2x scale. |
-| `bar_grip_len` | `12` | Length of bare bar left at each end for a hand to grip, mm |
-| `bar_sweep` | `45` | How far the grips sweep up from the straight middle of the bar, degrees. Keep this at 45 or above: printed flat, each grip has to climb away from its strut rather than reach out into mid-air. |
+| `bar_grip_len` | `10` | Length of bare bar left at each end for a hand to grip, mm. The bar is straight and horizontal, so this is also how far each end reaches past the strut holding it up: printed flat that length is an unsupported overhang, which the render echoes. |
 | `bar_brace_h` | `20` | Height of the handlebar above the top of the steering column, mm |
 | `bar_brace_d` | `5` | Diameter of the two struts bracing the bar back to the column, mm |
 | `column_d` | `9` | Diameter of the steering column, mm |
@@ -541,8 +550,10 @@ Printer and filament defaults: see [docs/print-setup.md](../../docs/print-setup.
 - Material: SUNLU PETG High Speed Matte
 - Layer height / nozzle: 0.20 mm / 0.4 mm
 - Infill / walls: 15% gyroid, 3 walls (the snap peg and the fork cheeks carry the load)
-- Supports: **none** — every piece is modelled bottom-flat in print orientation
-- Print plate (`part = "plate"`, the default): 229.6 x 102.2 x 59.7 mm, all five pieces
+- Supports: **none** — every piece is modelled bottom-flat in print orientation. The two
+  handlebar grips are the one unsupported overhang: 10 mm of horizontal bar each, which
+  prints with some droop at the tips. Shorten `bar_grip_len` if it bothers you.
+- Print plate (`part = "plate"`, the default): 229.6 x 109.8 x 51.2 mm, all five pieces
 - Orientation: as exported. Frame stands upright on its beam; box sits floor-down; tent
   prints **roof-down**, opening up; wheels lie tread-down with the peg pointing up.
 
@@ -583,7 +594,7 @@ print:
 | Peg petals snapped on assembly | Raise `slot_depth` or lower `barb_d` |
 | A fork leg cracked where it meets the beam | `fork_window = false`, raise `cheek_t` (and `beam_w`, `rack_w` with it), or raise `fork_fillet` |
 | Figure cannot hold the handlebar | Adjust `bar_d` first, then `bar_grip_len`; `bar_w` moves the grips in or out |
-| Handlebar grips droop when printed | Raise `bar_sweep`, or shorten `bar_grip_len` |
+| Handlebar grips droop when printed | Shorten `bar_grip_len` — it moves the struts outward one-for-one |
 | Steering column snapped at its base | Raise `column_flare`, or `column_d` |
 
 ## Export
@@ -630,6 +641,7 @@ Open questions for the first test print:
   diameter and none of the usual parts databases carries a measured one, so this is
   System's 3.18 mm bar scaled 2x — an inference, not a measurement. Measure a real DUPLO
   bar if you have one; otherwise this is the second thing to adjust.
-- Whether the grips sit where a figure's arms actually reach. They are 42 mm apart tip to
-  tip, which is set by the look of the bike rather than by any measurement of a figure.
-  `bar_w` moves them.
+- Whether the grips sit where a figure's arms actually reach. They are 56 mm apart tip to
+  tip, set by clearing the rain tent rather than by any measurement of a figure. `bar_w`
+  moves them.
+- How badly the 10 mm grip tips droop in PETG. If it is bad, `bar_grip_len` is the knob.
