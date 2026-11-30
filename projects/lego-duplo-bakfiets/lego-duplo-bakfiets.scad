@@ -13,6 +13,7 @@
 //    T  Rain tent   x1   parts/rain-tent.scad   tent_part()
 //    W  Wheel       x2   parts/wheel.scad       wheel_part()
 //                        parts/duplo.scad       the shared DUPLO interface
+//                        parts/badge.scad       the shared lettering (B4, T5)
 //
 //  This file owns everything the parts share: the Customizer parameters,
 //  the library includes, the bike-level heights, and the assembly. The
@@ -52,6 +53,9 @@ part = "plate"; // [plate:Print plate (all pieces), assembled:Assembled bike, fr
 fn_preview = 48;  // [24:8:128]
 // Facets for curved surfaces in the final render/export
 fn_render  = 128; // [64:8:256]
+// Facets per curve in the lettering. The outline around the word is the same word offset
+// twice, so this is what the badge costs; the letters are small and 32 is already smooth.
+badge_fn   = 32;  // [8:4:64]
 
 /* [Bike] */
 // Distance from rear axle to front axle, mm
@@ -123,21 +127,29 @@ rack_base_inset = 9; // [4:0.5:14]
 
 /* [Wheels] */
 // Wheel outside diameter, mm. Keep >= 32 so a wheel cannot pass the 31.7 mm small-parts test cylinder.
-wheel_d      = 42;  // [32:1:48]
+wheel_d       = 42;  // [32:1:48]
 // Wheel tread width, mm
-wheel_w      = 12;  // [6:0.5:14]
+wheel_w       = 12;  // [6:0.5:14]
 // Radial thickness of the tread ring, mm
-tread_t      = 3.6; // [2:0.1:6]
+tread_t       = 3.6; // [2:0.1:6]
 // Diameter of the hub boss that rubs on the frame, mm
-hub_d        = 13;  // [9:0.5:20]
+hub_d         = 13;  // [9:0.5:20]
 // How far the hub boss stands proud of the tread, mm
-hub_proud    = 0.6; // [0.2:0.1:2]
+hub_proud     = 0.6; // [0.2:0.1:2]
 // Thickness of the wheel web, mm
-web_t        = 2.4; // [1.6:0.2:5]
+web_t         = 2.4; // [1.6:0.2:5]
 // Number of lightening holes in the web
-spoke_holes  = 6;   // [0:1:12]
+spoke_holes   = 6;   // [0:1:12]
 // Diameter of each lightening hole, mm
-spoke_hole_d = 7;   // [3:0.5:9]
+spoke_hole_d  = 7;   // [3:0.5:9]
+// Tread pattern moulded into the tyre. "none" leaves it a smooth cylinder.
+wheel_texture = "trunc_diamonds"; // [none, trunc_diamonds, diamonds, ribs, wave_ribs, trunc_ribs, trunc_pyramids, pyramids, dots, hills, checkers, cubes, bricks, rough]
+// Target size of one tread block, mm. BOSL2 stretches it a little to fit a whole number
+// of them around the wheel, so the pattern closes instead of leaving a seam.
+tread_tex_size  = 5;   // [2:0.5:12]
+// How deep the tread pattern cuts into the tyre, mm. It is cut inward from the nominal
+// surface, so wheel_d stays the true outside diameter and the toy-safety check still holds.
+tread_tex_depth = 0.7; // [0.2:0.1:2]
 
 /* [Fork and axle snap fit] */
 // Diameter of the wheel's snap peg, mm
@@ -224,6 +236,35 @@ kickstand_t = 4;  // [2.5:0.5:8]
 // X position of the kickstand, mm
 kickstand_x = 30; // [10:1:50]
 
+/* [Lettering] */
+// The word moulded onto both sides of the cargo box and sunk into the tent roof.
+// An empty string leaves all three faces plain.
+badge_text      = "Celeste";
+// Font for that word, as "family:style=...". Liberation Sans ships with OpenSCAD itself,
+// so it is the one family that resolves on any machine; anything else must be installed.
+badge_font      = "Liberation Sans:style=Bold";
+// Size of the lettering on the cargo box, mm. This is the font's em, so the capitals come
+// out at roughly 0.7 of it and the whole badge is badge_size + 2 x (gap + outline) tall.
+badge_size      = 6;   // [3:0.5:12]
+// Size of the lettering sunk into the tent roof, mm. The roof is the smaller of the two
+// faces, so this is normally the smaller number.
+badge_roof_size = 5;   // [3:0.5:10]
+// Gap between the letters and the outline around them, mm. Open it far enough and the
+// outline stops tracing each letter and closes into one rounded shape around the whole
+// word; too tight and it can leave a crumb inside a closed letter like "C".
+badge_gap       = 2;   // [0.4:0.1:4]
+// Thickness of that outline, mm
+badge_frame_t   = 1.2; // [0.9:0.1:3]
+// How far the cargo-box lettering stands proud of the wall, and how deep the tent-roof
+// lettering is sunk into the roof, mm
+badge_depth     = 0.8; // [0.4:0.1:2]
+// Height of the lettering's centre above the bottom of the cargo box, mm
+badge_z         = 14;  // [4:0.5:26]
+// Average glyph width as a fraction of badge_size. OpenSCAD cannot measure text, so this
+// is the only way the model can check the word fits its face. Liberation Sans Bold is
+// about 0.7; a condensed font wants less, a wide one more.
+badge_em        = 0.7; // [0.3:0.01:1.2]
+
 /* [Fit] */
 // Resize the DUPLO studs only, to tune clutch power for your printer. 1.03 = 3% wider.
 stud_rescale         = 1; // [0.94:0.01:1.08]
@@ -243,6 +284,9 @@ ovr = 1; // overshoot for clean boolean cuts
 
 // --- the DUPLO interface every part mates through --------------------
 include <parts/duplo.scad>
+
+// --- the lettering the box and the tent share ------------------------
+include <parts/badge.scad>
 
 // --- bike-level derived heights --------------------------------------
 axle_z        = wheel_d / 2;

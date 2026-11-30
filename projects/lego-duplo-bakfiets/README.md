@@ -26,14 +26,14 @@ lays all five pieces out flat in print orientation, and `"assembled"` is the sho
 
 ```
                       __________           T   Rain tent     x1
-                      |          \
+                      |          \         T5  "Celeste", sunk into the roof
                  ==   |  []   []   \       T3  windows, T4 mullion cross
      o     o      |   |             \
     _________     |   |______________\     T1  skirt, grips the B2 collar
       \     /     |   |==============|
        \   /      |   |             /      B   Cargo box     x1
         \ /       |   |  o      o   /      B3  studs, INSIDE the box floor
-         |    _|_ |   |____________/
+         |    _|_ |   |____________/       B4  "Celeste", raised on both sides
          |   | o ||   |  U      U  /       B3  sockets, UNDER the box floor
          |   |___||   |__________/
        ____    |  |     ##    ##   ____    F2  deck, 2x2 studs up
@@ -41,7 +41,7 @@ lays all five pieces out flat in print orientation, and `"assembled"` is the sho
      |  ()  |                    |  ()  |  F   Frame         x1
      \      /____________________\      /      F1 beam, F6 fork legs, F7 dropouts
        ----                        ----    W   Wheel         x2
-         ^     ^  ^
+         ^     ^  ^                        W5  tread pattern, cut into W1
          |     |  F5  steering column + handlebar
          |     F3  rider stand: one stud per foot
          F4  rear rack: two studs
@@ -62,14 +62,17 @@ lays all five pieces out flat in print orientation, and `"assembled"` is the sho
 | **B** Cargo box | B1 | shell | The flared walls — vertical at the back, leaning out at the front |
 | | B2 | collar | The straight band at the rim that **T1** grips |
 | | B3 | floor | A real 2x2 DUPLO plate: sockets down onto **F2**, studs up inside |
+| | B4 | badge | `badge_text` raised on both side walls, with a rounded outline around it |
 | **T** Rain tent | T1 | skirt | The band that press-fits down over **B2** |
 | | T2 | canopy | Walls and roof, leaning in toward the front |
 | | T3 | windows | One per side; two cutting prisms do all four |
 | | T4 | mullion cross | Left standing inside the side windows (`tent_window_cross`) |
+| | T5 | roof badge | The same word, *sunk* into the roof — the tent prints roof-down |
 | **W** Wheel | W1 | tread | The only part that touches the floor |
 | | W2 | web | The disc between tread and hub, with lightening holes |
 | | W3 | hub boss | Stands proud of the tread and rubs on the **F6** cheek |
 | | W4 | snap peg | Shaft + flat-shelved barb, split by a cross slot; snaps into **F7** |
+| | W5 | tread pattern | A BOSL2 texture cut into **W1**'s outer face (`wheel_texture`) |
 
 ### How the pieces mate
 
@@ -94,11 +97,15 @@ The model is one Customizer and five geometry files:
 lego-duplo-bakfiets.scad    parameters, shared heights, assembly, print plate
 parts/
   duplo.scad                the shared DUPLO interface (2x2 plate, single stud)
+  badge.scad                the shared lettering (B4 and T5)
   frame.scad                part F
   cargo-box.scad            part B
   rain-tent.scad            part T
   wheel.scad                part W
 ```
+
+`duplo.scad` and `badge.scad` are not printed parts — they are helpers that more than one
+part calls, and they follow the same include rule as the rest.
 
 Each part file owns its own derived values, its own `assert()`s and its own `echo` lines,
 so a failing assert now names the file and line of the part that is wrong.
@@ -322,17 +329,83 @@ test print if the figure will not hold on.
 | | Assembled envelope | 170 x 52 x 69.2 mm (the handlebar is the widest part) |
 | | Wheelbase | 128 mm |
 | **W** | Wheel | 42 mm diameter, 12 mm tread, centred on the bike midplane |
+| **W5** | Tread pattern | `trunc_diamonds`, 5 mm blocks, 0.7 mm deep, cut inward |
 | **F6** | Fork | cheeks at +/-6.9 to +/-11.9 mm, 5 mm thick each, flush with the 24 mm beam |
 | **F6** | Fork root | 99 mm2 minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.0 mm clear of the column |
 | **F4** | Rear rack | two studs 16 mm apart, 26 mm platform covering its 23.8 mm stays |
 | **F5** | Handlebar | 6.4 mm straight bar, 52 mm tip to tip, 10 mm bare grip each end |
 | **B** | Cargo box | 58.8 x 41.8 mm at the rim, 35.8 mm square at the floor |
+| **B4** | Side badge | "Celeste" at 6 mm, about 35.8 x 12.4 mm, 0.8 mm proud, on 42.4 mm of flat wall |
 | **T** | Headroom under the tent | 44 mm above the box floor |
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
+| **T5** | Roof badge | "Celeste" at 5 mm, about 30.9 x 11.4 mm, 0.8 mm deep, on a 39.8 mm square roof |
 | | Print plate | 229.6 x 105.8 x 51.2 mm, all five pieces at once |
-| | Solid volume | F 46.3, B 15.0, T 10.1, W 8.3 cm3 each |
-| | Mass (upper bound, solid x 1.27) | ~112 g for all 5 pieces; far less at 15% infill |
+| | Solid volume | F 46.1, B 15.3, T 10.0, W 7.9 cm3 each |
+| | Mass (upper bound, solid x 1.27) | ~111 g for all 5 pieces; far less at 15% infill |
+
+## B4 + T5 — the badge
+
+The bike carries a name. `badge_text` defaults to **"Celeste"** and appears in three
+places: raised on **both sides of the cargo box**, and sunk into the **top of the rain
+tent**.
+
+It is drawn the way a wordmark is — the letters, and a rounded outline standing off them
+at a constant gap all the way round:
+
+```
+        .-~~~~~~~~~~~~~~~~~~~~~~~~-.      <- badge_frame_t, the outline itself
+       |  .-~~~~~~~~~~~~~~~~~~~~-.  |
+       | |                        | |     <- badge_gap, letters to outline
+       | |     C e l e s t e      | |
+       | |                        | |
+       |  `-~~~~~~~~~~~~~~~~~~~~-'  |
+        `-~~~~~~~~~~~~~~~~~~~~~~~~-'
+```
+
+There is no font metric anywhere in this. The outline is just the word offset twice and
+one subtracted from the other:
+
+```openscad
+difference() {
+    offset(r = badge_gap + badge_frame_t) badge_glyphs(size);
+    offset(r = badge_gap)                 badge_glyphs(size);
+}
+```
+
+which works for any string in any font. **`badge_gap` is the knob that matters.** Open it
+far enough that neighbouring letters' offsets touch and the outline stops tracing each
+letter individually and closes into one smooth shape around the whole word — which is the
+look this is after. Keep it tight and you get an outline per letter, and, in a letter with
+a nearly-closed counter like the bowl of a "C", a stray crumb where the outer offset
+bridges the opening and the inner one does not. The default `badge_gap = 2` at
+`badge_size = 6` is set past that point for "Celeste" in Liberation Sans Bold; a much
+larger `badge_size` wants a larger gap with it.
+
+**The two faces take it in opposite relief, and that is not a style choice.**
+
+- **B4**, on the box, stands **0.8 mm proud**. Those walls lean out by only
+  `atan(box_flare_y / box_flare_h)` — 6.7 degrees — so on the plate they are all but
+  vertical and the relief is a short ledge the slicer bridges without noticing. The badge
+  is rooted 0.4 mm back into a 2 mm wall so it welds to it rather than merely touching.
+- **T5**, on the tent, is **sunk 0.8 mm** instead. The tent prints *roof-down*. A raised
+  roof badge would be the only thing touching the bed, and the entire roof would start
+  0.8 mm up in mid-air above it. Sunk, the roof lies flat on the bed and the lettering is
+  a pocket the print bridges over in its first few layers.
+
+**The one soft spot is the fit check.** OpenSCAD cannot measure text, so the asserts that
+keep the badge on its face work from `badge_em`, an average glyph width as a fraction of
+`badge_size`. 0.7 is right for Liberation Sans Bold; a condensed face wants less and a
+wide one more. Every render echoes the estimate next to the room available:
+
+```
+ECHO: "B4 badge "Celeste" is about 35.8 x 12.4 mm on 42.4 mm of flat box side ..."
+ECHO: "T5 badge is about 30.9 x 11.4 mm on a 39.8 x 39.8 mm roof ..."
+```
+
+The tent roof is the tighter of the two, which is why `badge_roof_size` is its own
+parameter and defaults smaller than `badge_size`. Set `badge_text = ""` and all three
+faces go plain.
 
 ## Why
 
@@ -424,6 +497,28 @@ After that:
 - the **neck** stops it dropping back down the slot,
 - and the bike's own weight seats the axle in the hole.
 
+### W5 — the tread
+
+The tyre is not a smooth cylinder: `wheel_texture` cuts a tread pattern into it, straight
+out of BOSL2's texture library rather than modelled by hand. `"trunc_diamonds"` is the
+default and reads as a knobbly block tread; `"ribs"` gives straight grooves, `"none"`
+leaves it plain, and the Customizer lists the rest.
+
+Two things make it safe to turn on by default:
+
+- **`tex_inset = true`**, so the pattern is cut *inward* from the nominal surface. The
+  blocks' tops sit at exactly `wheel_d / 2` and the grooves go in from there, which means
+  `wheel_d = 42` is still the true outside diameter and the 32 mm small-parts assert still
+  measures the right thing.
+- **The depth is asserted** against the tread ring: `tread_tex_depth` may not cut the ring
+  below 1 mm at the bottom of a groove (3.6 - 0.7 = 2.9 mm at the defaults).
+
+A textured cylinder is faceted by the texture's own sampling and ignores `$fn` entirely,
+so the tread comes out as about 26 blocks around the wheel — a 0.15 mm sagitta, well under
+one layer, so it still rolls. The bore is cut as a separate `cyl()` and keeps the full
+`$fn`.
+
+
 ## How it goes together
 
 1. For each wheel: hold it between the fork cheeks with the barb outboard of the right
@@ -461,6 +556,7 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | **Quality** | | |
 | `fn_preview` | `48` | Facets for curved surfaces in preview (higher = smoother, slower) |
 | `fn_render` | `128` | Facets for curved surfaces in the final render/export |
+| `badge_fn` | `32` | Facets per curve in the lettering. The outline around the word is the same word offset twice, so this is what the badge costs; the letters are small and 32 is already smooth. |
 | **Bike** | | |
 | `wheelbase` | `128` | Distance from rear axle to front axle, mm |
 | `ground_clearance` | `4` | Gap between the underside of the frame and the ground, mm |
@@ -499,6 +595,9 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | `web_t` | `2.4` | Thickness of the wheel web, mm |
 | `spoke_holes` | `6` | Number of lightening holes in the web |
 | `spoke_hole_d` | `7` | Diameter of each lightening hole, mm |
+| `wheel_texture` | `"trunc_diamonds"` | Tread pattern moulded into the tyre. `"none"` leaves it a smooth cylinder. |
+| `tread_tex_size` | `5` | Target size of one tread block, mm. BOSL2 stretches it a little to fit a whole number of them around the wheel, so the pattern closes instead of leaving a seam. |
+| `tread_tex_depth` | `0.7` | How deep the tread pattern cuts into the tyre, mm. It is cut inward from the nominal surface, so `wheel_d` stays the true outside diameter and the toy-safety check still holds. |
 | **Fork and axle snap fit** | | |
 | `axle_d` | `6` | Diameter of the wheel's snap peg, mm |
 | `axle_hole_d` | `6.3` | Diameter of the hole in the frame the peg snaps through, mm |
@@ -538,6 +637,16 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | `kickstand_y` | `14` | How far the kickstand foot reaches out to the left, mm |
 | `kickstand_t` | `4` | Thickness of the kickstand stub, mm |
 | `kickstand_x` | `30` | X position of the kickstand, mm |
+| **Lettering** | | |
+| `badge_text` | `"Celeste"` | The word moulded onto both sides of the cargo box and sunk into the tent roof. An empty string leaves all three faces plain. |
+| `badge_font` | `"Liberation Sans:style=Bold"` | Font for that word, as `"family:style=..."`. Liberation Sans ships with OpenSCAD itself, so it is the one family that resolves on any machine; anything else must be installed. |
+| `badge_size` | `6` | Size of the lettering on the cargo box, mm. This is the font's em, so the capitals come out at roughly 0.7 of it and the whole badge is `badge_size + 2 x (gap + outline)` tall. |
+| `badge_roof_size` | `5` | Size of the lettering sunk into the tent roof, mm. The roof is the smaller of the two faces, so this is normally the smaller number. |
+| `badge_gap` | `2` | Gap between the letters and the outline around them, mm. Open it far enough and the outline stops tracing each letter and closes into one rounded shape around the whole word; too tight and it can leave a crumb inside a closed letter like "C". |
+| `badge_frame_t` | `1.2` | Thickness of that outline, mm |
+| `badge_depth` | `0.8` | How far the cargo-box lettering stands proud of the wall, and how deep the tent-roof lettering is sunk into the roof, mm |
+| `badge_z` | `14` | Height of the lettering's centre above the bottom of the cargo box, mm |
+| `badge_em` | `0.7` | Average glyph width as a fraction of `badge_size`. OpenSCAD cannot measure text, so this is the only way the model can check the word fits its face. Liberation Sans Bold is about 0.7; a condensed font wants less, a wide one more. |
 | **Fit** | | |
 | `stud_rescale` | `1` | Resize the DUPLO studs only, to tune clutch power for your printer. 1.03 = 3% wider. |
 | `wall_splines_rescale` | `1` | Resize the length of the socket wall splines. The LEGO.scad author notes 0.3 for Bambu + PETG. |
@@ -599,6 +708,12 @@ print:
 | Figure cannot hold the handlebar | Adjust `bar_d` first, then `bar_grip_len`; `bar_w` moves the grips in or out |
 | Handlebar grips droop when printed | Shorten `bar_grip_len` — it moves the struts outward one-for-one |
 | Steering column snapped at its base | Raise `column_flare`, or `column_d` |
+| Badge does not fit its face (assert) | Lower `badge_size` / `badge_roof_size`, shorten `badge_text`, or correct `badge_em` for your font |
+| Badge fits but the assert says it does not | `badge_em` is too high for your font — it is only an estimate, lower it |
+| Outline traces each letter instead of the whole word | Raise `badge_gap` |
+| A crumb of outline sits inside a letter like "C" | Raise `badge_gap` past the point where the outer offset closes that counter |
+| Lettering too faint to read | Raise `badge_depth`; on the roof it may not exceed `tent_wall - 0.4` |
+| Tread looks too coarse / too fine | Lower / raise `tread_tex_size`; `wheel_texture` switches the pattern or turns it off |
 
 ## Export
 
@@ -648,3 +763,8 @@ Open questions for the first test print:
   tip, set by clearing the rain tent rather than by any measurement of a figure. `bar_w`
   moves them.
 - How badly the 10 mm grip tips droop in PETG. If it is bad, `bar_grip_len` is the knob.
+- Whether 6 mm lettering is legible printed in PETG. At that size a Liberation Sans Bold
+  stem is about 0.8 mm — two extrusion lines at a 0.4 mm nozzle — so it is right at the
+  edge of what the printer can resolve. The box side has 6.5 mm of spare wall each side,
+  so `badge_size` can go up if it reads badly; the roof has much less and
+  `badge_roof_size` is already near its limit.

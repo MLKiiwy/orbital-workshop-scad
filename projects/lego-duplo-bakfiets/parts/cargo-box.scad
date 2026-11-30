@@ -7,6 +7,7 @@
 //    B2  collar          the straight band at the rim that part T grips
 //    B3  floor           a real 2x2 DUPLO plate: sockets down onto part F2,
 //                        studs up INSIDE the box so a figure clicks in
+//    B4  badge           badge_text raised on both side walls (parts/badge.scad)
 //
 //  Modelled in ride position, relative to the centre of the frame deck
 //  (the main file puts it at x = deck_x). Prints floor-down.
@@ -36,6 +37,15 @@ box_flare_h = box_flare_top_z - box_z0;
 box_rear_x  = -box_bot_xy / 2; // vertical back wall, relative to deck_x
 box_front_b = box_bot_xy / 2;  // bottom front corner
 
+// B4: a prismoid's side face is planar and its normal has no X component, so the badge
+// only has to be tilted back by the wall's lean to lie flush on it, whatever its X.
+box_side_lean  = atan(box_flare_y / box_flare_h);
+box_badge_z    = box_z0 + badge_z;
+// the side wall's own surface at that height, and how much flat wall there is to play
+// with between the two rounded vertical corners
+box_badge_y    = box_oy(box_badge_z) / 2;
+box_badge_room = box_ox(box_badge_z) - 2 * box_round;
+
 // Fraction of the flare reached at height z, and the outer section there.
 function box_t(z) = min(1, max(0, (z - box_z0) / box_flare_h));
 function box_ox(z) = box_bot_xy + box_flare_front * box_t(z);
@@ -64,8 +74,40 @@ assert(
     box_flare_front <= box_flare_h,
     "the box front face leans out past 45 degrees and will not print: raise box_h or lower box_flare_front"
 );
+assert(
+    !badge_on || badge_w(badge_size) <= box_badge_room,
+    str(
+        "the badge is wider than the cargo box side it sits on (about ",
+        badge_w(badge_size),
+        " mm against ",
+        box_badge_room,
+        " mm of flat wall): shorten badge_text, lower badge_size or raise badge_z into the wider part of the flare"
+    )
+);
+assert(
+    !badge_on || badge_z - badge_h(badge_size) / 2 > 0,
+    "the badge hangs off the bottom edge of the cargo box: raise badge_z or lower badge_size"
+);
+assert(
+    !badge_on || box_badge_z + badge_h(badge_size) / 2 < box_flare_top_z,
+    "the badge runs up into the straight collar the tent grips, where the wall stops leaning: lower badge_z or badge_size"
+);
+assert(!badge_on || badge_root < box_wall, "badge_root is deeper than box_wall: the badge would break into the box");
 
 echo(str("B interior at the studs = ", box_bot_xy - 2 * box_wall, " mm (a 2x2 DUPLO brick needs ", pad_xy, ")"));
+echo(
+    str(
+        "B4 badge \"",
+        badge_text,
+        "\" is about ",
+        badge_w(badge_size),
+        " x ",
+        badge_h(badge_size),
+        " mm on ",
+        box_badge_room,
+        " mm of flat box side (estimated from badge_em, not measured)"
+    )
+);
 
 // --- shared box helper ------------------------------------------------
 // One horizontal slice of the box shell between two heights. inset1/inset2 pull the
@@ -123,8 +165,21 @@ module box_floor() {
     up(box_z0) duplo_plate_2x2("open");
 }
 
+// --- B4: badge --------------------------------------------------------
+// The same slab on both walls. s = -1 is the left (-Y) wall, which badge_slab() already
+// faces; s = +1 turns it round with zrot(180), which flips its X with it so the word
+// still reads left to right seen from that side. The xrot lies it back on the lean.
+module box_badge() {
+    if (badge_on) for (s = [-1, 1])
+        translate([box_cx(box_badge_z), s * box_badge_y, box_badge_z])
+            xrot(-s * box_side_lean)
+                zrot(s > 0 ? 180 : 0)
+                    badge_slab(badge_size, badge_depth, badge_root);
+}
+
 // --- part B -----------------------------------------------------------
 module box_part() {
     box_shell();
     box_floor();
+    box_badge();
 }

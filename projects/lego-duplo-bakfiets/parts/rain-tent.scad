@@ -7,6 +7,7 @@
 //    T2  canopy          the walls and roof, leaning in toward the front
 //    T3  windows         one per side; two cutting prisms do all four
 //    T4  mullion cross   left standing inside the side windows
+//    T5  roof badge      badge_text sunk into the roof (parts/badge.scad)
 //
 //  Modelled in ride position, relative to the centre of the box rim (the
 //  main file puts it at x = deck_x + box_shift). Prints roof-down.
@@ -48,6 +49,20 @@ win_wall_min = 4;
 // at its own top edge -- the narrowest part of the wall it has to fit inside.
 win_top_z    = tent_window_z + tent_window_side_h / 2;
 win_side_cx  = tent_cx(win_top_z);
+
+// T5: the roof is the prismoid's top face -- flat, and shifted back by half the lean.
+tent_roof_cx = -tent_lean_x / 2;
+// Corner radius of that face, and the margin the badge keeps off its edge.
+tent_roof_r  = box_round + tent_wall;
+roof_margin  = 1.5;
+
+// Is a w x h rectangle, centred, inside a rounded rectangle of half-extents hx, hy and
+// corner radius r? Only the corner quadrant can fail, and only once both half-extents
+// are past the corner's centre.
+function in_rrect(w, h, hx, hy, r) =
+    w / 2 <= hx &&
+        h / 2 <= hy &&
+        (w / 2 <= hx - r || h / 2 <= hy - r || norm([w / 2 - (hx - r), h / 2 - (hy - r)]) <= r);
 
 // --- validation ------------------------------------------------------
 assert(tent_wall >= 0.9, "tent_wall must be >= 0.9 mm (2 extrusion lines at 0.45 mm)");
@@ -97,6 +112,45 @@ echo(
         " (max ",
         tent_sx(win_top_z) - 2 * win_wall_min,
         ")"
+    )
+);
+assert(
+    !badge_on || badge_depth <= tent_wall - 0.4,
+    "the roof badge is sunk nearly through the roof: reduce badge_depth or thicken tent_wall"
+);
+assert(
+    !badge_on ||
+        in_rrect(
+            badge_w(badge_roof_size),
+            badge_h(badge_roof_size),
+            tent_roof_x / 2 - roof_margin,
+            tent_roof_y / 2 - roof_margin,
+            max(0.1, tent_roof_r - roof_margin)
+        ),
+    str(
+        "the badge does not fit the tent roof (about ",
+        badge_w(badge_roof_size),
+        " x ",
+        badge_h(badge_roof_size),
+        " mm on a ",
+        tent_roof_x,
+        " x ",
+        tent_roof_y,
+        " mm roof): lower badge_roof_size, shorten badge_text or raise tent_h to widen the roof"
+    )
+);
+
+echo(
+    str(
+        "T5 badge is about ",
+        badge_w(badge_roof_size),
+        " x ",
+        badge_h(badge_roof_size),
+        " mm on a ",
+        tent_roof_x,
+        " x ",
+        tent_roof_y,
+        " mm roof (estimated from badge_em, not measured)"
     )
 );
 echo(
@@ -186,10 +240,21 @@ module tent_windows() {
     }
 }
 
+// --- T5: roof badge ---------------------------------------------------
+// Sunk, not raised. The tent prints roof-down: a raised badge would be the only thing
+// touching the bed and the whole roof would start in mid-air above it. Sunk, the roof
+// lies flat on the bed and the lettering is a pocket the print bridges over.
+module tent_badge() {
+    if (badge_on) translate([tent_roof_cx, 0, tent_top_z - badge_depth])
+        linear_extrude(height = badge_depth + ovr)
+            badge_2d(badge_roof_size);
+}
+
 // --- part T -----------------------------------------------------------
 module tent_part() {
     difference() {
         tent_shell();
         tent_windows();
+        tent_badge();
     }
 }
