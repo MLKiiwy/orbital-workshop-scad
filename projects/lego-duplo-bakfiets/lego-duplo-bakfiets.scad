@@ -68,9 +68,9 @@ deck_x       = 70;      // [40:1:80]
 bar_x        = 43;      // [20:1:50]
 // Height of the handlebar above the ground, mm
 bar_z        = 52;      // [35:1:70]
-// Total handlebar width, mm, tip to tip. Wide enough that the grips stand clear of the
-// rain tent, so a figure's hands reach them with nothing in the way.
-bar_w        = 56;      // [30:1:72]
+// Total handlebar width, mm, tip to tip. The floor on this is the rain tent: below about
+// 51 mm the grips stop standing proud of it. The render echoes the clearance.
+bar_w        = 52;      // [30:1:72]
 // Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close
 // around, so it is the first thing to change if the figure will not hold on. LEGO does
 // not publish a DUPLO bar diameter; 6.4 mm is System's 3.18 mm bar at DUPLO's 2x scale.
@@ -79,8 +79,9 @@ bar_d        = 6.4;     // [4:0.1:10]
 // horizontal, so this is also how far each end reaches past the strut holding it up:
 // printed flat that length is an unsupported overhang, which the render echoes.
 bar_grip_len = 10;      // [6:0.5:20]
-// Height of the handlebar above the top of the steering column, mm
-bar_brace_h  = 20;      // [10:1:32]
+// Height of the handlebar above the top of the steering column, mm. This is the height
+// of the brace triangle: raising it narrows the triangle and stands its struts up.
+bar_brace_h  = 24;      // [10:1:32]
 // Diameter of the two struts bracing the bar back to the column, mm
 bar_brace_d  = 5;       // [3:0.5:9]
 // Diameter of the steering column, mm

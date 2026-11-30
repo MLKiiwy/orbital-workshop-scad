@@ -291,19 +291,22 @@ Three separate members, not one fused web:
   so the flare is what keeps the base from snapping off.
 - The **brace** is a triangle: one point on the top of the column, two on the bar
   (`bar_brace_d`, `bar_brace_h`). It stops the bar twisting without fusing it to the
-  column.
+  column. `bar_brace_h` is its height, so raising it narrows the triangle and stands its
+  struts up — 24 mm gives struts at 56 degrees from horizontal and a 67 degree apex.
 - The **bar** is one straight horizontal cylinder of `bar_d`, left bare for
   `bar_grip_len` at each end so a DUPLO figure can close its hands round it.
 
-At 56 mm tip to tip the bar is wider than the rain tent (45.8 mm), so each grip stands
-**2.9 mm clear of the tent** at its own height and a figure's hands reach it with nothing
-in the way. `echo` prints that clearance every render.
+At 52 mm tip to tip the bar is wider than the rain tent (45.8 mm), so each grip stands
+**0.9 mm clear of the tent** at its own height — about 4 mm of bar proud of it on each
+side — and a figure's hands reach it with nothing in the way. `echo` prints that
+clearance every render. The tent is what sets the floor on `bar_w`: below about 51 mm the
+grips stop standing proud of it at all.
 
 **The grips are the one place this model needs care when printing.** A straight
 horizontal grip that is free for a hand *is* an unsupported cantilever of exactly that
 length: 10 mm at the defaults, which the render echoes. The struts sit as far out as the
-wanted grip length allows (±18 mm, rising at 48 degrees), so the overhang is as short as
-a straight bar can make it, and the 36 mm between them is a bridge anchored at both ends,
+wanted grip length allows (±16 mm, rising at 56 degrees), so the overhang is as short as
+a straight bar can make it, and the 32 mm between them is a bridge anchored at both ends,
 which prints fine. If the grip tips droop, shorten `bar_grip_len` — that moves the struts
 outward one-for-one. There is no way to have both a straight horizontal grip and no
 overhang; an upswept grip would print clean, at the cost of not being straight.
@@ -316,18 +319,18 @@ test print if the figure will not hold on.
 
 | | | |
 |---|---|---|
-| | Assembled envelope | 170 x 56 x 69.2 mm (the handlebar is the widest part) |
+| | Assembled envelope | 170 x 52 x 69.2 mm (the handlebar is the widest part) |
 | | Wheelbase | 128 mm |
 | **W** | Wheel | 42 mm diameter, 12 mm tread, centred on the bike midplane |
 | **F6** | Fork | cheeks at +/-6.9 to +/-11.9 mm, 5 mm thick each, flush with the 24 mm beam |
 | **F6** | Fork root | 99 mm2 minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.0 mm clear of the column |
 | **F4** | Rear rack | two studs 16 mm apart, 26 mm platform covering its 23.8 mm stays |
-| **F5** | Handlebar | 6.4 mm straight bar, 56 mm tip to tip, 10 mm bare grip each end |
+| **F5** | Handlebar | 6.4 mm straight bar, 52 mm tip to tip, 10 mm bare grip each end |
 | **B** | Cargo box | 58.8 x 41.8 mm at the rim, 35.8 mm square at the floor |
 | **T** | Headroom under the tent | 44 mm above the box floor |
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
-| | Print plate | 229.6 x 109.8 x 51.2 mm, all five pieces at once |
+| | Print plate | 229.6 x 105.8 x 51.2 mm, all five pieces at once |
 | | Solid volume | F 46.3, B 15.0, T 10.1, W 8.3 cm3 each |
 | | Mass (upper bound, solid x 1.27) | ~112 g for all 5 pieces; far less at 15% infill |
 
@@ -465,10 +468,10 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
 | `bar_x` | `43` | X position of the handlebar, mm |
 | `bar_z` | `52` | Height of the handlebar above the ground, mm |
-| `bar_w` | `56` | Total handlebar width, mm, tip to tip. Wide enough that the grips stand clear of the rain tent, so a figure's hands reach them with nothing in the way. |
+| `bar_w` | `52` | Total handlebar width, mm, tip to tip. The floor on this is the rain tent: below about 51 mm the grips stop standing proud of it. The render echoes the clearance. |
 | `bar_d` | `6.4` | Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish a DUPLO bar diameter; 6.4 mm is System's 3.18 mm bar at DUPLO's 2x scale. |
 | `bar_grip_len` | `10` | Length of bare bar left at each end for a hand to grip, mm. The bar is straight and horizontal, so this is also how far each end reaches past the strut holding it up: printed flat that length is an unsupported overhang, which the render echoes. |
-| `bar_brace_h` | `20` | Height of the handlebar above the top of the steering column, mm |
+| `bar_brace_h` | `24` | Height of the handlebar above the top of the steering column, mm. This is the height of the brace triangle: raising it narrows the triangle and stands its struts up. |
 | `bar_brace_d` | `5` | Diameter of the two struts bracing the bar back to the column, mm |
 | `column_d` | `9` | Diameter of the steering column, mm |
 | `column_flare` | `1.3` | How much wider the foot of the steering column is than the column itself |
@@ -553,7 +556,7 @@ Printer and filament defaults: see [docs/print-setup.md](../../docs/print-setup.
 - Supports: **none** — every piece is modelled bottom-flat in print orientation. The two
   handlebar grips are the one unsupported overhang: 10 mm of horizontal bar each, which
   prints with some droop at the tips. Shorten `bar_grip_len` if it bothers you.
-- Print plate (`part = "plate"`, the default): 229.6 x 109.8 x 51.2 mm, all five pieces
+- Print plate (`part = "plate"`, the default): 229.6 x 105.8 x 51.2 mm, all five pieces
 - Orientation: as exported. Frame stands upright on its beam; box sits floor-down; tent
   prints **roof-down**, opening up; wheels lie tread-down with the peg pointing up.
 
@@ -641,7 +644,7 @@ Open questions for the first test print:
   diameter and none of the usual parts databases carries a measured one, so this is
   System's 3.18 mm bar scaled 2x — an inference, not a measurement. Measure a real DUPLO
   bar if you have one; otherwise this is the second thing to adjust.
-- Whether the grips sit where a figure's arms actually reach. They are 56 mm apart tip to
+- Whether the grips sit where a figure's arms actually reach. They are 52 mm apart tip to
   tip, set by clearing the rain tent rather than by any measurement of a figure. `bar_w`
   moves them.
 - How badly the 10 mm grip tips droop in PETG. If it is bad, `bar_grip_len` is the knob.
