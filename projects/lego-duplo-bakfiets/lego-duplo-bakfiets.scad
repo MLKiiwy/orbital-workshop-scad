@@ -59,25 +59,35 @@ wheelbase        = 128; // [80:1:140]
 // Gap between the underside of the frame and the ground, mm
 ground_clearance = 4;   // [2:0.5:10]
 // Width of the main frame beam (Y), mm. Must be at least as wide as the fork cheeks
-// (2 x fork_y1 = 21.8 mm at the defaults) so the cheeks are the beam's own outer edges
+// (2 x fork_y1 = 23.8 mm at the defaults) so the cheeks are the beam's own outer edges
 // and not fins standing proud of it.
-beam_w     = 22;        // [10:1:28]
+beam_w       = 24;      // [10:1:30]
 // X position of the centre of the 2x2 cargo-box mounting deck, mm
-deck_x     = 70;        // [40:1:80]
+deck_x       = 70;      // [40:1:80]
 // X position of the handlebar, mm
-bar_x      = 43;        // [20:1:50]
+bar_x        = 43;      // [20:1:50]
 // Height of the handlebar above the ground, mm
-bar_z      = 52;        // [35:1:70]
-// Total handlebar width, mm. Roughly the width of the cargo box.
-bar_w      = 42;        // [20:1:48]
-// Height of the handlebar fan above the top of the steering column, mm
-bar_fan_h  = 20;        // [10:1:32]
-// Width of the hole through the handlebar fan, mm. 0 leaves it solid.
-bar_hole_w = 15;        // [0:1:30]
-// Height of that hole, mm
-bar_hole_h = 13;        // [4:1:24]
-// Diameter of the frame tubes, mm
-tube_d     = 8;         // [5:0.5:14]
+bar_z        = 52;      // [35:1:70]
+// Total handlebar width, mm, tip to tip. Roughly the width of the cargo box.
+bar_w        = 42;      // [20:1:48]
+// Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close
+// around, so it is the first thing to change if the figure will not hold on. LEGO does
+// not publish a DUPLO bar diameter; 6.4 mm is System's 3.18 mm bar at DUPLO's 2x scale.
+bar_d        = 6.4;     // [4:0.1:10]
+// Length of bare bar left at each end for a hand to grip, mm
+bar_grip_len = 12;      // [6:0.5:20]
+// How far the grips sweep up from the straight middle of the bar, degrees. Keep this at
+// 45 or above: printed flat, each grip has to climb away from its strut rather than
+// reach out into mid-air.
+bar_sweep    = 45;      // [45:1:75]
+// Height of the handlebar above the top of the steering column, mm
+bar_brace_h  = 20;      // [10:1:32]
+// Diameter of the two struts bracing the bar back to the column, mm
+bar_brace_d  = 5;       // [3:0.5:9]
+// Diameter of the steering column, mm
+column_d     = 9;       // [5:0.5:14]
+// How much wider the foot of the steering column is than the column itself
+column_flare = 1.3;     // [1:0.05:2]
 
 /* [Rider] */
 // X position of the rider's two foot studs, mm
@@ -102,8 +112,10 @@ rack_x    = 0;       // [-8:1:14]
 rack_z    = 48;      // [30:1:52]
 // Length of the rack (X), mm
 rack_len  = 32;      // [32:1:48]
-// Width of the rack (Y), mm
-rack_w    = 18;      // [12:1:28]
+// Width of the rack (Y), mm, at the top surface. Must be at least as wide as the two
+// stays carrying it (2 x fork_y1 = 23.8 mm at the defaults) so the platform covers them
+// instead of letting them stick out past its edges.
+rack_w    = 26;      // [12:1:34]
 // Thickness of the rack platform, mm
 rack_t    = 3;       // [2:0.5:6]
 // How far in from each end of the rack its side plates meet the fork, mm
@@ -139,8 +151,9 @@ barb_d         = 7.6; // [5:0.1:12]
 barb_cone_h    = 1.4; // [0.6:0.1:3]
 // Cut a lightening window in each fork leg
 fork_window    = true;
-// Thickness of each fork cheek, mm
-cheek_t        = 4;   // [3:0.2:8]
+// Thickness of each fork cheek, mm. The cheeks carry the whole wheel load into the
+// beam, so this is the main strength knob; raise beam_w and rack_w to match.
+cheek_t        = 5;   // [3:0.2:8]
 // Radius of the fillet in the corner where the beam's end meets the inside of a fork
 // cheek, mm. That corner is the most loaded notch on the frame. 0 leaves it square.
 fork_fillet    = 2;   // [0:0.1:4]
@@ -253,7 +266,7 @@ plate_d = 2 * frame_y_half + plate_gap + max(wheel_d, box_top_y, tent_out_y);
 
 // --- validation that spans parts -------------------------------------
 assert(
-    deck_x + box_rear_x - tent_wall > bar_x + grip_d / 2 + 1,
+    deck_x + box_rear_x - tent_wall > bar_x + bar_d / 2 + 1,
     "the box/tent back wall hits the handlebar: raise deck_x or lower bar_x"
 );
 assert(

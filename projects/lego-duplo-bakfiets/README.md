@@ -55,7 +55,7 @@ lays all five pieces out flat in print orientation, and `"assembled"` is the sho
 | | F2 | cargo deck | 2x2 DUPLO studs up — **B3** clicks onto this |
 | | F3 | rider stand | A stud per foot, one DUPLO pitch apart, with a wall to straddle |
 | | F4 | rear rack | Two studs over the back wheel, on flared side stays (`rear_rack`) |
-| | F5 | steering | Column, handlebar fan with its triangular hole, and the grips |
+| | F5 | steering | A round column, a two-strut triangular brace, and the bar itself |
 | | F6 | fork legs | One cheek each side of each wheel; a deep haunch carries the load into F1 |
 | | F7 | dropouts | Axle hole + pinch neck + lead-in slot, cut in the right cheek only |
 | | F8 | kickstand | Optional parking stub, foot coplanar with the frame (`kickstand`) |
@@ -178,7 +178,8 @@ rider between the rear wheel and the steering column. There was not 9.4 mm of ro
 at the original 104 mm wheelbase, so the wheelbase was stretched and the box and
 handlebar moved forward to open the gap; going to 42 mm wheels stretched it again, since
 a taller tyre pushes the rider further forward while the box has to stay clear of the
-front wheel. The studs now clear the column by 3.0 mm.
+front wheel. The studs now clear the foot of the steering column by 3.4 mm, and an
+assert keeps them clear if you move either.
 
 ### F4 — the rear rack
 
@@ -203,6 +204,12 @@ every overhang well under 45 degrees, so the platform can reach out past the for
 end with no support. The plates sit clear of the tyre in Y and the platform bridges the
 gap between them. They deliberately start above the dropout slot, so cutting the dropout
 does not slice them in half.
+
+**The platform covers its stays.** Its underside is exactly as wide as the two stays
+(2 x `fork_y1`) and it flares out to `rack_w` at the top, so a stay runs up into it with
+no step and nothing sticking out past its edge. Printed flat that flare is a shallow
+outward slope rather than an overhang; `rack_w <= 2 * (fork_y1 + rack_t)` keeps it under
+45 degrees, and `rack_w >= 2 * fork_y1` keeps the stays covered. Both are asserted.
 
 ### T — the rain tent
 
@@ -261,31 +268,60 @@ Printed roof-down a window's lower edge becomes a bridge across its own width, s
 corners are rounded hard. The cross helps here as well: it halves the span, so each
 bridge is about 14 mm rather than 28.
 
-### F5 — the handlebar
+### F5 — the steering column and handlebar
 
-42 mm wide, about the width of the cargo box, on a fan that rises from the steering
-column. The fan has a triangular hole through it so it reads as two arms rather than a
-plate. The hole's apex points up, so its ceiling is two slopes steeper than 45 degrees
-and it needs no support. `bar_hole_w = 0` leaves the fan solid.
+Three separate members, not one fused web:
+
+```
+      seen from the front
+
+        \___________/       <- bar: swept-up grips, bare cylinder
+          \       /
+           \     /          <- brace: two struts, two points on the bar
+            \   /
+             \ /            <- one point on the column
+              |
+              |             <- column: a plain cylinder
+             /_\            <- flared foot into the beam
+```
+
+- The **column** is a cylinder, raked back slightly, flaring at its foot where it meets
+  the beam (`column_d`, `column_flare`). Printed upright, the layer lines run across it,
+  so the flare is what keeps the base from snapping off.
+- The **brace** is a triangle: one point on the top of the column, two on the bar
+  (`bar_brace_d`, `bar_brace_h`). It stops the bar twisting without fusing it to the
+  column.
+- The **bar** is a plain cylinder of `bar_d`, straight between the two struts and then
+  left bare for `bar_grip_len` at each end so a DUPLO figure can close its hands round it.
+
+**Why the grips sweep up.** Printed flat, a horizontal bar end reaching past its strut
+would be a cantilever hanging in mid-air. Sweeping each grip up at `bar_sweep` turns it
+into a rod climbing away from its strut, which prints unsupported as long as the sweep
+stays at 45 degrees or more — asserted. The straight middle of the bar bridges the 25 mm
+between the two struts, which is anchored at both ends and so prints fine.
+
+**`bar_d = 6.4` mm is an estimate.** LEGO publishes no DUPLO bar diameter; this is
+System's 3.18 mm bar at DUPLO's nominal 2x scale. It is the first thing to adjust after a
+test print if the figure will not hold on.
 
 ### Key dimensions (defaults)
 
 | | | |
 |---|---|---|
-| | Assembled envelope | 170 x 45.8 x 69.2 mm (the tent is the widest part) |
+| | Assembled envelope | 170 x 48.4 x 69.2 mm (the handlebar is the widest part) |
 | | Wheelbase | 128 mm |
 | **W** | Wheel | 42 mm diameter, 12 mm tread, centred on the bike midplane |
-| **F6** | Fork | cheeks at +/-6.9 to +/-10.9 mm, 4 mm thick each, flush with the beam |
-| **F6** | Fork root | 79 mm2 minimum section between axle and beam, 2 mm corner fillet |
+| **F6** | Fork | cheeks at +/-6.9 to +/-11.9 mm, 5 mm thick each, flush with the 24 mm beam |
+| **F6** | Fork root | 99 mm2 minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.0 mm clear of the column |
-| **F4** | Rear rack | centred on the rear axle, two studs 16 mm apart, clears the tyre by 3 mm |
-| **F5** | Handlebar | 42 mm wide, about the width of the cargo box |
+| **F4** | Rear rack | two studs 16 mm apart, 26 mm platform covering its 23.8 mm stays |
+| **F5** | Handlebar | 6.4 mm bar, 42 mm tip to tip, 12 mm bare grip each end swept up 45 deg |
 | **B** | Cargo box | 58.8 x 41.8 mm at the rim, 35.8 mm square at the floor |
 | **T** | Headroom under the tent | 44 mm above the box floor |
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
-| | Print plate | 229.6 x 95.8 x 52.6 mm, all five pieces at once |
-| | Solid volume | F 44.8, B 15.0, T 10.1, W 8.3 cm3 each |
-| | Mass (upper bound, solid x 1.27) | ~110 g for all 5 pieces; far less at 15% infill |
+| | Print plate | 229.6 x 102.2 x 59.7 mm, all five pieces at once |
+| | Solid volume | F 46.3, B 15.0, T 10.1, W 8.3 cm3 each |
+| | Mass (upper bound, solid x 1.27) | ~112 g for all 5 pieces; far less at 15% infill |
 
 ## Why
 
@@ -320,30 +356,32 @@ fork leg between the axle and the end of the beam, so that is the piece that dec
 whether it survives a toddler. Measured as cross-sectional area along the bike, the first
 version collapsed there:
 
-| x, mm (from the rear axle) | 16 | 17 | 18 | 20 | 22 | **24** |
-|---|---|---|---|---|---|---|
-| area, first version | 65.6 | 35.7 | 35.7 | 51.5 | 76.8 | **334.9** |
-| area, now | 117.1 | 83.3 | **79.3** | 87.2 | 110.5 | **351.6** |
+| x, mm (from the rear axle) | 16 | 17 | 18 | 20 | 22 |
+|---|---|---|---|---|---|
+| area, first version | 65.6 | 35.7 | **35.7** | 51.5 | 76.8 |
+| area, now | 143.2 | 104.1 | **99.1** | 109.0 | 136.6 |
 
 Two 4 x 9.6 mm fins is 76.8 mm² of material, and the lightening window was eating **half
 of that** at the worst section — then the beam started and the area jumped 4.4x in one
 step. Three things fix it:
 
-- **The cheeks are flush with the beam.** `beam_w` is 22 mm against cheeks that span
-  21.8 mm, so the fork legs are the beam's own outer edges rather than fins standing
+- **The cheeks are flush with the beam.** `beam_w` is 24 mm against cheeks that span
+  23.8 mm, so the fork legs are the beam's own outer edges rather than fins standing
   0.9 mm proud of a narrower beam. `beam_w >= 2 * fork_y1` is asserted.
 - **Each leg leaves the beam as a deep haunch.** Its top edge climbs in one straight line
   from the beam's top surface to the arch over the axle, instead of running flat and then
   jumping. Nothing sits outboard of the tyre, so that depth is free — it costs 2.7 cm³ of
-  filament across the whole frame. The section is 160 mm² at the arch against 77 mm² where
+  filament across the whole frame. The section is 200 mm² at the arch against 96 mm² where
   it meets the beam.
 - **The window moved up out of the way** and shrank, so it sits in the haunch rather than
   across the full-depth band at beam height. `fork_window = false` still fills both in.
 
-The worst section is now **79.3 mm²** at both ends, 2.2x the old 35.7 mm²; because the
-material also moved to the extremes of a deeper section, bending strength at that station
-is about 2.4x better. Both ends of the beam now stop the same distance from their tyre,
-so the two fork roots are equally strong — the front one used to be 1 mm shorter.
+The cheeks are thicker too: `cheek_t` went from 4 to 5 mm, with `beam_w` following to
+24 mm to stay flush. The worst section is now **99.1 mm²** at both ends, **2.8x** the old
+35.7 mm²; because the material also moved to the extremes of a deeper section, bending
+strength at that station is better again by more than that. Both ends of the beam now
+stop the same distance from their tyre, so the two fork roots are equally strong — the
+front one used to be 1 mm shorter.
 
 Finally, the corner where the beam's end face meets the inside of a cheek is a square
 reentrant notch sitting directly in the load path, which is exactly where a crack starts.
@@ -413,15 +451,18 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | **Bike** | | |
 | `wheelbase` | `128` | Distance from rear axle to front axle, mm |
 | `ground_clearance` | `4` | Gap between the underside of the frame and the ground, mm |
-| `beam_w` | `22` | Width of the main frame beam (Y), mm. Must be at least as wide as the fork cheeks (2 x `fork_y1`, 21.8 mm at the defaults), asserted, so the cheeks are the beam's own outer edges. |
+| `beam_w` | `24` | Width of the main frame beam (Y), mm. Must be at least as wide as the fork cheeks (2 x `fork_y1`, 23.8 mm at the defaults), asserted, so the cheeks are the beam's own outer edges. |
 | `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
 | `bar_x` | `43` | X position of the handlebar, mm |
 | `bar_z` | `52` | Height of the handlebar above the ground, mm |
-| `bar_w` | `42` | Total handlebar width, mm. Roughly the width of the cargo box. |
-| `bar_fan_h` | `20` | Height of the handlebar fan above the top of the steering column, mm |
-| `bar_hole_w` | `15` | Width of the hole through the handlebar fan, mm. 0 leaves it solid. |
-| `bar_hole_h` | `13` | Height of that hole, mm |
-| `tube_d` | `8` | Diameter of the frame tubes, mm |
+| `bar_w` | `42` | Total handlebar width, mm, tip to tip. Roughly the width of the cargo box. |
+| `bar_d` | `6.4` | Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish a DUPLO bar diameter; 6.4 mm is System's 3.18 mm bar at DUPLO's 2x scale. |
+| `bar_grip_len` | `12` | Length of bare bar left at each end for a hand to grip, mm |
+| `bar_sweep` | `45` | How far the grips sweep up from the straight middle of the bar, degrees. Keep this at 45 or above: printed flat, each grip has to climb away from its strut rather than reach out into mid-air. |
+| `bar_brace_h` | `20` | Height of the handlebar above the top of the steering column, mm |
+| `bar_brace_d` | `5` | Diameter of the two struts bracing the bar back to the column, mm |
+| `column_d` | `9` | Diameter of the steering column, mm |
+| `column_flare` | `1.3` | How much wider the foot of the steering column is than the column itself |
 | **Rider** | | |
 | `rider_x` | `32` | X position of the rider's two foot studs, mm |
 | `rider_z` | `22` | Height of the rider's footrest platform above the ground, mm |
@@ -434,7 +475,7 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | `rack_x` | `0` | X position of the centre of the rack, mm |
 | `rack_z` | `48` | Height of the rack's top surface above the ground, mm |
 | `rack_len` | `32` | Length of the rack (X), mm |
-| `rack_w` | `18` | Width of the rack (Y), mm |
+| `rack_w` | `26` | Width of the rack (Y), mm, at the top surface. Must be at least as wide as the two stays carrying it (2 x `fork_y1`, 23.8 mm at the defaults) so the platform covers them instead of letting them stick out past its edges. |
 | `rack_t` | `3` | Thickness of the rack platform, mm |
 | `rack_base_inset` | `9` | How far in from each end of the rack its side plates meet the fork, mm |
 | **Wheels** | | |
@@ -452,7 +493,7 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | `barb_d` | `7.6` | Diameter of the retaining barb at the tip of the peg, mm. Its underside is a flat shelf, so once it is through the cheek the wheel cannot be pulled back off. |
 | `barb_cone_h` | `1.4` | Length of the barb's lead-in cone, mm |
 | `fork_window` | `true` | Cut a lightening window in each fork leg |
-| `cheek_t` | `4` | Thickness of each fork cheek, mm |
+| `cheek_t` | `5` | Thickness of each fork cheek, mm. The cheeks carry the whole wheel load into the beam, so this is the main strength knob; raise `beam_w` and `rack_w` to match. |
 | `fork_fillet` | `2` | Radius of the fillet in the corner where the beam's end meets the inside of a fork cheek, mm. That corner is the most loaded notch on the frame. 0 leaves it square. |
 | `fork_gap` | `0.3` | Axial gap between the wheel hub and each fork cheek, mm |
 | `dropout_pinch` | `0.3` | How much the dropout slot narrows at its neck, so the axle snaps in and stays, mm |
@@ -501,7 +542,7 @@ Printer and filament defaults: see [docs/print-setup.md](../../docs/print-setup.
 - Layer height / nozzle: 0.20 mm / 0.4 mm
 - Infill / walls: 15% gyroid, 3 walls (the snap peg and the fork cheeks carry the load)
 - Supports: **none** — every piece is modelled bottom-flat in print orientation
-- Print plate (`part = "plate"`, the default): 229.6 x 95.8 x 52.6 mm, all five pieces
+- Print plate (`part = "plate"`, the default): 229.6 x 102.2 x 59.7 mm, all five pieces
 - Orientation: as exported. Frame stands upright on its beam; box sits floor-down; tent
   prints **roof-down**, opening up; wheels lie tread-down with the peg pointing up.
 
@@ -540,7 +581,10 @@ print:
 | Figure's feet will not reach the studs | Adjust `rider_z`; the stud spacing is fixed to the DUPLO pitch |
 | Wheel wobbles on its axle | Lower `axle_hole_d` toward `axle_d` |
 | Peg petals snapped on assembly | Raise `slot_depth` or lower `barb_d` |
-| A fork leg cracked where it meets the beam | `fork_window = false`, raise `cheek_t` (and `beam_w` with it), or raise `fork_fillet` |
+| A fork leg cracked where it meets the beam | `fork_window = false`, raise `cheek_t` (and `beam_w`, `rack_w` with it), or raise `fork_fillet` |
+| Figure cannot hold the handlebar | Adjust `bar_d` first, then `bar_grip_len`; `bar_w` moves the grips in or out |
+| Handlebar grips droop when printed | Raise `bar_sweep`, or shorten `bar_grip_len` |
+| Steering column snapped at its base | Raise `column_flare`, or `column_d` |
 
 ## Export
 
@@ -582,3 +626,10 @@ Open questions for the first test print:
 - Whether `rider_wall_t = 4` and `rider_wall_h = 11` actually fit between a DUPLO
   figure's legs. I had no figure to measure, so both are estimates — they are the first
   things to adjust.
+- Whether a figure's hands close around `bar_d = 6.4` mm. LEGO publishes no DUPLO bar
+  diameter and none of the usual parts databases carries a measured one, so this is
+  System's 3.18 mm bar scaled 2x — an inference, not a measurement. Measure a real DUPLO
+  bar if you have one; otherwise this is the second thing to adjust.
+- Whether the grips sit where a figure's arms actually reach. They are 42 mm apart tip to
+  tip, which is set by the look of the bike rather than by any measurement of a figure.
+  `bar_w` moves them.
