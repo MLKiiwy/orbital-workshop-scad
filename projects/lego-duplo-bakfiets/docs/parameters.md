@@ -1,0 +1,181 @@
+# Parameters
+
+Every parameter lives in [`lego-duplo-bakfiets.scad`](../lego-duplo-bakfiets.scad). None
+live in the part files, because OpenSCAD's Customizer only reads the root file.
+
+**Three are public** — they are the only ones the Customizer shows:
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `part` | `"plate"` | Which piece to render: the print plate, the assembled bike, or one piece on its own |
+| `show_badge` | `true` | Mould the name onto the box sides and the tent roof. Off leaves all three faces plain. |
+| `badge_text` | `"Celeste"` | The name itself |
+
+**Everything below is private.** It sits after `/* [Hidden] */`, so the Customizer does not
+show it, but it is still a normal top-level parameter: override any of it on the command
+line.
+
+```sh
+./scripts/export.sh projects/lego-duplo-bakfiets/lego-duplo-bakfiets.scad 3mf \
+    -D 'wheel_texture="ribs"' -D 'kickstand=true'
+```
+
+To put a group back in the GUI, move its block above `/* [Hidden] */`. The `[range]`
+comments left on each one are the bounds it was designed within.
+
+## Quality
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `fn_preview` | `48` | Facets for curved surfaces in preview (higher = smoother, slower) |
+| `fn_render` | `128` | Facets for curved surfaces in the final render/export |
+| `badge_fn` | `32` | Facets per curve in the lettering. The outline around the word is the same word offset twice, so this is what the badge costs; the letters are small and 32 is already smooth. |
+| `show_hardware` | `true` | Draw the bearings, screws and nuts in the "assembled" view. They are never printed. |
+
+## Bike
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `wheelbase` | `116` | Distance from rear axle to front axle, mm |
+| `ground_clearance` | `4` | Gap between the underside of the frame and the ground, mm |
+| `beam_w` | `22.6` | Width of the main frame beam (Y), mm. It should be exactly as wide as the fork cheeks (2 x fork_y1 = 22.6 mm at the defaults), so the cheeks are the beam's own outer edges: narrower and they stand proud of it as fins, wider and the beam stands proud of them. Both are asserted, and the F6 echo prints the two widths side by side. |
+| `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
+| `bar_x` | `43` | X position of the handlebar, mm |
+| `bar_z` | `52` | Height of the handlebar above the ground, mm |
+| `bar_w` | `52` | Total handlebar width, mm, tip to tip. The floor on this is the rain tent: below about 51 mm the grips stop standing proud of it. The render echoes the clearance. |
+| `bar_d` | `5.4` | Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish a DUPLO bar diameter: 6.4 mm was System's 3.18 mm bar at DUPLO's 2x scale, but a figure could not close its hands on that, so this is 1 mm under it. |
+| `bar_grip_len` | `10` | Length of bare bar left at each end for a hand to grip, mm. The bar is straight and horizontal, so this is also how far each end reaches past the strut holding it up: printed flat that length is an unsupported overhang, which the render echoes. |
+| `bar_brace_h` | `24` | Height of the handlebar above the top of the steering column, mm. This is the height of the brace triangle: raising it narrows the triangle and stands its struts up. |
+| `bar_brace_d` | `5` | Diameter of the two struts bracing the bar back to the column, mm |
+| `column_d` | `9` | Diameter of the steering column, mm |
+| `column_flare` | `1.3` | How much wider the foot of the steering column is than the column itself |
+
+## Rider
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `rider_x` | `32` | X position of the rider's two foot studs, mm |
+| `rider_z` | `22` | Height of the rider's footrest platform above the ground, mm |
+| `rider_len` | `16` | Length of the footrest platform (X), mm |
+| `rider_w` | `34` | Width of the footrest platform (Y), mm |
+| `rider_wall_t` | `3` | Thickness of the wall the DUPLO figure straddles, mm |
+| `rider_wall_h` | `15` | Height of that wall above the footrests, mm. Tall enough to reach a figure's hips is what stops it rocking off the studs; the render echoes how close the top comes to F5. |
+
+## Rear rack
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `rear_rack` | `true` | Add a rack over the back wheel with two studs, for luggage or a passenger |
+| `rack_x` | `0` | X position of the centre of the rack, mm |
+| `rack_z` | `48` | Height of the rack's top surface above the ground, mm |
+| `rack_len` | `32` | Length of the rack (X), mm |
+| `rack_w` | `26` | Width of the rack (Y), mm, at the top surface. Must be at least as wide as the two stays carrying it (2 x fork_y1 = 23.8 mm at the defaults) so the platform covers them instead of letting them stick out past its edges. |
+| `rack_t` | `3` | Thickness of the rack platform, mm |
+| `rack_base_inset` | `9` | How far in from each end of the rack its side plates meet the fork, mm |
+
+## Wheels
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `wheel_d` | `42` | Rear wheel outside diameter, mm. Keep >= 32 so the rear wheel cannot pass the 31.7 mm small-parts test cylinder. |
+| `front_wheel_ratio` | `0.67` | Front wheel diameter as a fraction of the rear one: 0.67 is a third smaller, the Long John look — small enough to tuck under the cargo box, big enough to still read as a wheel. |
+| `wheel_w` | `12` | Wheel tread width, mm |
+| `tread_t` | `3.6` | Radial thickness of the tread ring, mm |
+| `hub_d` | `13` | Diameter of the hub boss, mm. It holds the bearing, so it has to be the bearing's outside diameter plus enough wall to take a press fit. |
+| `web_t` | `9` | Thickness of the wheel web, mm. The web sits CENTRED in the tread, so each face of the wheel is dished by (wheel_w - web_t) / 2 between the tread ring and the hub boss. |
+| `spoke_holes` | `6` | Number of lightening holes in the web. A wheel with no room for them comes out solid. |
+| `spoke_hole_d` | `7` | Diameter of each lightening hole, mm |
+| `spoke_web_min` | `1.6` | Material left between neighbouring lightening holes, and between them and the rim, mm |
+| `wheel_texture` | `"trunc_diamonds"` | Tread pattern moulded into the tyre. "none" leaves it a smooth cylinder. |
+| `tread_tex_size` | `5` | Target size of one tread block, mm. BOSL2 stretches it a little to fit a whole number of them around the wheel, so the pattern closes instead of leaving a seam. |
+| `tread_tex_depth` | `0.7` | How deep the tread pattern cuts into the tyre, mm. It is cut inward from the nominal surface, so wheel_d stays the true outside diameter and the toy-safety check still holds. |
+
+## Fork and axle
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `bearing_od` | `8` | Bearing outside diameter, mm. A 693ZZ is 8. |
+| `bearing_id` | `3` | Bearing bore, mm. A 693ZZ is 3, which is also the screw: M3. |
+| `bearing_t` | `4` | Bearing width, mm. A 693ZZ is 4. |
+| `bearing_race_d` | `4.8` | Outside diameter of the bearing's inner race, mm. About 4.8 on a 693ZZ. F7's thrust collar is kept inside this, so it can only ever touch the inner race. |
+| `bearing_fit` | `0` | Allowance on the bearing seat in the wheel, mm. Negative is interference. Printed holes come out a little undersize on their own, so 0 is already a press fit. |
+| `bore_lead_in` | `1` | Depth of the conical lead-in at each end of the bearing seat, mm |
+| `screw_len` | `20` | Length of the axle screw, mm. How far the nut and the head sink into the cheeks follows from it: the nut goes in first until it is flush, then the head is counterbored for whatever is still missing. 20 mm is the shortest this fork takes; the render echoes it. |
+| `screw_fit` | `"close"` | Clearance fit for the screw through the fork cheeks |
+| `nut_trap` | `true` | Sink the nut into a hex pocket in the outside of the left fork cheek, so it sits inside the fork rather than standing on it — and so it cannot spin while the screw is tightened. |
+| `nut_fit` | `0.2` | Extra width for the hex nut pocket, mm, on top of the nut's across-flats size |
+| `head_fit` | `0.4` | Extra diameter for the counterbore under the screw head, mm |
+| `collar_h` | `0.8` | How far F7's thrust collar stands proud of the pilot behind it, mm. This ring is the only part of the fork that touches the bearing. |
+| `pilot_gap` | `0.6` | Clearance between the bearing seat and the pilot that traces its profile, mm on diameter |
+| `axle_boss_wall` | `3.6` | Material left around the screw hole in each fork cheek, mm |
+| `fork_window` | `true` | Cut a lightening window in each fork leg |
+| `cheek_t` | `5` | Thickness of each fork cheek, mm. The cheeks carry the whole wheel load into the beam, so this is the main strength knob; raise beam_w and rack_w to match. |
+| `fork_fillet` | `2` | Radius of the fillet in the corner where the beam's end meets the inside of a fork cheek, mm. That corner is the most loaded notch on the frame. 0 leaves it square. |
+| `fork_gap` | `0.3` | Gap between a wheel's face and the fork cheek beside it, mm |
+
+## Cargo box
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `box_h` | `20` | Height of the box walls above the floor plate, mm |
+| `box_wall` | `2` | Box wall thickness, mm |
+| `box_flare_front` | `23` | How far the box leans out toward the front wheel, bottom to rim, mm. The back wall stays vertical so the box can tuck right up against the handlebar. |
+| `box_flare_y` | `3` | How far the box flares outward left and right, bottom to rim, mm |
+| `box_collar_h` | `4` | Height of the straight collar at the top of the box the tent grips, mm |
+| `box_round` | `3` | Corner rounding radius of the box, mm |
+
+## Rain tent
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `tent_h` | `26` | Height of the tent above the box rim, mm |
+| `tent_wall` | `2` | Tent wall thickness, mm |
+| `tent_skirt_h` | `4` | How far the tent skirt reaches down over the box collar, mm. Must not exceed box_collar_h. |
+| `tent_grip` | `0.25` | Interference per side between the tent skirt and the box collar, mm. Lower = looser. |
+| `tent_mirror` | `1` | How much of the box's lean the tent mirrors. 1 makes it an exact mirror: vertical at the back, leaning in toward the front by as much as the box leans out. |
+| `tent_window_fb_w` | `30` | Width of the windows in the front and back walls, mm. 0 leaves both solid. The limit here is the tent's width, which is why these are narrower than the side windows. |
+| `tent_window_fb_h` | `18` | Height of the front and back windows, mm |
+| `tent_window_side_w` | `34` | Width of the windows in the left and right walls, mm. 0 leaves both solid. These look along the length of the tent, so there is far more room for them. |
+| `tent_window_side_h` | `18` | Height of the side windows, mm |
+| `tent_window_z` | `12` | Height of every window's centre above the box rim, mm |
+| `tent_window_cross` | `true` | Put a cross of mullions in the middle of each side window, like a house window |
+| `tent_window_bar_t` | `2.4` | Thickness of those mullion bars, mm |
+
+## Kickstand
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `kickstand` | `false` | Add a kickstand stub so the bike parks leaning instead of falling flat |
+| `kickstand_y` | `14` | How far the kickstand foot reaches out to the left, mm |
+| `kickstand_t` | `4` | Thickness of the kickstand stub, mm |
+| `kickstand_x` | `30` | X position of the kickstand, mm |
+
+## Lettering
+
+The word itself (`badge_text`) and its on/off switch (`show_badge`) are the public
+parameters at the top of this page. These shape it:
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `badge_font` | `"Liberation Sans:style=Bold"` | Font for that word, as "family:style=...". Liberation Sans ships with OpenSCAD itself, so it is the one family that resolves on any machine; anything else must be installed. |
+| `badge_size` | `6` | Size of the lettering on the cargo box, mm. This is the font's em, so the capitals come out at roughly 0.7 of it and the whole badge is badge_size + 2 x (gap + outline) tall. |
+| `badge_roof_size` | `5` | Size of the lettering sunk into the tent roof, mm. The roof is the smaller of the two faces, so this is normally the smaller number. |
+| `badge_gap` | `2` | Gap between the letters and the outline around them, mm. Open it far enough and the outline stops tracing each letter and closes into one rounded shape around the whole word; too tight and it can leave a crumb inside a closed letter like "C". |
+| `badge_frame_t` | `1.2` | Thickness of that outline, mm |
+| `badge_depth` | `0.8` | How far the cargo-box lettering stands proud of the wall, and how deep the tent-roof lettering is sunk into the roof, mm |
+| `badge_z` | `14` | Height of the lettering's centre above the bottom of the cargo box, mm |
+| `badge_em` | `0.7` | Average glyph width as a fraction of badge_size. OpenSCAD cannot measure text, so this is the only way the model can check the word fits its face. Liberation Sans Bold is about 0.7; a condensed font wants less, a wide one more. |
+
+## Fit
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `stud_rescale` | `1` | Resize the DUPLO studs only, to tune clutch power for your printer. 1.03 = 3% wider. |
+| `wall_splines_rescale` | `1` | Resize the length of the socket wall splines. The LEGO.scad author notes 0.3 for Bambu + PETG. |
+
+## Printing
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `bottom_chamfer` | `0.6` | Chamfer on bed-facing edges (helps against elephant foot), mm |
+| `plate_gap` | `8` | Gap between pieces in the "plate" layout, mm |

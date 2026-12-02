@@ -29,7 +29,7 @@
 
 // --- derived ---------------------------------------------------------
 // W2 is centred, so what is left either side of it is the dish. Its 45-degree chamfer is
-// what keeps the bed-facing one printable: see the bridge note under part W in README.md.
+// what keeps the bed-facing one printable: see the W6 note in docs/design.md.
 dish_depth = (wheel_w - web_t) / 2;
 // W5: BOSL2 takes the texture name or undef for a plain cylinder, so "none" maps to undef
 // rather than branching the geometry. tex_inset keeps the pattern entirely inside the
