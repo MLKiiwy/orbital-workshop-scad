@@ -43,22 +43,33 @@ pilot_d0     = bore_at(pilot_y0) - pilot_gap;
 pilot_d1     = bore_at(pilot_y1) - pilot_gap;
 pilot_d2     = bore_at(wheel_w / 2) - pilot_gap;
 
-// The screw spans head seat to far outer face. Recessing the nut into the left cheek is
-// what lets a short screw do a long job; how deep follows from screw_len, and at this
-// tread width the screw is long enough to need no recess at all.
+// The screw clamps across screw_span and has to reach the far face of the nut, so a bare
+// screw-and-nut would need screw_span + nut_h = 25 mm of it. Sinking the hardware into the
+// cheeks is what buys that back, and it is also what keeps it out of the way: the nut goes
+// into a hex pocket first, until it is flush, and whatever is still needed is counterbored
+// under the head. recess_total is simply what the chosen length is short by.
 screw_spec    = str("M", bearing_id); // the axle screw IS the bearing bore
 screw_full    = str(screw_spec, ",", screw_len);
 nut_h         = struct_val(nut_info(screw_spec), "thickness");
 nut_af        = struct_val(nut_info(screw_spec), "width");
 nut_across    = (nut_af + nut_fit) / cos(30);
-nut_floor_min = 1.5; // plastic left behind a nut pocket
+head_d        = struct_val(screw_info(screw_full, head = "socket"), "head_size");
+head_h        = struct_val(screw_info(screw_full, head = "socket"), "head_height");
+recess_floor  = 1.5; // plastic left behind a pocket or under a head
+recess_max    = cheek_t - recess_floor;
 screw_span    = 2 * fork_y1;
-nut_depth_max = nut_trap ? cheek_t - nut_floor_min : 0;
-nut_need      = max(0, screw_span + nut_h - screw_len); // recess this screw length asks for
-nut_depth     = min(nut_need, nut_depth_max);
+recess_total  = max(0, screw_span + nut_h - screw_len);
+// the nut sinks first, and never deeper than it is thick -- past that it is just a hole
+nut_depth     = nut_trap ? min(nut_h, recess_max, recess_total) : 0;
+head_recess   = max(0, recess_total - nut_depth);
 nut_proud     = max(0, nut_h - nut_depth);
-screw_proud   = max(0, round((screw_len - screw_span - nut_proud) * 100) / 100);
-screw_min_len = screw_span + nut_h - nut_depth_max;
+head_proud    = max(0, head_h - head_recess);
+// Where the thread ends, measured from the midplane. Because head_recess is derived as
+// exactly what is missing, this lands on the cheek's outer face whenever the nut is fully
+// sunk -- so no thread stands proud of the frame.
+screw_tip     = -(fork_y1 - head_recess) + screw_len;
+screw_tip_out = max(0, round((screw_tip - fork_y1) * 100) / 100);
+screw_min_len = screw_span + nut_h - min(nut_h, recess_max) - recess_max;
 
 // How far each fork plate reaches out past its axle, and so the half-width of the arch
 // it throws over that axle, mm. Also what sets the printed length of the frame.
@@ -127,21 +138,27 @@ assert(
 );
 assert(collar_reach > collar_h, "no room for the pilot between the cheek and the bearing: raise wheel_w");
 assert(
-    nut_need <= nut_depth_max,
+    head_recess <= recess_max,
     str(
         "screw_len = ",
         screw_len,
-        " mm is too short for this fork: the nut would have to sink ",
-        nut_need,
-        " mm into a ",
+        " mm is too short for this fork: after sinking the nut ",
+        nut_depth,
+        " mm it would still need ",
+        head_recess,
+        " mm of counterbore under the head, and only ",
+        recess_max,
+        " mm of a ",
         cheek_t,
-        " mm cheek, and only ",
-        nut_depth_max,
-        " mm of that is safe. Use at least ",
+        " mm cheek is safe. Use at least ",
         ceil(screw_min_len),
         " mm",
-        nut_trap ? ", or narrow wheel_w" : ", or set nut_trap = true"
+        nut_trap ? ", or raise cheek_t" : ", or set nut_trap = true"
     )
+);
+assert(
+    head_d + head_fit + 2 * 1.2 <= boss_d,
+    "the head counterbore does not fit inside the axle boss: raise axle_boss_wall"
 );
 assert(
     nut_across + 2 * 1.2 <= boss_d,
@@ -226,17 +243,21 @@ echo(
         screw_len,
         " screw + ",
         screw_spec,
-        " nut per wheel, spanning ",
+        " nut per wheel, clamping ",
         screw_span,
-        " mm (needs ",
+        " mm (shortest that fits: ",
         ceil(screw_min_len),
-        " mm or more). Nut recessed ",
+        " mm). Nut sunk ",
         nut_depth,
-        " mm, standing ",
+        " mm and standing ",
         nut_proud,
-        " mm proud, with ",
-        screw_proud,
-        " mm of thread past it"
+        " mm proud; head counterbored ",
+        head_recess,
+        " mm and standing ",
+        head_proud,
+        " mm proud; ",
+        screw_tip_out,
+        " mm of thread past the cheek"
     )
 );
 echo(
@@ -535,12 +556,15 @@ module frame_axle_pad(x, z) {
     }
 }
 
-// What the frame has to lose for the screw: a clearance hole through both cheeks, and a
-// hex pocket in the left one so the nut cannot spin while the screw is tightened. The
-// pocket is sunk exactly as deep as the chosen screw length needs -- at the default tread
-// width that is nothing, and the nut is simply held with a 5.5 mm spanner. A vertex of
-// the hexagon points up, so when it IS cut its roof prints without support. Both the hole
-// and the pocket are sized by BOSL2 from the screw spec.
+// What the frame has to lose for the screw: a clearance hole through both cheeks, a hex
+// pocket in the left one so the nut sits inside the fork instead of standing on it, and a
+// counterbore under the head on the right for whatever length the screw is still short by.
+// Sinking both ends is what lets an M3 x 20 clamp a 22.6 mm stack, and it is why nothing
+// metal but 0.4 mm of the head's dome ends up outside the frame.
+//
+// A vertex of the hexagon points up, so the pocket's roof is two steep slopes and prints
+// without support. The hole, the pocket and the head size all come from BOSL2's screw
+// tables rather than from numbers written in here.
 module frame_axle_cut(x, z) {
     translate([x, 0, z]) {
         screw_hole(
@@ -553,15 +577,20 @@ module frame_axle_cut(x, z) {
             orient = BACK,
             anchor = CENTER
         );
-        if (nut_depth > 0) fwd(fork_y1 + ovr)
-            nut_trap_inline(
-                l = nut_depth + ovr,
-                spec = screw_spec,
-                $slop = nut_fit / 2,
-                anchor = BOTTOM,
-                orient = BACK,
-                spin = 30
-            );
+        // nut pocket, left cheek
+        if (nut_depth > 0)
+            fwd(fork_y1 + ovr)
+                nut_trap_inline(
+                    l = nut_depth + ovr,
+                    spec = screw_spec,
+                    $slop = nut_fit / 2,
+                    anchor = BOTTOM,
+                    orient = BACK,
+                    spin = 30
+                );
+        // head counterbore, right cheek
+        if (head_recess > 0)
+            back(fork_y1 + ovr) ycyl(d = head_d + head_fit, l = head_recess + ovr, anchor = BACK);
     }
 }
 
