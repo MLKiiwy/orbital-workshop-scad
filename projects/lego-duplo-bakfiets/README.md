@@ -343,6 +343,7 @@ and still the first thing to adjust if the figure will not hold on.
 
 | | | |
 |---|---|---|
+| **F1** | Beam | 22.6 mm wide — exactly the fork, so the cheeks are its own edges |
 | | Assembled envelope | 151.1 x 52 x 69.2 mm (the handlebar is the widest part) |
 | | Wheelbase | 116 mm |
 | **W** | Rear wheel | 42 mm diameter, 12 mm tread, 6 lightening holes |
@@ -350,7 +351,7 @@ and still the first thing to adjust if the figure will not hold on.
 | **W4** | Bearing seat | 8 mm bore, 10 mm straight band, in a 13 mm hub boss |
 | **W6** | Dish | 1.5 mm deep in each face, over a 9 mm web |
 | **W5** | Tread pattern | `trunc_diamonds`, 5 mm blocks, 0.7 mm deep, cut inward |
-| **F6** | Fork | cheeks at +/-6.3 to +/-11.3 mm, 5 mm thick each, inside the 24 mm beam |
+| **F6** | Fork | cheeks at +/-6.3 to +/-11.3 mm, 5 mm thick each, flush with the 22.6 mm beam |
 | **F7** | Axle | M3 x 20 screw + M3 nut per wheel, clamping 22.6 mm; nut sunk flush, head 2.6 mm |
 | **F6** | Fork root | 99 mm2 minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.4 mm clear of the column |
@@ -554,9 +555,12 @@ Two 4 x 9.6 mm fins is 76.8 mm² of material, and the lightening window was eati
 of that** at the worst section — then the beam started and the area jumped 4.4x in one
 step. Three things fix it:
 
-- **The cheeks are flush with the beam.** `beam_w` is 24 mm against cheeks that span
-  23.8 mm, so the fork legs are the beam's own outer edges rather than fins standing
-  0.9 mm proud of a narrower beam. `beam_w >= 2 * fork_y1` is asserted.
+- **The cheeks are flush with the beam.** `beam_w` is 22.6 mm against cheeks that span
+  exactly 22.6 mm, so the fork legs are the beam's own outer edges rather than fins
+  standing proud of a narrower beam. It is asserted in **both** directions now: a beam
+  narrower than the fork leaves the cheeks standing on it, and a beam wider than the fork
+  stands on the cheeks. Either way the assert names the width to use, and the F6 echo
+  prints the two side by side every render.
 - **Each leg leaves the beam as a deep haunch.** Its top edge climbs in one straight line
   from the beam's top surface to the arch over the axle, instead of running flat and then
   jumping. Nothing sits outboard of the tyre, so that depth is free — it costs 2.7 cm³ of
@@ -566,7 +570,8 @@ step. Three things fix it:
   across the full-depth band at beam height. `fork_window = false` still fills both in.
 
 The cheeks are thicker too: `cheek_t` went from 4 to 5 mm, with `beam_w` following to
-24 mm to stay flush. The worst section is now **99.1 mm²** at both ends, **2.8x** the old
+stay flush — 24 mm while the wheel hub still rubbed the cheek, and 22.6 mm now the hub
+runs on a bearing instead and the cheeks sit 0.6 mm further in per side. The worst section is now **99.1 mm²** at both ends, **2.8x** the old
 35.7 mm²; because the material also moved to the extremes of a deeper section, bending
 strength at that station is better again by more than that. Both ends of the beam now
 stop the same distance from their tyre, so the two fork roots are equally strong — the
@@ -705,7 +710,7 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | **Bike** | | |
 | `wheelbase` | `116` | Distance from rear axle to front axle, mm |
 | `ground_clearance` | `4` | Gap between the underside of the frame and the ground, mm |
-| `beam_w` | `24` | Width of the main frame beam (Y), mm. Must be at least as wide as the fork cheeks (2 x fork_y1 = 23.8 mm at the defaults) so the cheeks are the beam's own outer edges and not fins standing proud of it. |
+| `beam_w` | `22.6` | Width of the main frame beam (Y), mm. It should be exactly as wide as the fork cheeks (2 x fork_y1 = 22.6 mm at the defaults), so the cheeks are the beam's own outer edges: narrower and they stand proud of it as fins, wider and the beam stands proud of them. Both are asserted, and the F6 echo prints the two widths side by side. |
 | `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
 | `bar_x` | `43` | X position of the handlebar, mm |
 | `bar_z` | `52` | Height of the handlebar above the ground, mm |
