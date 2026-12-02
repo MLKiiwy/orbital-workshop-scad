@@ -28,6 +28,8 @@ projects/<project-name>/   one directory per 3D project
   exports/                 generated STL/3MF (git-ignored)
   makerworld.json          optional: what changes in the MakerWorld copy
   makerworld/              generated MakerWorld copy of the model (git-ignored)
+  renders/                 README images, committed; regenerate with scripts/render.sh
+  renders.conf             the camera angles scripts/render.sh shoots them from
 projects/_template/        starting point for a new project
 ideas/<idea-name>/         ideas being researched before they become projects
   README.md                what, why, concept, competition, open questions
@@ -37,7 +39,7 @@ docs/print-setup.md        printer, filament, slicer profiles and the design lim
 docs/makerworld-parametric.md  MakerWorld Parametric Model Maker rules, with sources
 libs/                      shared OpenSCAD libraries (git submodules, see Libraries below)
 .claude/skills/openscad/   openscad Claude Code skill (submodule); its validator runs in the checks
-scripts/                   helper scripts (setup, lint, validate, export, MakerWorld copy)
+scripts/                   helper scripts (setup, lint, validate, export, render, MakerWorld copy)
 mise.toml                  pinned dev tools (python, scadfmt, lefthook) and tasks
 lefthook.yml               git hooks; .scadfmt.yaml: formatter style
 .github/workflows/ci.yml   CI: format, lint, validate, render
@@ -108,6 +110,23 @@ mv projects/my-thing/main.scad projects/my-thing/my-thing.scad
 Bambu Studio. The script passes `-D use_colors=false` to 3MF exports so preview
 colors are not mistaken for separate filaments; add `-D use_colors=true` to keep
 them.
+
+### Renders for a README
+
+Exports are git-ignored; the images a README shows are not. `scripts/render.sh`
+shoots them from camera angles recorded in the project's `renders.conf`, so a
+picture can be reshot after a change without rediscovering the camera:
+
+```sh
+./scripts/render.sh my-thing                 # every view in projects/my-thing/renders.conf
+./scripts/render.sh my-thing assembled-v1     # just that one
+./scripts/render.sh my-thing --list           # what views there are
+```
+
+Each line of `renders.conf` is `<name> | <openscad options> | <parameter
+overrides>`, and the output lands in `projects/my-thing/renders/<name>.png`.
+Put the design version in the name (`assembled-v1`) so a reshoot after a real
+change does not quietly replace the picture of the old one.
 
 ### Publishing a customizable model on MakerWorld
 

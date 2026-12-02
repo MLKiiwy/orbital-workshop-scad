@@ -151,6 +151,10 @@ M=projects/lego-duplo-bakfiets/lego-duplo-bakfiets.scad
 Set `part = "assembled"` in the OpenSCAD GUI to see the whole bike. Always export from
 `lego-duplo-bakfiets.scad`: a `parts/*.scad` file renders nothing on its own.
 
+The two images at the top are rendered by `./scripts/render.sh lego-duplo-bakfiets`
+from the camera angles in [renders.conf](renders.conf) — reshoot them after a change that
+alters the shape, bumping the `-v2` in the name if it is a new design version.
+
 **No MakerWorld version.** This model needs [LEGO.scad](../../libs/README.md), which
 MakerWorld's Parametric Model Maker does not bundle, so `scripts/makerworld.py` refuses it.
 See [docs/makerworld-parametric.md](../../docs/makerworld-parametric.md).
