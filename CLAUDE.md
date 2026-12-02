@@ -15,6 +15,11 @@ Monorepo of parametric OpenSCAD models for 3D printing. License: CC BY-NC-SA 4.0
     includes it. Give every part a short name used in the `part=` choice, the filename, the
     module name and the README's part table.
   - `exports/` — generated STL/3MF, git-ignored. Never commit exports.
+  - `renders/` — the images the README shows, **committed** (unlike exports). Generate them
+    with `scripts/render.sh <project>`, which reads the camera angles from a `renders.conf`
+    in the project directory — never hand-rolled `openscad --camera` commands. Name each
+    view for the design version it shows (`assembled-v2.png`) and bump that number instead
+    of overwriting the picture of an older design.
 - Shared libraries live in `libs/` as git submodules. Project-shared helper modules go in `libs/common/` if they ever emerge.
 - When a project is added, add a row to the Projects table in the root `README.md`.
 - Ideas live in `ideas/<kebab-case-name>/` **before** they become projects: a `README.md`
