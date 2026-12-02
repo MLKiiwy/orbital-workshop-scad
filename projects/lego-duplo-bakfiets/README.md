@@ -351,7 +351,7 @@ and still the first thing to adjust if the figure will not hold on.
 | **W6** | Dish | 1.5 mm deep in each face, over a 9 mm web |
 | **W5** | Tread pattern | `trunc_diamonds`, 5 mm blocks, 0.7 mm deep, cut inward |
 | **F6** | Fork | cheeks at +/-6.3 to +/-11.3 mm, 5 mm thick each, inside the 24 mm beam |
-| **F7** | Axle | M3 x 25 screw + M3 nut per wheel, spanning 22.6 mm; 4.6 mm collar on the inner race |
+| **F7** | Axle | M3 x 20 screw + M3 nut per wheel, clamping 22.6 mm; nut sunk flush, head 2.6 mm |
 | **F6** | Fork root | 99 mm2 minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.4 mm clear of the column |
 | **F3** | Straddle wall | 3 mm thick, 15 mm tall, top 0.5 mm clear of the column |
@@ -475,10 +475,11 @@ Each wheel runs on **one 693ZZ ball bearing** (3 x 8 x 4 mm) pressed into W4, an
 
         left cheek              wheel             right cheek
       |===========|                             |===========|
-      |   (nut)   |-collar-> ||bearing|| <-collar-|          |
+      |[nut]      |-collar-> ||bearing|| <-collar-|    [head]|
       |===========|   pilot  ||  693  ||  pilot  |===========|
-      <---------- M3 x 25 screw, head on the right ---------->
+      <--------- M3 x 20 screw, head on the right ---------->
          y=-11.3    -6.3    -2    0    2     6.3      11.3
+          ^ sunk 2.4 mm, flush            sunk 2.6 mm ^
 ```
 
 - **W4** runs straight through the wheel — which is what keeps it symmetric — as a 10 mm
@@ -490,10 +491,35 @@ Each wheel runs on **one 693ZZ ball bearing** (3 x 8 x 4 mm) pressed into W4, an
   constant 0.3 mm off it, straight where the seat is straight and 45 degrees out with its
   lead-in cone.
 - Tightening the screw clamps *inner race — collar — cheek* on both sides. The inner race
-  is the only spacer in the stack, which is why the geometry works out to a 22.6 mm span
-  and an **M3 x 25** screw. The nut sits proud on the outside and is held with a 5.5 mm
-  spanner; shorten the screw and the model sinks a hex pocket into the left cheek instead,
-  as deep as that length needs, and asserts the minimum it can live with.
+  is the only spacer in the stack, so the clamped stack is 22.6 mm and a bare screw-and-nut
+  would need 25 mm of thread to reach across it.
+
+**Sinking both ends is what gets that down to an M3 x 20** — and it is also what keeps the
+hardware out of the way. The nut goes into a hex pocket in the left cheek until it is
+**flush**, and whatever length the screw is still short by is counterbored under the head
+on the right:
+
+```
+   left cheek              right cheek
+   ===========             ===========
+   | [nut]   |             |   [head] |
+   |  2.4 mm |             |  2.6 mm  |
+   | sunk,   |             |  sunk,   |
+   | flush   |             |  0.4 mm  |
+   | 2.6 mm  |             |  proud   |
+   | floor   |             |          |
+   ===========             ===========
+```
+
+None of that is chosen: `recess_total` is simply what the chosen screw is short by, the nut
+takes as much of it as its own thickness allows, and the head counterbore takes the rest.
+Because the head's seat moves inboard by exactly the shortfall, **the thread ends flush
+with the cheek's outer face** — nothing sharp stands proud of the fork. The only metal
+outside the frame is 0.4 mm of the head's dome. An assert names the shortest screw the fork
+can take (20 mm) and the render echoes every one of these numbers.
+
+The pocket also stops the nut spinning, so the whole axle goes together with a hex key and
+no second spanner.
 
 **Why a cone behind the collar.** One 4 mm bearing cannot stop a 42 mm wheel rocking on
 its own. A cone inside a cone can, and unlike a close sliding fit it self-centres and does
@@ -551,23 +577,23 @@ reentrant notch sitting directly in the load path, which is exactly where a crac
 It gets a 2 mm fillet (`fork_fillet`), asserted not to reach off the end of the beam into
 the tyre.
 
-Both cheeks carry the same F7 pad: a boss thick enough to take the screw hole, the collar
-that reaches in to the bearing, and — on the left cheek only, and only when the chosen
-screw is short enough to need it — a hex pocket for the nut.
+Both cheeks carry the same F7 pad: a boss thick enough to take the screw hole and the
+collar that reaches in to the bearing, plus — on the left cheek — a hex pocket for the nut
+and, on the right, a counterbore for the head.
 
 ```
    left cheek, seen from outside
 
         ( O )     <- F7 screw hole, 3.15 mm close fit
        /     \
-      |  hex  |   <- F7 nut pocket, cut only when screw_len
-       \     /       needs it; a vertex points up so its
-        -----        roof prints without support
+      |  hex  |   <- F7 nut pocket, 2.4 mm deep: a vertex
+       \     /       points up so its roof is two steep
+        -----        slopes and prints without support
 ```
 
-The pocket's depth is derived, not chosen: `screw_span + nut_h - screw_len`, clamped to
-what leaves 1.5 mm of plastic behind it. At the default M3 x 25 that comes out as zero and
-the nut simply sits proud, held with a spanner.
+Both recesses leave at least 1.5 mm of plastic behind them to take the clamp load — 2.6 mm
+behind the nut and 2.4 mm under the head at the defaults — and both are asserted to fit
+inside the axle boss.
 
 ### W5 — the tread
 
@@ -623,7 +649,8 @@ holes, so the dish is a plain annular groove.
 
 ## How it goes together
 
-Per wheel: **1 bearing, 1 M3 x 25 screw, 1 M3 nut.**
+Per wheel: **1 bearing, 1 M3 x 20 screw, 1 M3 nut.** No spanner needed — the nut cannot
+turn in its pocket.
 
 1. **Press the bearing into W4.** It goes in from either face — the wheel is symmetric —
    and the lead-in cone guides it straight. Push it until it is centred, **4 mm below the
@@ -632,14 +659,15 @@ Per wheel: **1 bearing, 1 M3 x 25 screw, 1 M3 nut.**
    render, because the tread width and the bearing width set it. Getting it within about
    0.3 mm matters: further off and the wheel ends up against one fork cheek once the screw
    is tight.
-2. **Hold the wheel between the fork cheeks** and push the screw through from the right.
-   It passes cheek, collar, bearing, collar, cheek.
-3. **Thread the nut on and tighten until it stops**, holding it with a 5.5 mm spanner. The
-   collars bottom out on the bearing's inner race and the wheel is then free to spin. If it
-   binds, the screw is pulling the cheeks onto the wheel's faces rather than onto the race
-   — check the bearing is centred in its seat.
-4. Press the cargo box down onto the 2x2 deck studs.
-5. Drop the rain tent over the box collar. The taper self-centres it.
+2. **Drop the nut into the hex pocket** on the outside of the left fork cheek. It sits
+   flush and cannot turn.
+3. **Hold the wheel between the fork cheeks** and push the screw through from the right.
+   It passes cheek, collar, bearing, collar, cheek, and picks up the nut.
+4. **Tighten until it stops.** The collars bottom out on the bearing's inner race and the
+   wheel is then free to spin. If it binds, the screw is pulling the cheeks onto the
+   wheel's faces rather than onto the race — check the bearing is centred in its seat.
+5. Press the cargo box down onto the 2x2 deck studs.
+6. Drop the rain tent over the box collar. The taper self-centres it.
 
 ### F8 — the kickstand, and standing up without one
 
@@ -650,9 +678,9 @@ Be clear about what that buys, though: **wheel diameter does nothing for tipping
 A two-wheeler falls sideways regardless of how big its wheels are, and the loaded cargo
 box puts the centre of gravity well above both axles. What actually resists a nudge is
 tread width, which is why `wheel_w` went from 9 mm to 12 mm along with the diameter — and
-why it stayed at 12 when the wheels went over to bearings, even though that is what forces
-an M3 x 25 screw rather than a shorter one. On a flat floor the bike will stand; knocked,
-it will still go over.
+why it stayed at 12 when the wheels went over to bearings, even though that is what makes
+the clamped stack 22.6 mm and leaves M3 x 20 as the shortest screw the fork can take. On a
+flat floor the bike will stand; knocked, it will still go over.
 
 If you want it to park reliably, set `kickstand = true` and it comes back. Its foot is
 **coplanar with the underside of the frame**, not reaching the ground — deliberate, so
@@ -723,10 +751,11 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | `bearing_race_d` | `4.8` | Outside diameter of the bearing's inner race, mm. About 4.8 on a 693ZZ. F7's thrust collar is kept inside this, so it can only ever touch the inner race. |
 | `bearing_fit` | `0` | Allowance on the bearing seat in the wheel, mm. Negative is interference. Printed holes come out a little undersize on their own, so 0 is already a press fit. |
 | `bore_lead_in` | `1` | Depth of the conical lead-in at each end of the bearing seat, mm |
-| `screw_len` | `25` | Length of the axle screw, mm. How deep the nut is recessed follows from it; the render echoes the length this fork actually needs. |
+| `screw_len` | `20` | Length of the axle screw, mm. How far the nut and the head sink into the cheeks follows from it: the nut goes in first until it is flush, then the head is counterbored for whatever is still missing. 20 mm is the shortest this fork takes; the render echoes it. |
 | `screw_fit` | `"close"` | Clearance fit for the screw through the fork cheeks |
-| `nut_trap` | `true` | Recess the nut into the outside of the left fork cheek when the chosen screw is short enough to need it. At the default tread width the screw reaches without one. |
+| `nut_trap` | `true` | Sink the nut into a hex pocket in the outside of the left fork cheek, so it sits inside the fork rather than standing on it — and so it cannot spin while the screw is tightened. |
 | `nut_fit` | `0.2` | Extra width for the hex nut pocket, mm, on top of the nut's across-flats size |
+| `head_fit` | `0.4` | Extra diameter for the counterbore under the screw head, mm |
 | `collar_h` | `0.8` | How far F7's thrust collar stands proud of the pilot behind it, mm. This ring is the only part of the fork that touches the bearing. |
 | `pilot_gap` | `0.6` | Clearance between the bearing seat and the pilot that traces its profile, mm on diameter |
 | `axle_boss_wall` | `3.6` | Material left around the screw hole in each fork cheek, mm |
@@ -803,8 +832,8 @@ each one on its own with `-D 'part="..."'`.
 | Qty | Item | Notes |
 |-----|------|-------|
 | 2 | **693ZZ** ball bearing, 3 x 8 x 4 mm | One per wheel, pressed into **W4**. Any 3 x 8 x 4 shielded bearing works; `bearing_od` / `bearing_id` / `bearing_t` if yours differs. |
-| 2 | **M3 x 25** machine screw | Socket or hex head, stainless. 25 mm is what the default fork needs — it spans 22.6 mm and the thread ends flush with the nut. `echo` prints the span and the assert names the minimum if you change the tread width or `cheek_t`. |
-| 2 | **M3 hex nut** | 5.5 mm across flats. It sits proud on the outside of the left cheek at this screw length, so hold it with a spanner; a shorter screw makes the model sink a pocket for it instead. |
+| 2 | **M3 x 20** machine screw | **Socket cap head** — the counterbore is cut for one (5.5 mm head). 20 mm is the shortest this fork takes: it clamps 22.6 mm and the recesses make up the difference. `echo` prints the numbers and an assert names the minimum if you change the tread width or `cheek_t`. |
+| 2 | **M3 hex nut** | 5.5 mm across flats, 2.4 mm thick. Sits flush in a hex pocket in the left cheek, where it cannot spin. |
 
 Nothing else: the box and the tent still just click and push on.
 
@@ -828,7 +857,10 @@ print:
 | Wheel spins but feels gritty | The collar is touching the bearing's shield: lower `bearing_race_d` |
 | Hub boss split on the press | Raise `hub_d`, print the wheels with more walls, or raise `bearing_fit` |
 | Screw bottoms out before it is tight | Use the next length up; the assert names the minimum |
-| Nut spins in its pocket (short screws only) | Lower `nut_fit` |
+| Nut spins in its pocket | Lower `nut_fit` |
+| Nut will not go into its pocket | Raise `nut_fit` |
+| Screw head will not sit in its counterbore | Raise `head_fit`; it is cut for a 5.5 mm socket cap head |
+| Head stands too proud for your liking | A countersunk M3 x 20 sits flush, but the model cuts a flat-bottomed counterbore, not a cone |
 | W6 dish floor sags on the first layer over it | Raise `web_t` to shallow the dish, or turn bridging up |
 | Wheel wobbles side to side | Lower `fork_gap` |
 | Box fouls the handlebar | Raise `deck_x`, or lower `bar_x` |
