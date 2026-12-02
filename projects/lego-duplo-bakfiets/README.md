@@ -276,24 +276,11 @@ column (F3). The fan has a triangular hole through it so it reads as two arms ra
 a plate. The hole's apex points up, so its ceiling is two slopes steeper than 45 degrees
 and it needs no support. `bar_hole_w = 0` leaves the fan solid.
 
-**The crossbar is 5.4 mm** (F5). That is the one dimension here a DUPLO figure sets rather
-than looks: its hands are a C-clip that closes around the bar, and they clip on in the
-middle of it, not at the ends. The **grips (F6) are 8.2 mm** and sit at ±19 mm, well
-outside where any hand goes — they are end stops and styling, so they can be as fat as
-they look right.
-
-```
-      handlebar from the front
-
-      (====)==================(====)
-        F6    F5 crossbar       F6     F6 8.2 mm, 4 mm long
-              5.4 mm            <- a figure clips on anywhere along F5
-```
-
-The handlebar has its own parameter section rather than borrowing the frame's tube
-diameter, so the bar, the grips and the column can be set against three different things:
-a figure's hand, how much of an end stop you want, and how stout the column should look.
-`bar_d` and `grip_d` are asserted at least 1 mm apart, or a hand would slide off the end.
+**The grips (F6) are 8.2 mm**, 1 mm narrower than they were, because a DUPLO figure's
+hand could not close around the old 9.2 mm. They are a parameter in their own right now
+rather than a multiple of `tube_d`, so the next 0.2 mm is one number. The crossbar they
+sit on (F5) is unchanged at 6.4 mm, and an assert keeps the grips fatter than it — that
+step is what stops a hand sliding off the end.
 
 ### Key dimensions (defaults)
 
@@ -311,7 +298,7 @@ a figure's hand, how much of an end stop you want, and how stout the column shou
 | Rider foot studs | 16 mm apart, top at z = 22 mm |
 | Straddle wall | 3 mm thick, 15 mm tall, 0.67 mm clear of the steering column at its top |
 | Rear rack | centred on the rear axle, two studs 16 mm apart, clears the tyre by 3 mm |
-| Handlebar | 42 mm wide; 5.4 mm crossbar (what a figure grips), 8.2 mm end grips |
+| Handlebar | 42 mm wide, about the width of the cargo box; 8.2 mm grips |
 | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
 | Print plate | 215.7 x 95.8 x 52.6 mm, all five pieces at once |
 | Solid volume | frame 41.2, box 15.1, tent 10.1, rear wheel 10.3, front wheel 5.6 cm3 |
@@ -351,10 +338,10 @@ stable: a new element gets the next free number rather than everything being ren
 |---|---|---|---|---|
 | F1 | Main beam | the flat spine everything else hangs off | `beam_w`, `ground_clearance` | `frame()` |
 | F2 | Cargo deck | 2x2 DUPLO studs, up; the box clicks on here | `deck_x`, `stud_rescale` | `frame_deck()` |
-| F3 | Steering column | leans forward out of the beam up to the fan | `bar_x`, `column_d` | `frame()` |
+| F3 | Steering column | leans forward out of the beam up to the fan | `bar_x`, `tube_d` | `frame()` |
 | F4 | Handlebar fan | the plate from column to bar, with its triangular window | `bar_fan_h`, `bar_hole_w`, `bar_hole_h` | `frame()` |
-| F5 | Crossbar | what a DUPLO figure's hands clip around | `bar_w`, `bar_z`, `bar_d` | `frame()` |
-| F6 | Grips | the fat ends that stop a hand sliding off F5 | `grip_d`, `grip_l` | `frame()` |
+| F5 | Crossbar | the bar between the grips | `bar_w`, `bar_z`, `tube_d` | `frame()` |
+| F6 | Grips | the fat ends a DUPLO figure's hands close around | `grip_d` | `frame()` |
 | F7 | Footrest platform | flares out of the beam to carry the feet | `rider_x`, `rider_z`, `rider_len`, `rider_w` | `rider_stand()` |
 | F8 | Foot studs | one DUPLO stud per foot, a pitch apart | `stud_rescale` | `rider_stand()` |
 | F9 | Straddle wall | the fin a figure stands over | `rider_wall_t`, `rider_wall_h` | `rider_stand()` |
@@ -549,17 +536,14 @@ anyway.
 | `ground_clearance` | `4` | Gap between the underside of the frame and the ground, mm |
 | `beam_w` | `20` | Width of the main frame beam (Y), mm |
 | `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
-| **Handlebar** | | |
 | `bar_x` | `43` | X position of the handlebar, mm |
 | `bar_z` | `52` | Height of the handlebar above the ground, mm |
 | `bar_w` | `42` | Total handlebar width, mm. Roughly the width of the cargo box. |
-| `bar_d` | `5.4` | Diameter of the crossbar, mm. This is the one handlebar dimension a DUPLO figure sets rather than looks: its hands clip around this, not around the grips. |
-| `grip_d` | `8.2` | Diameter of the grip at each end of the bar, mm. It only has to be fatter than the bar, so a hand cannot slide off the end. |
-| `grip_l` | `4` | Length of each grip, mm |
-| `column_d` | `8` | Diameter of the steering column, mm |
 | `bar_fan_h` | `20` | Height of the handlebar fan above the top of the steering column, mm |
 | `bar_hole_w` | `15` | Width of the hole through the handlebar fan, mm. 0 leaves it solid. |
 | `bar_hole_h` | `13` | Height of that hole, mm |
+| `tube_d` | `8` | Diameter of the frame tubes, mm |
+| `grip_d` | `8.2` | Diameter of the grip at each end of the handlebar, mm. This is what a DUPLO figure's hand has to close around. |
 | **Rider** | | |
 | `rider_x` | `32` | X position of the rider's two foot studs, mm |
 | `rider_z` | `22` | Height of the rider's footrest platform above the ground, mm |

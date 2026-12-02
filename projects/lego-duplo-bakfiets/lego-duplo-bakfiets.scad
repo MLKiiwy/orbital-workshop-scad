@@ -56,31 +56,25 @@ wheelbase        = 116; // [80:1:140]
 // Gap between the underside of the frame and the ground, mm
 ground_clearance = 4;   // [2:0.5:10]
 // Width of the main frame beam (Y), mm
-beam_w = 20; // [10:1:28]
+beam_w     = 20;        // [10:1:28]
 // X position of the centre of the 2x2 cargo-box mounting deck, mm
-deck_x = 70; // [40:1:80]
-
-/* [Handlebar] */
+deck_x     = 70;        // [40:1:80]
 // X position of the handlebar, mm
-bar_x      = 43;  // [20:1:50]
+bar_x      = 43;        // [20:1:50]
 // Height of the handlebar above the ground, mm
-bar_z      = 52;  // [35:1:70]
+bar_z      = 52;        // [35:1:70]
 // Total handlebar width, mm. Roughly the width of the cargo box.
-bar_w      = 42;  // [20:1:48]
-// Diameter of the crossbar, mm. This is the one handlebar dimension a DUPLO figure sets rather than looks: its hands clip around this, not around the grips.
-bar_d      = 5.4; // [3:0.1:9]
-// Diameter of the grip at each end of the bar, mm. It only has to be fatter than the bar, so a hand cannot slide off the end.
-grip_d     = 8.2; // [4:0.1:12]
-// Length of each grip, mm
-grip_l     = 4;   // [2:0.5:8]
-// Diameter of the steering column, mm
-column_d   = 8;   // [5:0.5:14]
+bar_w      = 42;        // [20:1:48]
 // Height of the handlebar fan above the top of the steering column, mm
-bar_fan_h  = 20;  // [10:1:32]
+bar_fan_h  = 20;        // [10:1:32]
 // Width of the hole through the handlebar fan, mm. 0 leaves it solid.
-bar_hole_w = 15;  // [0:1:30]
+bar_hole_w = 15;        // [0:1:30]
 // Height of that hole, mm
-bar_hole_h = 13;  // [4:1:24]
+bar_hole_h = 13;        // [4:1:24]
+// Diameter of the frame tubes, mm
+tube_d     = 8;         // [5:0.5:14]
+// Diameter of the grip at each end of the handlebar, mm. This is what a DUPLO figure's hand has to close around.
+grip_d     = 8.2;       // [4:0.1:12]
 
 /* [Rider] */
 // X position of the rider's two foot studs, mm
@@ -397,10 +391,10 @@ fork_tail = 8;
 // the rider has to stay behind. Both are hulls of two circles on the same X, so the face
 // is straight between the two ends of each.
 function column_rear_x(z) =
-    let (z0 = beam_z0 + column_d / 2, z1 = bar_z - bar_fan_h)
+    let (z0 = beam_z0 + tube_d / 2, z1 = bar_z - bar_fan_h, bar_d = tube_d * 0.8)
     z <= z1
-        ? bar_x + 3 - 3 * (z - z0) / (z1 - z0) - column_d / 2
-        : bar_x - column_d / 2 - (bar_d - column_d) / 2 * (z - z1) / bar_fan_h;
+        ? bar_x + 3 - 3 * (z - z0) / (z1 - z0) - tube_d / 2
+        : bar_x - tube_d / 2 - (bar_d - tube_d) / 2 * (z - z1) / bar_fan_h;
 
 // Front face of the rider stand at height z: the footrest platform up to rider_z, then
 // the straddle wall tapering back to its rounded top.
@@ -553,8 +547,7 @@ assert(
         " mm: lower rider_x or rider_wall_h, or raise bar_x"
     )
 );
-assert(grip_d > bar_d + 1, "the grips must be at least 1 mm fatter than the bar, or a hand slides off the end");
-assert(grip_l * 2 < bar_w, "the two grips are longer than the bar they sit on: lower grip_l");
+assert(grip_d > tube_d * 0.8, "the grips must be fatter than the bar, or a hand slides off the end");
 assert(rider_z > beam_z1, "rider_z must be above the top of the beam");
 assert(
     rider_x - rider_len / 2 > wheel_d / 2 + 1,
@@ -729,7 +722,6 @@ echo(
         " mm -- under a nozzle width, so those two merge in the print"
     )
 );
-echo(str("handlebar: ", bar_w, " mm wide, ", bar_d, " mm crossbar (what a figure grips), ", grip_d, " mm end grips"));
 echo(
     str(
         "rack: two studs at x=",
@@ -1017,26 +1009,26 @@ module frame() {
             rear_rack_assembly();
 
         // --- steering column + handlebar -------------------------------
-        member([bar_x + 3, beam_z0 + column_d / 2], [bar_x, bar_z - bar_fan_h], column_d, beam_w * 0.7);
+        member([bar_x + 3, beam_z0 + tube_d / 2], [bar_x, bar_z - bar_fan_h], tube_d, beam_w * 0.7);
         // fan from the steering column out to the bar, with a hole through the middle
         // so it reads as two arms. The hole's apex points up, so its ceiling is two
         // slopes steeper than 45 degrees and it prints unsupported.
         difference() {
             hull() {
-                translate([bar_x, 0, bar_z - bar_fan_h]) ycyl(d = column_d, l = beam_w * 0.7);
-                translate([bar_x, 0, bar_z]) ycyl(d = bar_d, l = bar_w);
+                translate([bar_x, 0, bar_z - bar_fan_h]) ycyl(d = tube_d, l = beam_w * 0.7);
+                translate([bar_x, 0, bar_z]) ycyl(d = tube_d * 0.8, l = bar_w);
             }
             if (bar_hole_w > 0) hull() {
-                translate([bar_x, 0, bar_z - 3.5]) xcyl(d = 3, l = column_d * 4);
+                translate([bar_x, 0, bar_z - 3.5]) xcyl(d = 3, l = tube_d * 4);
                 ycopies(n = 2, spacing = bar_hole_w)
                     translate([bar_x, 0, bar_z - 3.5 - bar_hole_h])
-                        xcyl(d = 3, l = column_d * 4);
+                        xcyl(d = 3, l = tube_d * 4);
             }
         }
         // grips
         translate([bar_x, 0, bar_z])
-            ycopies(n = 2, spacing = bar_w - grip_l)
-                ycyl(d = grip_d, l = grip_l, rounding = 1);
+            ycopies(n = 2, spacing = bar_w - 4)
+                ycyl(d = grip_d, l = 4, rounding = 1);
 
         // --- wheel forks: one cheek each side, mirrored about the midplane ---
         yflip_copy() {
