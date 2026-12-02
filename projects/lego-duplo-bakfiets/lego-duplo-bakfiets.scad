@@ -52,7 +52,7 @@ fn_render  = 128; // [64:8:256]
 
 /* [Bike] */
 // Distance from rear axle to front axle, mm
-wheelbase        = 112; // [80:1:140]
+wheelbase        = 116; // [80:1:140]
 // Gap between the underside of the frame and the ground, mm
 ground_clearance = 4;   // [2:0.5:10]
 // Width of the main frame beam (Y), mm
@@ -107,23 +107,32 @@ rack_base_inset = 9; // [4:0.5:14]
 /* [Wheels] */
 // Rear wheel outside diameter, mm. Keep >= 32 so the rear wheel cannot pass the 31.7 mm small-parts test cylinder.
 wheel_d = 42; // [32:1:56]
-// Front wheel diameter as a fraction of the rear one. 0.5 is the Long John look: a small front wheel tucked under the cargo box.
-front_wheel_ratio = 0.5; // [0.3:0.05:1]
+// Front wheel diameter as a fraction of the rear one: 0.67 is a third smaller than the rear. That is the Long John look -- small enough to tuck under the cargo box, big enough to still read as a wheel.
+front_wheel_ratio = 0.67; // [0.3:0.01:1]
 // Tread width of both wheels, mm. This sets the fork spacing, and so the axle screw length.
-wheel_w       = 7;       // [5:0.5:14]
+wheel_w       = 7;        // [5:0.5:14]
 // Radial material left outside the lightening holes, mm
-rim_t         = 3.6;     // [2:0.1:6]
+rim_t         = 3.6;      // [2:0.1:6]
 // Material left around the bearing seat, mm
-hub_wall      = 2.6;     // [1.6:0.1:5]
+hub_wall      = 2.6;      // [1.6:0.1:5]
 // Number of lightening holes through the wheel. A wheel with no room for them comes out solid.
-spoke_holes   = 6;       // [0:1:12]
+spoke_holes   = 6;        // [0:1:12]
 // Diameter of each lightening hole, mm
-spoke_hole_d  = 7;       // [3:0.5:12]
+spoke_hole_d  = 7;        // [3:0.5:12]
 // Material left between neighbouring lightening holes, and between them and the rim, mm
-spoke_web_min = 1.6;     // [1:0.1:4]
+spoke_web_min = 1.6;      // [1:0.1:4]
 // Chamfer on both rim edges, mm. Big enough to read as the crown of a tyre, and it is the
 // bed-facing chamfer as well -- the wheel is symmetric, so whichever face lands on the bed.
-rim_chamfer   = 1.2;     // [0:0.1:3]
+rim_chamfer   = 1.2;      // [0:0.1:3]
+// Spacing of the tread grooves around the tyre, mm. Both wheels use the same spacing, so
+// they come out a matched pair. 0 leaves the tread smooth.
+tread_pitch   = 5.5;      // [0:0.5:12]
+// How deep each tread groove cuts into the tyre, mm
+tread_depth   = 0.7;      // [0.2:0.1:2]
+// Diameter of the round cutter that makes each groove, mm. Wider = a softer, rounder tread block.
+tread_groove_d = 2.6;     // [1:0.2:5]
+// How deep each face is dished between the rim and the hub, mm. 0 leaves the wheel a plain disc.
+dish_depth     = 1.5;     // [0:0.1:3]
 
 /* [Axle: M3 screw and ball bearing] */
 // Bearing outside diameter, mm. A 693ZZ is 8.
@@ -255,6 +264,8 @@ rear_axle_z   = wheel_d / 2;
 front_axle_z  = front_wheel_d / 2;
 // top of the rear tyre above the ground; the rack has to clear this, not the axle height
 rear_top_z    = wheel_d;
+// Width of a tread groove where it breaks the surface: the chord the round cutter leaves.
+tread_chord   = 2 * sqrt(max(0, pow(tread_groove_d / 2, 2) - pow(tread_groove_d / 2 - tread_depth, 2)));
 beam_z0       = ground_clearance;
 beam_z1       = beam_z0 + duplo_plate_h; // frame deck top / box floor bottom
 deck_stud_top = beam_z1 + duplo_stud_h;
@@ -404,6 +415,20 @@ assert(
     "the front wheel is too small to hold a bearing: raise front_wheel_ratio or lower hub_wall"
 );
 assert(front_wheel_ratio <= 1, "front_wheel_ratio above 1 makes the front wheel the big one: swap wheel_d instead");
+assert(
+    wheel_w - 2 * dish_depth >= 1.6,
+    "the dished faces would leave under 1.6 mm of web between them: lower dish_depth, or raise wheel_w"
+);
+assert(tread_depth < tread_groove_d / 2, "tread_depth must stay under half tread_groove_d, or the groove undercuts");
+assert(tread_depth < rim_t - 0.8, "the tread grooves cut too far into the rim: lower tread_depth, or raise rim_t");
+assert(
+    tread_pitch <= 0 || tread_chord + 1 <= min(tread_pitch_at(wheel_d), tread_pitch_at(front_wheel_d)),
+    str(
+        "the tread grooves leave under 1 mm of tread block between them: raise tread_pitch past ",
+        tread_chord + 1,
+        " mm, or lower tread_groove_d / tread_depth"
+    )
+);
 assert(2 * rim_chamfer < wheel_w, "rim_chamfer eats the whole tread: lower it, or raise wheel_w");
 assert(box_wall >= 0.9, "box_wall must be >= 0.9 mm (2 extrusion lines at 0.45 mm)");
 assert(tent_wall >= 0.9, "tent_wall must be >= 0.9 mm (2 extrusion lines at 0.45 mm)");
@@ -568,6 +593,29 @@ echo(
 );
 echo(
     str(
+        "wheel faces: rear ",
+        wheel_holes(wheel_d),
+        " holes of ",
+        wheel_hole_d(wheel_d),
+        " mm, dished ",
+        wheel_dish_d(wheel_d),
+        " mm; front ",
+        wheel_holes(front_wheel_d),
+        " holes, dished ",
+        wheel_dish_d(front_wheel_d),
+        " mm; tread ",
+        wheel_treads(wheel_d),
+        " / ",
+        wheel_treads(front_wheel_d),
+        " grooves, ",
+        tread_chord,
+        " mm wide and ",
+        tread_depth,
+        " mm deep"
+    )
+);
+echo(
+    str(
         "axle: ",
         screw_spec,
         "x",
@@ -689,8 +737,9 @@ module duplo_plate_2x2(bottom = "open") {
 // All it carries is the bearing seat down the middle and, where the diameter leaves room,
 // lightening holes. The small front wheel has no room, so it comes out solid.
 //
-// The same module makes both wheels, so how many holes fit has to be worked out from the
-// diameter rather than fixed.
+// The same module makes both wheels, so everything that depends on the diameter -- how
+// many holes fit, how many tread grooves go round, how wide a dish there is room for --
+// is worked out from it rather than fixed.
 function wheel_hub_r() = bore_d / 2 + hub_wall;
 function wheel_rim_r(d) = d / 2 - rim_t;
 function wheel_hole_d(d) = min(spoke_hole_d, wheel_rim_r(d) - wheel_hub_r() - 2 * spoke_web_min);
@@ -700,12 +749,43 @@ function wheel_holes(d) =
     spoke_holes < 1 || hd < 3 || (spoke_holes > 1 && 2 * hr * sin(180 / spoke_holes) < hd + spoke_web_min)
         ? 0
         : spoke_holes;
+// Grooves go round at a fixed spacing, not a fixed count, so the small front wheel gets
+// the same size of tread block as the big rear one.
+function wheel_treads(d) = tread_pitch <= 0 ? 0 : max(6, round(PI * d / tread_pitch));
+function tread_pitch_at(d) = wheel_treads(d) <= 0 ? tread_pitch : PI * d / wheel_treads(d);
+// The dish is capped by the room between hub and rim: its 45-degree walls eat dish_depth
+// off each side, so a wheel too small for the full depth gets a shallower one.
+function wheel_dish_d(d) = min(dish_depth, (wheel_rim_r(d) - wheel_hub_r()) / 2 - 0.25);
 
 module wheel(d) {
     n  = wheel_holes(d);
     hd = wheel_hole_d(d);
+    dd = wheel_dish_d(d);
+    nt = wheel_treads(d);
     difference() {
         cyl(d = d, h = wheel_w, chamfer = rim_chamfer);
+        // Tread: round-bottomed flutes straight down the tyre. A round cutter rather than
+        // a box, so the groove has no inside corners, and axial rather than round the
+        // wheel, so every face of the pattern is a plain vertical wall.
+        if (nt > 0)
+            zrot_copies(n = nt)
+                right(d / 2 + tread_groove_d / 2 - tread_depth)
+                    cyl(d = tread_groove_d, h = wheel_w + ovr);
+        // Dished faces: an annular pocket between the rim and the hub boss, cut into both
+        // sides so the wheel stays symmetric. Its walls are 45-degree cones, which keeps
+        // the ceiling the bed-facing one leaves short -- that ceiling is the only bridge
+        // in the whole model, and the lightening holes break it into one span per spoke.
+        if (dd > 0)
+            zflip_copy()
+                up(wheel_w / 2 - dd)
+                    rotate_extrude(convexity = 4)
+                        polygon(
+                            [
+                                [wheel_hub_r() + dd, 0], [wheel_rim_r(d) - dd, 0],
+                                [wheel_rim_r(d), dd], [wheel_rim_r(d), dd + eps],
+                                [wheel_hub_r(), dd + eps], [wheel_hub_r(), dd]
+                            ]
+                        );
         // Bearing seat, straight through -- which is what keeps the wheel symmetric. The
         // conical lead-in at each end lets the bearing start square, so it only has to be
         // pressed over the straight band in the middle.

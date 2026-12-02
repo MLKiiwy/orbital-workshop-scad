@@ -1,7 +1,7 @@
 # LEGO DUPLO bakfiets
 
 > A DUPLO-compatible Dutch cargo bike: frame, cargo box, rain tent, and two
-> bearing-mounted wheels — a big one at the back, one half that size at the front.
+> bearing-mounted wheels — a big one at the back, one a third smaller at the front.
 
 ## What
 
@@ -16,8 +16,8 @@ LEGO has never made one for DUPLO.
 | Frame | 1 | Beam, handlebar, rider stand, rear rack, both wheel forks, 2x2 deck |
 | Cargo box | 1 | Clicks onto the frame deck; has DUPLO studs on its inside floor |
 | Rain tent | 1 | Slips over the box collar with a friction fit |
-| Rear wheel | 1 | 42 mm. A plain symmetric disc with a bearing seat down the middle |
-| Front wheel | 1 | 21 mm — **half** the rear. Same disc, same bearing, same screw |
+| Rear wheel | 1 | 42 mm. Treaded tyre, dished faces, bearing seat down the middle |
+| Front wheel | 1 | 28 mm — **a third smaller** than the rear. Same tread, same bearing, same screw |
 
 Each wheel is bolted to the frame through a **693ZZ ball bearing** by an **M3 screw and
 nut** (see [The wheel mount](#the-wheel-mount)). There is no printed snap fit anywhere in
@@ -34,7 +34,7 @@ the drivetrain any more.
     | o | | \\___________/
     |[|]| |      |  |             <- 2x2 studs on the frame deck
    _|___|_______|__|______
-  (O|O)                 (o|o)    <- 42 mm rear wheel, 21 mm front wheel,
+  (O|O)                 (o|o)    <- 42 mm rear wheel, 28 mm front wheel,
    ---  ground clearance  ---       each on a bearing and an M3 screw
      ^        ^
      |        rider stands here: a stud per foot, a wall between the legs
@@ -71,7 +71,7 @@ brick needs to drop in.
 - The **front face leans out** over the front wheel. An assert checks the perpendicular
   distance from the wheel's centre to that sloped face rather than a plain horizontal gap,
   because the box is *meant* to overhang the wheel. With the small front wheel that
-  distance is 20.0 mm, so the tyre clears the face by 9.5 mm.
+  distance is 20.6 mm, so the tyre clears the face by 6.5 mm.
 - The lean runs the full height of the box so it stays under 45 degrees and needs no
   support; `box_flare_front <= box_flare_h` is asserted.
 
@@ -80,29 +80,68 @@ brick needs to drop in.
 
 ### Two different wheels
 
-The front wheel is **half the diameter of the rear one**, which is how a Long John cargo
-bike is actually built: the small front wheel is what lets the box sit low and far
-forward, over the wheel rather than behind it.
+The front wheel is **a third smaller than the rear one** — 28 mm against 42 — which is how
+a Long John cargo bike is actually built: a smaller front wheel is what lets the box sit
+low and far forward, over the wheel rather than behind it. Two thirds is the size that
+still reads as a wheel; at half the diameter it looked like a castor.
 
-It is not a separate model. `front_wheel_ratio = 0.5` is a parameter and
-`front_wheel_d = wheel_d * front_wheel_ratio`, so "half" stays true whatever `wheel_d`
+It is not a separate model. `front_wheel_ratio = 0.67` is a parameter and
+`front_wheel_d = wheel_d * front_wheel_ratio`, so the proportion holds whatever `wheel_d`
 becomes, and one `wheel(d)` module prints both. Each axle then sits at its own radius, so
 the frame itself stays level on two wheels of different size.
 
-Three things follow from the small front wheel, and all three are in the model rather than
-in the prose:
+Three things follow from the smaller front wheel, and all three are in the model rather
+than in the prose:
 
-- **The front axle is below the top of the beam** (10.5 mm against 13.6 mm). The front
-  "fork" is therefore not a leg reaching down but a low plate reaching *forward* out of
-  the end of the beam, with the axle boss over the wheel.
-- **The wheelbase came in from 128 mm to 112 mm.** It used to be stretched so the box's
-  sloped front face would clear a 42 mm front wheel; a 21 mm wheel is cleared 16 mm
-  earlier. An assert now checks both the face-to-tyre distance *and* that the fork plate
-  does not run into the box — the plate's leading edge and the box's front face are both
-  straight lines in X/Z, so checking where they start and end proves they never cross.
+- **The front axle sits level with the top of the beam** (14.1 mm against 13.6 mm), so
+  there is nothing for a fork leg to reach *down* to. The front "fork" is instead a low
+  plate reaching *forward* out of the end of the beam, carrying the axle boss over the
+  wheel and sloping back down to the beam behind it.
+- **The wheelbase is 116 mm, not the 128 mm of the big-front-wheel version.** It used to
+  be stretched so the box's sloped front face would clear a 42 mm front wheel; a 28 mm
+  wheel is cleared 12 mm earlier. An assert checks both the face-to-tyre distance *and*
+  that the fork plate does not run into the box — the plate's leading edge and the box's
+  front face are both straight lines in X/Z, so checking where they start and end proves
+  they never cross.
 - **The front wheel has no lightening holes.** With a bearing seat and 2.6 mm of hub wall
-  there is 0.3 mm of annulus left at 21 mm, so `wheel()` works out per diameter whether
-  the holes fit and leaves the small wheel solid. It weighs 2 cm3 either way.
+  there is only 3.9 mm of annulus at 28 mm, which is not enough for a 3 mm hole with any
+  web either side, so `wheel()` works out per diameter whether they fit and leaves the
+  small wheel solid. It gets the tread and the dish either way.
+
+### Tread and dish
+
+Neither wheel is a plain cylinder:
+
+```
+      wheel section, axis vertical
+
+      |<-- rim: full 7 mm wide, treaded
+      ||
+     _||___________________
+    |  |                   |____
+    |  |   dished 1.5 mm        |   <- 45-degree walls
+    |  |    each face       ____|
+    |__|___________________|
+       ^ hub boss: full width, holds the bearing
+```
+
+- **The tread** is 24 round-bottomed flutes down the rear tyre and 16 down the front, cut
+  with a cylinder so the groove has no inside corners. They run *axially*, not around the
+  wheel, which means every face of the pattern is a plain vertical wall and the tread costs
+  nothing in printability. `tread_pitch` is a spacing rather than a count, so both wheels
+  get the same size of tread block and come out a matched pair; `tread_pitch = 0` leaves
+  the tyre smooth.
+- **Both faces are dished** 1.5 mm between the rim and the hub boss, so the rim stands out
+  as a tyre and the hub stands out as a hub. The pocket's walls are 45-degree cones, and
+  the hub boss stays the full 7 mm wide — it has to, because the bearing seat and its two
+  lead-in cones live there. `dish_depth = 0` goes back to a flat disc.
+
+The dish is the **one place in the whole model that asks the slicer to bridge**: on the
+bed-facing side its floor is a ceiling 1.5 mm up. The 45-degree walls take 1.5 mm off each
+side of that span, and on the rear wheel the lightening holes break what is left into one
+short span per spoke — about 7.8 mm, anchored on the rim at one end and the hub at the
+other. On the front wheel the dish is narrow enough that almost nothing is left to bridge.
+A wheel too small for the full depth gets a shallower dish rather than an assert.
 
 ### Where the rider stands
 
@@ -223,10 +262,10 @@ and it needs no support. `bar_hole_w = 0` leaves the fan solid.
 
 | | |
 |---|---|
-| Assembled envelope | 143.5 x 42 x 69.2 mm |
-| Wheelbase | 112 mm |
-| Rear wheel | 42 mm diameter, 7 mm tread, 6 lightening holes |
-| Front wheel | 21 mm diameter (half the rear), 7 mm tread, solid |
+| Assembled envelope | 151.1 x 42 x 69.2 mm |
+| Wheelbase | 116 mm |
+| Rear wheel | 42 mm diameter, 7 mm tread, 24 tread grooves, 6 lightening holes, dished 1.5 mm |
+| Front wheel | 28.1 mm diameter (two thirds of the rear), 16 tread grooves, solid web, dished 1.5 mm |
 | Bearing | 693ZZ, 3 x 8 x 4 mm, one per wheel |
 | Axle | M3 x 16 screw + M3 hex nut, one per wheel; screw spans 15.6 mm |
 | Fork | cheeks at +/-3.8 to +/-7.8 mm, 4 mm thick each |
@@ -236,9 +275,9 @@ and it needs no support. `bar_hole_w = 0` leaves the fan solid.
 | Rear rack | centred on the rear axle, two studs 16 mm apart, clears the tyre by 3 mm |
 | Handlebar | 42 mm wide, about the width of the cargo box |
 | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
-| Print plate | 208.6 x 95.8 x 52.6 mm, all five pieces at once |
-| Solid volume | frame 39.8, box 15.1, tent 10.1, rear wheel 7.5, front wheel 2.0 cm3 |
-| Mass (upper bound, solid x 1.27) | ~95 g for all 5 pieces; far less at 15% infill |
+| Print plate | 215.7 x 95.8 x 52.6 mm, all five pieces at once |
+| Solid volume | frame 40.8, box 15.1, tent 10.1, rear wheel 6.0, front wheel 3.4 cm3 |
+| Mass (upper bound, solid x 1.27) | ~96 g for all 5 pieces; far less at 15% infill |
 
 ## Why
 
@@ -259,7 +298,7 @@ Constraints that drove the design:
 ### Who this is for — read this before giving it to a toddler
 
 **This version is not an under-3 toy.** It has steel hardware in it: two M3 screws, two
-nuts and two ball bearings, and a 21 mm front wheel. Each of those fits inside the
+nuts and two ball bearings, and a 28 mm front wheel. Each of those fits inside the
 31.7 mm small-parts test cylinder, so if one comes loose it is a choking hazard.
 
 - `wheel_d >= 32` is still asserted, so the **rear** wheel cannot pass that cylinder.
@@ -365,7 +404,7 @@ anyway.
 | `fn_preview` | `48` | Facets for curved surfaces in preview (higher = smoother, slower) |
 | `fn_render` | `128` | Facets for curved surfaces in the final render/export |
 | **Bike** | | |
-| `wheelbase` | `112` | Distance from rear axle to front axle, mm |
+| `wheelbase` | `116` | Distance from rear axle to front axle, mm |
 | `ground_clearance` | `4` | Gap between the underside of the frame and the ground, mm |
 | `beam_w` | `20` | Width of the main frame beam (Y), mm |
 | `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
@@ -393,14 +432,18 @@ anyway.
 | `rack_base_inset` | `9` | How far in from each end of the rack its side plates meet the fork, mm |
 | **Wheels** | | |
 | `wheel_d` | `42` | Rear wheel outside diameter, mm. Keep >= 32 so the rear wheel cannot pass the 31.7 mm small-parts test cylinder. |
-| `front_wheel_ratio` | `0.5` | Front wheel diameter as a fraction of the rear one. 0.5 is the Long John look: a small front wheel tucked under the cargo box. |
+| `front_wheel_ratio` | `0.67` | Front wheel diameter as a fraction of the rear one: 0.67 is a third smaller than the rear. That is the Long John look — small enough to tuck under the cargo box, big enough to still read as a wheel. |
 | `wheel_w` | `7` | Tread width of both wheels, mm. This sets the fork spacing, and so the axle screw length. |
 | `rim_t` | `3.6` | Radial material left outside the lightening holes, mm |
 | `hub_wall` | `2.6` | Material left around the bearing seat, mm |
 | `spoke_holes` | `6` | Number of lightening holes through the wheel. A wheel with no room for them comes out solid. |
 | `spoke_hole_d` | `7` | Diameter of each lightening hole, mm |
 | `spoke_web_min` | `1.6` | Material left between neighbouring lightening holes, and between them and the rim, mm |
-| `rim_chamfer` | `1.2` | Chamfer on both rim edges, mm. Big enough to read as the crown of a tyre, and it is the bed-facing chamfer as well, whichever face lands on the bed. |
+| `rim_chamfer` | `1.2` | Chamfer on both rim edges, mm. Big enough to read as the crown of a tyre, and it is the bed-facing chamfer as well — the wheel is symmetric, so whichever face lands on the bed. |
+| `tread_pitch` | `5.5` | Spacing of the tread grooves around the tyre, mm. Both wheels use the same spacing, so they come out a matched pair. 0 leaves the tread smooth. |
+| `tread_depth` | `0.7` | How deep each tread groove cuts into the tyre, mm |
+| `tread_groove_d` | `2.6` | Diameter of the round cutter that makes each groove, mm. Wider = a softer, rounder tread block. |
+| `dish_depth` | `1.5` | How deep each face is dished between the rim and the hub, mm. 0 leaves the wheel a plain disc. |
 | **Axle: M3 screw and ball bearing** | | |
 | `bearing_od` | `8` | Bearing outside diameter, mm. A 693ZZ is 8. |
 | `bearing_id` | `3` | Bearing bore, mm. A 693ZZ is 3, which is also the screw: M3. |
@@ -464,8 +507,10 @@ Printer and filament defaults: see [docs/print-setup.md](../../docs/print-setup.
 - Layer height / nozzle: 0.20 mm / 0.4 mm
 - Infill / walls: 15% gyroid, 3 walls. Give the **wheels 4 walls or more** — the hub wall
   around the bearing is only 2.6 mm thick and it has to hold a press fit.
-- Supports: **none** — every piece is modelled bottom-flat in print orientation
-- Print plate (`part = "plate"`, the default): 208.6 x 95.8 x 52.6 mm, all five pieces
+- Supports: **none** — every piece is modelled bottom-flat in print orientation. The one
+  thing the slicer has to bridge is the floor of the wheels' bed-facing dish, 1.5 mm up;
+  make sure bridge settings are on rather than reaching for supports.
+- Print plate (`part = "plate"`, the default): 215.7 x 95.8 x 52.6 mm, all five pieces
 - Orientation: as exported. Frame stands upright on its beam; box sits floor-down; tent
   prints **roof-down**, opening up; the wheels lie flat, either face down.
 
@@ -498,6 +543,9 @@ Clutch power and press fits are the things a render cannot tell you. After a tes
 | Screw bottoms out before it is tight | Use the next length up and let the model re-cut the pocket |
 | Screw sticks out past the nut | Use a shorter screw, or set `nut_trap = false` and keep the nut outside |
 | Hub wall split on the press | Raise `hub_wall`, print the wheels with more walls, or raise `bearing_fit` |
+| Dish floor sags on the first layer over it | Lower `dish_depth`, or turn bridging up; the span is ~7.8 mm on the rear wheel |
+| Tread grooves too shallow to feel | Raise `tread_depth` (keep it under half `tread_groove_d`) |
+| Tread blocks look too fine or too coarse | Change `tread_pitch`; the assert names the minimum it will take |
 | Box is loose on the deck | Raise `stud_rescale` in 0.01 steps (1.02–1.04 is typical) |
 | Box is too tight / will not seat | Lower `stud_rescale`, or lower `wall_splines_rescale` |
 | Sockets bind on real DUPLO | `wall_splines_rescale = 0.3` — the LEGO.scad author notes this value for Bambu + PETG |
@@ -551,6 +599,9 @@ Open questions for the v2 test print:
 - Whether `bearing_fit = 0` gives a press fit or a slip fit on this printer. Printed holes
   usually come out undersize, which is the bet; the tuning table has both directions.
 - Whether the 2 mm floor behind the hex nut pocket holds up to being tightened hard.
+- How the dish floor bridges on the bed-facing face. It is cosmetic, on the inside of the
+  wheel, and 1.5 mm up, so a little sag is tolerable — but if it is ugly, `dish_depth` is
+  one parameter.
 - Clutch power against real DUPLO bricks (tune with `stud_rescale`, see above).
 - Whether `rider_wall_t = 4` and `rider_wall_h = 11` actually fit between a DUPLO
   figure's legs. I had no figure to measure, so both are estimates.
