@@ -38,6 +38,7 @@ Include it with a path relative to the project's `.scad` file:
 ```openscad
 include <../../libs/BOSL2/std.scad>
 include <../../libs/BOSL2/threading.scad>            // optional BOSL2 extras
+include <../../libs/BOSL2/screws.scad>               // screw_hole("M3"), nut_trap_inline(), nut_info()
 include <../../libs/Round-Anything/polyround.scad>   // polyRound(...)
 use <../../libs/threads-scad/threads.scad>           // `use`: the file renders a demo when included
 use <../../libs/LEGO.scad/LEGO.scad>                 // block(width = 2, length = 4);
