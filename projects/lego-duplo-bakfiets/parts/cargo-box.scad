@@ -55,7 +55,7 @@ function box_cx(z) = box_flare_front * box_t(z) / 2;
 // Perpendicular distance from the front wheel's centre to the box's sloped front face.
 // The box is meant to overhang the wheel, so this replaces a plain horizontal clearance.
 front_face_d =
-    abs(box_flare_front * (axle_z - box_z0) - box_flare_h * (wheelbase - deck_x - box_front_b)) /
+    abs(box_flare_front * (front_axle_z - box_z0) - box_flare_h * (wheelbase - deck_x - box_front_b)) /
         norm([box_flare_front, box_flare_h]);
 
 // --- validation ------------------------------------------------------
@@ -67,7 +67,7 @@ assert(
 assert(box_h > box_collar_h + 4, "box_h must leave room for the flare below the collar");
 assert(deck_x + box_rear_x > wheel_d / 2 + 2, "cargo box overlaps the rear wheel: increase deck_x");
 assert(
-    front_face_d > wheel_d / 2 + 1,
+    front_face_d > front_wheel_d / 2 + 1,
     "the box front face cuts into the front wheel: reduce box_flare_front or deck_x"
 );
 assert(

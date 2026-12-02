@@ -10,7 +10,8 @@
 //    F4  rear rack        two studs over the back wheel (rear_rack)
 //    F5  steering         column, handlebar fan and grips
 //    F6  fork legs        one cheek each side of each wheel, mirrored
-//    F7  dropouts         axle hole + pinch neck + lead-in slot, right cheek
+//    F7  axles            screw hole, nut pocket, and the collar that holds
+//                         each wheel's bearing -- both cheeks, both wheels
 //    F8  kickstand        optional parking stub (kickstand)
 //
 //  Modelled in ride position (origin = rear axle centre, on the ground);
@@ -23,11 +24,41 @@
 
 // --- derived ---------------------------------------------------------
 // Symmetric fork: a cheek each side of the wheel, which is centred on the bike midplane.
-// Only the right-hand cheek is drilled; the left one is a tilt stop.
-fork_y0 = wheel_w / 2 + hub_proud + fork_gap;
-fork_y1 = fork_y0 + cheek_t;
+// Both cheeks are drilled, and the screw through them is the axle.
+fork_y0 = wheel_w / 2 + fork_gap; // inner face of each cheek
+fork_y1 = fork_y0 + cheek_t;      // outer face
 fork_yc = (fork_y0 + fork_y1) / 2;
-boss_d  = axle_hole_d + 2 * 3.2;
+boss_d  = bearing_id + 2 * axle_boss_wall;
+
+// F7. The collar reaches from a cheek's inner face in to the bearing's inner race, and
+// the pilot behind it traces the seat's own profile a constant pilot_gap off it: straight
+// while the seat is straight, 45 degrees out with its lead-in cone, then straight again
+// across the gap to the cheek. Interpolating between the two ends instead would cut the
+// corner and foul the seat on any wheel wide enough to have a long straight band.
+collar_d     = bearing_race_d - 0.2; // stays inside the inner race, never on the shield
+collar_reach = fork_y0 - bearing_t / 2;
+pilot_y0     = bearing_t / 2 + collar_h;
+pilot_y1     = max(pilot_y0, wheel_w / 2 - bore_lead_in);
+pilot_d0     = bore_at(pilot_y0) - pilot_gap;
+pilot_d1     = bore_at(pilot_y1) - pilot_gap;
+pilot_d2     = bore_at(wheel_w / 2) - pilot_gap;
+
+// The screw spans head seat to far outer face. Recessing the nut into the left cheek is
+// what lets a short screw do a long job; how deep follows from screw_len, and at this
+// tread width the screw is long enough to need no recess at all.
+screw_spec    = str("M", bearing_id); // the axle screw IS the bearing bore
+screw_full    = str(screw_spec, ",", screw_len);
+nut_h         = struct_val(nut_info(screw_spec), "thickness");
+nut_af        = struct_val(nut_info(screw_spec), "width");
+nut_across    = (nut_af + nut_fit) / cos(30);
+nut_floor_min = 1.5; // plastic left behind a nut pocket
+screw_span    = 2 * fork_y1;
+nut_depth_max = nut_trap ? cheek_t - nut_floor_min : 0;
+nut_need      = max(0, screw_span + nut_h - screw_len); // recess this screw length asks for
+nut_depth     = min(nut_need, nut_depth_max);
+nut_proud     = max(0, nut_h - nut_depth);
+screw_proud   = max(0, round((screw_len - screw_span - nut_proud) * 100) / 100);
+screw_min_len = screw_span + nut_h - nut_depth_max;
 
 // How far each fork plate reaches out past its axle, and so the half-width of the arch
 // it throws over that axle, mm. Also what sets the printed length of the frame.
@@ -46,18 +77,24 @@ brace_y     = bar_w / 2 - bar_grip_len; // where a strut meets the bar
 // gap, so the frame is symmetric and the two fork roots are equally strong.
 beam_end_gap = 2;
 beam_x0      = ceil(wheel_d / 2) + beam_end_gap;
-beam_x1      = wheelbase - ceil(wheel_d / 2) - beam_end_gap;
+beam_x1      = wheelbase - ceil(front_wheel_d / 2) - beam_end_gap;
 
 // How far a tyre reaches along X at the height of the beam's top surface. The beam stops
-// short of this, and the root fillet has to stop short of it too.
-tyre_reach = sqrt(pow(axle_z, 2) - pow(axle_z - beam_z1, 2));
+// short of this, and the root fillet has to stop short of it too. The two wheels are
+// different sizes, so each end of the beam gets its own figure.
+function tyre_reach_at(az) = sqrt(pow(az, 2) - pow(max(0, az - beam_z1), 2));
+tyre_reach   = tyre_reach_at(axle_z);
+tyre_reach_f = tyre_reach_at(front_axle_z);
 
 // Where each fork leg stops once it has run back along the beam. From here the leg's top
 // edge climbs in one straight line to the arch over the axle, so the wheel load reaches
 // the beam through a deep haunch instead of a flat 9.6 mm stub. Nothing sits outboard of
 // the tyre, so that depth costs only a little filament.
-fork_root_r = beam_x0 + 6; // rear leg, inboard end
-fork_root_f = beam_x1 - 6; // front leg, inboard end
+fork_root_r  = beam_x0 + 6; // rear leg, inboard end
+fork_root_f  = beam_x1 - 6; // front leg, inboard end
+// Top of the arch over the front axle. It has to clear the axle boss, and it has to stay
+// above the beam's top surface or the leg's top edge would run backwards.
+front_arch_z = max(beam_z1 + 2, front_axle_z + boss_d / 2 + 1.5);
 
 // printed extents of the frame, used by the print-plate layout
 // The rack reaches further back than the fork does once rack_len grows, so it, not the
@@ -75,16 +112,52 @@ assert(
     "beam_w is narrower than the fork cheeks, which would leave them standing proud of the beam: raise beam_w"
 );
 assert(
-    beam_x0 - fork_fillet > tyre_reach + 0.5 && wheelbase - beam_x1 - fork_fillet > tyre_reach + 0.5,
+    beam_x0 - fork_fillet > tyre_reach + 0.5 && wheelbase - beam_x1 - fork_fillet > tyre_reach_f + 0.5,
     "fork_fillet reaches off the end of the beam into the tyre: reduce fork_fillet"
 );
 assert(beam_x1 > beam_x0 + pad_xy, "wheelbase is too short for the frame beam");
 assert(deck_x - pad_xy / 2 > beam_x0 && deck_x + pad_xy / 2 < beam_x1, "the 2x2 deck must sit within the frame beam");
-assert(fork_y0 > wheel_w / 2 + hub_proud, "the fork cheeks would foul the wheel hub: raise fork_gap");
-assert(dropout_pinch > 0.1, "dropout_pinch must bite, or the wheel will fall back out of the slot");
-assert(dropout_pinch < axle_d / 4, "dropout_pinch is so deep the axle cannot be pressed past the neck");
-assert(axle_z - axle_hole_d / 2 - dropout_neck_h > beam_z0, "no room below the axle for the dropout neck");
+// --- F7 ---------------------------------------------------------
+assert(pilot_d0 > collar_d + 0.4, "the pilot must be wider than the thrust collar in front of it");
+assert(pilot_d2 < boss_d, "the pilot grows wider than the axle boss it stands on: raise axle_boss_wall");
+assert(collar_d > bearing_id + 1, "the thrust collar has no material around the screw: raise bearing_race_d");
+assert(
+    collar_d < bearing_od - 2,
+    "the thrust collar would press on the bearing's shield instead of its inner race: lower bearing_race_d"
+);
+assert(collar_reach > collar_h, "no room for the pilot between the cheek and the bearing: raise wheel_w");
+assert(
+    nut_need <= nut_depth_max,
+    str(
+        "screw_len = ",
+        screw_len,
+        " mm is too short for this fork: the nut would have to sink ",
+        nut_need,
+        " mm into a ",
+        cheek_t,
+        " mm cheek, and only ",
+        nut_depth_max,
+        " mm of that is safe. Use at least ",
+        ceil(screw_min_len),
+        " mm",
+        nut_trap ? ", or narrow wheel_w" : ", or set nut_trap = true"
+    )
+);
+assert(
+    nut_across + 2 * 1.2 <= boss_d,
+    "the hex nut pocket does not fit inside the axle boss: raise axle_boss_wall"
+);
+assert(
+    front_axle_z - boss_d / 2 > beam_z0,
+    "the front axle boss would hang below the frame: raise front_wheel_ratio, or lower ground_clearance or axle_boss_wall"
+);
+assert(
+    front_axle_z > ground_clearance,
+    "the front wheel is smaller than the ground clearance: raise front_wheel_ratio"
+);
 assert(rider_wall_t < duplo_pitch - duplo_stud_d, "rider_wall_t is too thick to fit between the two foot studs");
+assert(rider_wall_t >= 1.6, "rider_wall_t must be >= 1.6 mm, or the straddle wall is too flimsy to lean a figure on");
+assert(rider_wall_h > rider_wall_t, "rider_wall_h must exceed rider_wall_t, or there is no wall to round off");
 assert(rider_z > beam_z1, "rider_z must be above the top of the beam");
 assert(
     rider_x - rider_len / 2 > wheel_d / 2 + 1,
@@ -147,13 +220,36 @@ echo(
 );
 echo(
     str(
-        "F dropout: neck ",
-        axle_d - dropout_pinch,
-        " mm vs axle ",
-        axle_d,
-        " mm -> press past ",
-        dropout_pinch / 2,
-        " mm per side; cheeks at +/-",
+        "F7 axle: ",
+        screw_spec,
+        "x",
+        screw_len,
+        " screw + ",
+        screw_spec,
+        " nut per wheel, spanning ",
+        screw_span,
+        " mm (needs ",
+        ceil(screw_min_len),
+        " mm or more). Nut recessed ",
+        nut_depth,
+        " mm, standing ",
+        nut_proud,
+        " mm proud, with ",
+        screw_proud,
+        " mm of thread past it"
+    )
+);
+echo(
+    str(
+        "F7 collar: ",
+        collar_d,
+        " mm ring on the bearing's inner race, reaching ",
+        collar_reach,
+        " mm in past a ",
+        pilot_d0,
+        " -> ",
+        pilot_d2,
+        " mm pilot; cheeks at +/-",
         fork_y0,
         " -> +/-",
         fork_y1
@@ -169,7 +265,11 @@ echo(
         rider_wall_t,
         " mm thick in a ",
         duplo_pitch - duplo_stud_d,
-        " mm gap"
+        " mm gap, ",
+        rider_wall_h,
+        " mm tall, its top ",
+        rider_wall_top_gap,
+        " mm clear of F5's column"
     )
 );
 echo(
@@ -183,6 +283,18 @@ echo(
         " mm"
     )
 );
+
+// F3 against F5. The column is raked back as it rises, so the taller the straddle wall
+// gets the closer its rounded top comes to the column's back. Both faces are straight
+// between known points, so the gap at the top of the wall is all that has to be checked.
+rider_wall_top   = rider_z + rider_wall_h;
+rider_wall_top_x = rider_x + rider_len * 0.75 / 2;
+// The column is a hull of two spheres of column_d, one at beam_z0 + column_d and one at
+// column_top, so its back face is a straight line between them.
+function column_rear_x(z) =
+    let (z0 = beam_z0 + column_d, z1 = column_top)
+    min(column_x, column_x + (bar_x - column_x) * (min(z, z1) - z0) / (z1 - z0)) - column_d / 2;
+rider_wall_top_gap = column_rear_x(rider_wall_top) - rider_wall_top_x;
 
 // --- shared frame helpers --------------------------------------------
 // A flat plate in the X/Z plane, extruded in Y, with rounded corners.
@@ -257,7 +369,7 @@ module frame_rider_stand() {
 module frame_rear_rack() {
     base_f = rack_x + rack_len / 2 - rack_base_inset;
     base_r = rack_x - rack_len / 2 + rack_base_inset;
-    base_z = axle_z + 2; // above the dropout slot, so cutting it leaves the plate whole
+    base_z = axle_z + 2; // above the axle boss, so the two merge into one plate
     yflip_copy() difference() {
         xz_plate(
             [
@@ -343,14 +455,17 @@ module frame_fork_legs() {
             );
             if (fork_window) frame_fork_window(0, 1);
         }
-        // Front: the same leg the other way round. The tall slab that used to rise
-        // alongside the box is gone, so the box can lean out over the wheel.
+        // Front: the same leg the other way round, but lower. The front wheel is a
+        // third smaller, so its axle sits barely above the beam's top surface and there
+        // is nothing for a haunch to climb to: the arch over this axle is a low hump
+        // off the end of the beam. Keeping it low is also what lets the cargo box lean
+        // out over the wheel.
         difference() {
             xz_plate(
                 [
                     [fork_root_f, beam_z0], [wheelbase + fork_tail, beam_z0],
-                    [wheelbase + fork_tail, axle_z + 3], [wheelbase, axle_z + 7],
-                    [wheelbase - fork_tail, axle_z + 3], [fork_root_f, beam_z1]
+                    [wheelbase + fork_tail, front_arch_z], [wheelbase, front_arch_z + 4],
+                    [wheelbase - fork_tail, front_arch_z], [fork_root_f, beam_z1]
                 ],
                 3,
                 fork_yc,
@@ -358,10 +473,9 @@ module frame_fork_legs() {
             );
             if (fork_window) frame_fork_window(wheelbase, -1);
         }
-        // axle bosses
-        for (x = [0, wheelbase])
-            translate([x, fork_yc, axle_z])
-                ycyl(d = boss_d, l = cheek_t);
+        // F7: the axle boss, and the collar reaching in to the bearing
+        frame_axle_pad(0, axle_z);
+        frame_axle_pad(wheelbase, front_axle_z);
     }
 }
 
@@ -399,32 +513,55 @@ module frame_fork_fillet(x_end, s) {
                 }
 }
 
-// --- F7: dropout ------------------------------------------------------
-// A bicycle dropout: the axle hole, a neck just below it that is deliberately NARROWER
-// than the axle, and a lead-in slot running down out of the bottom edge of the cheek.
-// The wheel is fed up into the fork from below and the axle is pressed past the neck,
-// after which it cannot drop back out; the bike's own weight seats it in the hole.
-// Only the right-hand cheek is cut -- the left one stays solid and limits wheel tilt.
-module frame_dropout() {
-    neck_w   = axle_d - dropout_pinch; // narrower than the axle on purpose
-    neck_top = axle_z - axle_hole_d / 2;
-    neck_bot = neck_top - dropout_neck_h;
-    slot_bot = beam_z0 - ovr; // open at the bottom edge of the cheek
-    t        = cheek_t + ovr * 2;
-    translate([0, fork_yc, 0]) {
-        // the axle hole itself
-        up(axle_z)
-            ycyl(d = axle_hole_d, l = t, chamfer = 0.5);
-        // the neck the axle has to be pressed through
-        up((neck_top + neck_bot) / 2)
-            cuboid(
-                [neck_w, t, dropout_neck_h],
-                rounding = min(neck_w, dropout_neck_h) / 2 - 0.01,
-                edges = "Y"
+// --- F7: axle ---------------------------------------------------------
+// The axle is an M3 screw through both cheeks, clamping the inner race of the bearing
+// pressed into W4. The only plastic that ever touches the bearing is the collar below:
+// a collar_d ring landing on the inner race, which the screw clamps and which therefore
+// does not turn. The outer race turns with the wheel and nothing presses on it.
+//
+// Behind the collar the pilot traces the seat's own lead-in cone. One 4 mm bearing cannot
+// stop a 42 mm wheel rocking on its own; a cone inside a cone can, and unlike a close
+// sliding fit it self-centres and does not rub -- at rest there is pilot_gap / 2 of
+// clearance and the wheel has to tilt before anything touches.
+//
+// Called inside yflip_copy(), so one call gives the pad on both cheeks.
+module frame_axle_pad(x, z) {
+    translate([x, fork_yc, z]) ycyl(d = boss_d, l = cheek_t);
+    translate([x, 0, z]) {
+        back(bearing_t / 2) ycyl(d = collar_d, l = collar_h, anchor = FRONT);
+        if (pilot_y1 > pilot_y0) back(pilot_y0) ycyl(d = pilot_d0, l = pilot_y1 - pilot_y0, anchor = FRONT);
+        back(pilot_y1) ycyl(d1 = pilot_d1, d2 = pilot_d2, l = wheel_w / 2 - pilot_y1, anchor = FRONT);
+        back(wheel_w / 2) ycyl(d = pilot_d2, l = fork_y0 - wheel_w / 2 + 0.2, anchor = FRONT);
+    }
+}
+
+// What the frame has to lose for the screw: a clearance hole through both cheeks, and a
+// hex pocket in the left one so the nut cannot spin while the screw is tightened. The
+// pocket is sunk exactly as deep as the chosen screw length needs -- at the default tread
+// width that is nothing, and the nut is simply held with a 5.5 mm spanner. A vertex of
+// the hexagon points up, so when it IS cut its roof prints without support. Both the hole
+// and the pocket are sized by BOSL2 from the screw spec.
+module frame_axle_cut(x, z) {
+    translate([x, 0, z]) {
+        screw_hole(
+            screw_spec,
+            head = "none",
+            thread = false,
+            tolerance = screw_fit,
+            bevel = true,
+            l = screw_span + 2 * ovr,
+            orient = BACK,
+            anchor = CENTER
+        );
+        if (nut_depth > 0) fwd(fork_y1 + ovr)
+            nut_trap_inline(
+                l = nut_depth + ovr,
+                spec = screw_spec,
+                $slop = nut_fit / 2,
+                anchor = BOTTOM,
+                orient = BACK,
+                spin = 30
             );
-        // lead-in slot below the neck, open at the bottom
-        up((neck_bot + slot_bot) / 2)
-            cuboid([axle_hole_d, t, neck_bot - slot_bot], anchor = CENTER);
     }
 }
 
@@ -454,9 +591,8 @@ module frame_part() {
             frame_fork_fillet(beam_x1, -1);
             if (kickstand) frame_kickstand();
         }
-        // F7: one dropout per axle, cut through the right-hand cheek only
-        for (x = [0, wheelbase])
-            right(x)
-                frame_dropout();
+        // F7: the screw hole through both cheeks, at both axles
+        frame_axle_cut(0, axle_z);
+        frame_axle_cut(wheelbase, front_axle_z);
     }
 }

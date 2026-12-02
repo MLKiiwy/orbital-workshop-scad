@@ -19,7 +19,12 @@ labelled with. Sub-features are numbered within their part (`F1`, `B3`, `T4`, �
 | **F** | Frame | 1 | `"frame"` | [parts/frame.scad](parts/frame.scad) | `frame_part()` |
 | **B** | Cargo box | 1 | `"box"` | [parts/cargo-box.scad](parts/cargo-box.scad) | `box_part()` |
 | **T** | Rain tent | 1 | `"tent"` | [parts/rain-tent.scad](parts/rain-tent.scad) | `tent_part()` |
-| **W** | Wheel | 2 | `"wheel"` | [parts/wheel.scad](parts/wheel.scad) | `wheel_part()` |
+| **W** | Wheel | 2 | `"wheel_rear"`, `"wheel_front"` | [parts/wheel.scad](parts/wheel.scad) | `wheel_part(d)` |
+
+The two wheels are **different sizes** — the front one is a third smaller — but they are
+one part: `wheel_part(d)` takes the diameter, so there is one file, one module and one set
+of parameters behind both. They also need hardware: see
+[W4 + F7](#w4--f7--the-wheel-mount).
 
 Two more `part=` values render groups rather than a single piece: `"plate"` (the default)
 lays all five pieces out flat in print orientation, and `"assembled"` is the show-off view.
@@ -38,9 +43,9 @@ lays all five pieces out flat in print orientation, and `"assembled"` is the sho
          |   |___||   |__________/
        ____    |  |     ##    ##   ____    F2  deck, 2x2 studs up
      /      \____________________/      \
-     |  ()  |                    |  ()  |  F   Frame         x1
-     \      /____________________\      /      F1 beam, F6 fork legs, F7 dropouts
-       ----                        ----    W   Wheel         x2
+     |  ()  |                    | ()  |   F   Frame         x1
+     \      /____________________\     /       F1 beam, F6 fork legs, F7 axles
+       ----                        ---     W   Wheel         x2, two sizes
          ^     ^  ^                        W5  tread pattern, cut into W1
          |     |  F5  steering column + handlebar
          |     F3  rider stand: one stud per foot
@@ -57,7 +62,7 @@ lays all five pieces out flat in print orientation, and `"assembled"` is the sho
 | | F4 | rear rack | Two studs over the back wheel, on flared side stays (`rear_rack`) |
 | | F5 | steering | A round column, a two-strut triangular brace, and the bar itself |
 | | F6 | fork legs | One cheek each side of each wheel; a deep haunch carries the load into F1 |
-| | F7 | dropouts | Axle hole + pinch neck + lead-in slot, cut in the right cheek only |
+| | F7 | axles | Screw hole through both cheeks, nut pocket, and the collar that holds **W4**'s bearing |
 | | F8 | kickstand | Optional parking stub, foot coplanar with the frame (`kickstand`) |
 | **B** Cargo box | B1 | shell | The flared walls — vertical at the back, leaning out at the front |
 | | B2 | collar | The straight band at the rim that **T1** grips |
@@ -69,10 +74,11 @@ lays all five pieces out flat in print orientation, and `"assembled"` is the sho
 | | T4 | mullion cross | Left standing inside the side windows (`tent_window_cross`) |
 | | T5 | roof badge | The same word, *sunk* into the roof — the tent prints roof-down |
 | **W** Wheel | W1 | tread | The only part that touches the floor |
-| | W2 | web | The disc between tread and hub, with lightening holes |
-| | W3 | hub boss | Stands proud of the tread and rubs on the **F6** cheek |
-| | W4 | snap peg | Shaft + flat-shelved barb, split by a cross slot; snaps into **F7** |
+| | W2 | web | The disc between tread and hub, **centred** in the tread, with lightening holes |
+| | W3 | hub boss | Full width, and thick enough to hold the bearing |
+| | W4 | bearing seat | The bore a 693ZZ presses into, with a lead-in each end; **F7** clamps it |
 | | W5 | tread pattern | A BOSL2 texture cut into **W1**'s outer face (`wheel_texture`) |
+| | W6 | dished faces | What is left either side of the centred **W2** — 1.5 mm deep, 45-degree walls |
 
 ### How the pieces mate
 
@@ -83,10 +89,10 @@ lays all five pieces out flat in print orientation, and `"assembled"` is the sho
       B  Cargo box     B3 sockets click down onto the F2 deck studs
           |
           v
-      F  Frame         F7 dropouts hold the W4 pegs, one per axle
+      F  Frame         F7's collar clamps the bearing in W4, one screw per axle
           ^
           |
-      W  Wheel  x2     fed up from below, then permanent
+      W  Wheel  x2     bolted on through a steel bearing, two sizes
 ```
 
 ## Model layout
@@ -169,24 +175,34 @@ There is no saddle. The rider **stands and straddles**, the way DUPLO figures ri
 ```
       seen from behind
 
-        [ ]  <- F3 straddle wall, 4 mm thick,
-      ( [ ] )      11 mm tall, rounded on top
-     (O)[ ](O) <- F3 one DUPLO stud per foot,
+        | |  <- F3 straddle wall, 3 mm thick,
+      ( | | )      15 mm tall, rounded on top
+     (O)| |(O) <- F3 one DUPLO stud per foot,
       |_____|      16 mm apart (one DUPLO pitch)
 ```
 
 The two foot studs are exactly one DUPLO pitch apart, so a figure's feet clip straight
-onto them, and the wall between fits in the 6.6 mm gap the studs leave.
+onto them, and the wall between fits in the 6.6 mm gap the studs leave. The wall is
+**3 mm thick and 15 mm tall** — thin enough to pass between a figure's legs and tall
+enough to reach its hips, which is what stops it rocking off the studs.
 
-**Why the bike is 128 mm long.** A DUPLO stud is 9.4 mm wide on a 16 mm pitch, so its
+**What limits its height.** F5's column is raked back as it rises, so the taller the wall
+gets the closer its rounded top comes to the column's back. At 15 mm the gap is 0.5 mm;
+`echo` prints it every render. Raise `bar_x` or lower `rider_x` before raising the wall
+further.
+
+**Why the bike is 116 mm long.** A DUPLO stud is 9.4 mm wide on a 16 mm pitch, so its
 inner edge sits only 3.3 mm from the centreline — inside the 12 mm rear tyre. The foot
 studs therefore cannot pass over the tyre at any height below its top, which pins the
 rider between the rear wheel and the steering column. There was not 9.4 mm of room there
 at the original 104 mm wheelbase, so the wheelbase was stretched and the box and
 handlebar moved forward to open the gap; going to 42 mm wheels stretched it again, since
 a taller tyre pushes the rider further forward while the box has to stay clear of the
-front wheel. The studs now clear the foot of the steering column by 3.4 mm, and an
-assert keeps them clear if you move either.
+front wheel. It then came back *in* to 116 mm once the front wheel shrank to a third
+below the rear: the box's sloped front face clears a 28 mm wheel 12 mm earlier than a
+42 mm one, which is what lets the box sit over the wheel instead of behind it. The studs
+clear the foot of the steering column by 3.4 mm, and an assert keeps them clear if you
+move either.
 
 ### F4 — the rear rack
 
@@ -209,8 +225,8 @@ A side plate in each cheek plane carries it: narrow where it meets the rear fork
 flaring outward going up. That is both what a real rack's stays look like and what keeps
 every overhang well under 45 degrees, so the platform can reach out past the fork at each
 end with no support. The plates sit clear of the tyre in Y and the platform bridges the
-gap between them. They deliberately start above the dropout slot, so cutting the dropout
-does not slice them in half.
+gap between them. They deliberately start above the axle boss, so the two merge into one
+plate rather than meeting in a seam.
 
 **The platform covers its stays.** Its underside is exactly as wide as the two stays
 (2 x `fork_y1`) and it flares out to `rack_w` at the top, so a stay runs up into it with
@@ -304,7 +320,7 @@ Three separate members, not one fused web:
   `bar_grip_len` at each end so a DUPLO figure can close its hands round it.
 
 At 52 mm tip to tip the bar is wider than the rain tent (45.8 mm), so each grip stands
-**0.9 mm clear of the tent** at its own height — about 4 mm of bar proud of it on each
+**1.4 mm clear of the tent** at its own height — about 4 mm of bar proud of it on each
 side — and a figure's hands reach it with nothing in the way. `echo` prints that
 clearance every render. The tent is what sets the floor on `bar_w`: below about 51 mm the
 grips stop standing proud of it at all.
@@ -318,31 +334,37 @@ which prints fine. If the grip tips droop, shorten `bar_grip_len` — that moves
 outward one-for-one. There is no way to have both a straight horizontal grip and no
 overhang; an upswept grip would print clean, at the cost of not being straight.
 
-**`bar_d = 6.4` mm is an estimate.** LEGO publishes no DUPLO bar diameter; this is
-System's 3.18 mm bar at DUPLO's nominal 2x scale. It is the first thing to adjust after a
-test print if the figure will not hold on.
+**`bar_d = 5.4` mm is a corrected estimate.** LEGO publishes no DUPLO bar diameter. It
+started at 6.4 mm — System's 3.18 mm bar at DUPLO's nominal 2x scale — and a figure could
+not close its hands on that, so it is now 1 mm under the scaled figure. Still an estimate,
+and still the first thing to adjust if the figure will not hold on.
 
 ### Key dimensions (defaults)
 
 | | | |
 |---|---|---|
-| | Assembled envelope | 170 x 52 x 69.2 mm (the handlebar is the widest part) |
-| | Wheelbase | 128 mm |
-| **W** | Wheel | 42 mm diameter, 12 mm tread, centred on the bike midplane |
+| | Assembled envelope | 151.1 x 52 x 69.2 mm (the handlebar is the widest part) |
+| | Wheelbase | 116 mm |
+| **W** | Rear wheel | 42 mm diameter, 12 mm tread, 6 lightening holes |
+| **W** | Front wheel | 28.1 mm diameter — two thirds of the rear — same 12 mm tread, solid web |
+| **W4** | Bearing seat | 8 mm bore, 10 mm straight band, in a 13 mm hub boss |
+| **W6** | Dish | 1.5 mm deep in each face, over a 9 mm web |
 | **W5** | Tread pattern | `trunc_diamonds`, 5 mm blocks, 0.7 mm deep, cut inward |
-| **F6** | Fork | cheeks at +/-6.9 to +/-11.9 mm, 5 mm thick each, flush with the 24 mm beam |
+| **F6** | Fork | cheeks at +/-6.3 to +/-11.3 mm, 5 mm thick each, inside the 24 mm beam |
+| **F7** | Axle | M3 x 25 screw + M3 nut per wheel, spanning 22.6 mm; 4.6 mm collar on the inner race |
 | **F6** | Fork root | 99 mm2 minimum section between axle and beam, 2 mm corner fillet |
-| **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.0 mm clear of the column |
+| **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.4 mm clear of the column |
+| **F3** | Straddle wall | 3 mm thick, 15 mm tall, top 0.5 mm clear of the column |
 | **F4** | Rear rack | two studs 16 mm apart, 26 mm platform covering its 23.8 mm stays |
-| **F5** | Handlebar | 6.4 mm straight bar, 52 mm tip to tip, 10 mm bare grip each end |
+| **F5** | Handlebar | 5.4 mm straight bar, 52 mm tip to tip, 10 mm bare grip each end |
 | **B** | Cargo box | 58.8 x 41.8 mm at the rim, 35.8 mm square at the floor |
 | **B4** | Side badge | "Celeste" at 6 mm, about 35.8 x 12.4 mm, 0.8 mm proud, on 42.4 mm of flat wall |
 | **T** | Headroom under the tent | 44 mm above the box floor |
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
 | **T5** | Roof badge | "Celeste" at 5 mm, about 30.9 x 11.4 mm, 0.8 mm deep, on a 39.8 mm square roof |
-| | Print plate | 229.6 x 105.8 x 51.2 mm, all five pieces at once |
-| | Solid volume | F 46.1, B 15.3, T 10.0, W 7.9 cm3 each |
-| | Mass (upper bound, solid x 1.27) | ~111 g for all 5 pieces; far less at 15% infill |
+| | Print plate | 215.7 x 105.8 x 50.7 mm, all five pieces at once |
+| | Solid volume | F 44.4, B 15.3, T 10.0, W 10.9 rear and 5.8 front cm3 |
+| | Mass (upper bound, solid x 1.27) | ~110 g for all 5 pieces; far less at 15% infill |
 
 ## B4 + T5 — the badge
 
@@ -416,24 +438,79 @@ This is so our daughter can play with the thing she actually rides in. It is an
 Constraints that drove the design:
 
 - **Must be real DUPLO**, not DUPLO-ish: it has to click onto and accept genuine bricks.
-- **Toddler-safe.** The wheels are the only pieces small enough to matter, so they are
-  `>= 32 mm` (asserted) — below that a wheel fits the 31.7 mm small-parts test cylinder —
-  **and** they are captive: once snapped into the fork they cannot be pulled back off.
+- **The wheels have to survive being played with.** The first test print's snap-in wheels
+  were not strong enough, which is why the mount is now a steel screw through a steel
+  bearing. That buys strength at a real cost — see
+  [who this is for](#who-this-is-for--read-this-before-giving-it-to-a-toddler) below.
 - **No supports, anywhere — with one knowing exception.** Every piece is modelled in its
   print orientation and the default `part = "plate"` exports all five already laid out on
   the bed. The only overhang left is each handlebar grip, 10 mm of straight horizontal
   bar that has to be bare for a hand to hold (see [F5](#f5--the-steering-column-and-handlebar)).
 - **A two-wheeler falls over.** Hence the wide tread and the kickstand stub (see below).
 
+### Who this is for — read this before giving it to a toddler
+
+**This version is not an under-3 toy.** It has steel hardware in it: two M3 screws, two
+nuts and two ball bearings, plus a 28 mm front wheel. Each of those fits inside the
+31.7 mm small-parts test cylinder, so if one comes loose it is a choking hazard.
+
+- `wheel_d >= 32` is still asserted, so the **rear** wheel cannot pass that cylinder.
+- Nothing is asserted about the front wheel, the bearings or the hardware, because there
+  is nothing to assert: they are small by design.
+- The screw and nut clamp metal to metal, so they do not work loose the way a printed snap
+  fit wears out — but check them, and use a thread-locker or a nyloc nut if this is going
+  to live in a toy box.
+
+Treat it as a 3+ model, or supervise it. The all-plastic captive-wheel version is in the
+git history if you want one with no loose metal in it; it was just not strong enough to
+keep rolling.
+
 ## W4 + F7 — the wheel mount
 
-Each wheel sits in a **symmetric fork**, centred on the bike's midplane with a cheek on
-each side. Only the right-hand cheek is cut; the left one stays solid and stops the wheel
-tilting under a sideways shove.
+Each wheel runs on **one 693ZZ ball bearing** (3 x 8 x 4 mm) pressed into W4, and the
+**M3 screw through it is the axle**:
+
+```
+   section through an axle, seen from above
+
+        left cheek              wheel             right cheek
+      |===========|                             |===========|
+      |   (nut)   |-collar-> ||bearing|| <-collar-|          |
+      |===========|   pilot  ||  693  ||  pilot  |===========|
+      <---------- M3 x 25 screw, head on the right ---------->
+         y=-11.3    -6.3    -2    0    2     6.3      11.3
+```
+
+- **W4** runs straight through the wheel — which is what keeps it symmetric — as a 10 mm
+  straight band with a 45-degree conical lead-in at each end, so the bearing starts square
+  and only has to be pressed over the band.
+- **F7 carries a stepped collar** on each cheek. Its tip is a 4.6 mm ring that lands on
+  the bearing's **inner race and nothing else** — not the shield, not the outer race,
+  which turns with the wheel. Behind that ring the pilot traces W4's own profile a
+  constant 0.3 mm off it, straight where the seat is straight and 45 degrees out with its
+  lead-in cone.
+- Tightening the screw clamps *inner race — collar — cheek* on both sides. The inner race
+  is the only spacer in the stack, which is why the geometry works out to a 22.6 mm span
+  and an **M3 x 25** screw. The nut sits proud on the outside and is held with a 5.5 mm
+  spanner; shorten the screw and the model sinks a hex pocket into the left cheek instead,
+  as deep as that length needs, and asserts the minimum it can live with.
+
+**Why a cone behind the collar.** One 4 mm bearing cannot stop a 42 mm wheel rocking on
+its own. A cone inside a cone can, and unlike a close sliding fit it self-centres and does
+not rub: at rest there is 0.3 mm of clearance per side and the wheel has to tilt before
+anything touches. Rendering the frame against both wheels and against both bearings' outer
+races returns an empty intersection, so collar-on-inner-race really is the only contact.
+
+The hole and the pocket are both sized by **BOSL2's `screws.scad`** from one spec string
+derived from `bearing_id`, rather than by hand-written diameters, so the ISO clearance
+tables decide the fit. `show_hardware = true` with `part = "assembled"` draws the real
+screw, nut and bearing in place.
 
 **Both forks are legs, not slabs**: a low run along the beam, a haunch climbing to the
-arch over the axle, and a foot wide enough to straddle the dropout. Keeping them clear of
-the box is what lets the cargo box lean out over the front wheel.
+arch over the axle, and a foot wide enough to carry the axle boss. The front leg is the
+lower of the two — a third smaller wheel puts its axle barely above the beam's top
+surface, so the arch over it is a hump off the end of the beam rather than a climb.
+Keeping it low is also what lets the cargo box lean out over the front wheel.
 
 ### F1 + F6 — the fork root
 
@@ -474,28 +551,23 @@ reentrant notch sitting directly in the load path, which is exactly where a crac
 It gets a 2 mm fillet (`fork_fillet`), asserted not to reach off the end of the beam into
 the tyre.
 
-The right cheek is a real **bicycle dropout** — an axle hole with a slot running down out
-of its bottom edge, and a **neck** between them that is deliberately narrower than the
-axle:
+Both cheeks carry the same F7 pad: a boss thick enough to take the screw hole, the collar
+that reaches in to the bearing, and — on the left cheek only, and only when the chosen
+screw is short enough to need it — a hex pocket for the nut.
 
 ```
-   right cheek, seen from outside
+   left cheek, seen from outside
 
-        ( O )     <- F7 axle hole, 6.3 mm, wheel spins here
-         ) (      <- F7 neck, 5.7 mm: axle must be pressed past it
-         | |
-         | |      <- F7 lead-in slot, 6.3 mm
-       --+ +--       open at the bottom edge
+        ( O )     <- F7 screw hole, 3.15 mm close fit
+       /     \
+      |  hex  |   <- F7 nut pocket, cut only when screw_len
+       \     /       needs it; a vertex points up so its
+        -----        roof prints without support
 ```
 
-This is what makes a captive wheel possible at all. The peg is longer than the gap between
-the cheeks, so the wheel can never be slid in sideways — instead it is fed **up from
-below**, with the barb already outboard of the cheek, and the axle pressed past the neck.
-After that:
-
-- the **barb** (flat-shelved, 7.6 mm against a 6.3 mm hole) stops it coming out sideways,
-- the **neck** stops it dropping back down the slot,
-- and the bike's own weight seats the axle in the hole.
+The pocket's depth is derived, not chosen: `screw_span + nut_h - screw_len`, clamped to
+what leaves 1.5 mm of plastic behind it. At the default M3 x 25 that comes out as zero and
+the nut simply sits proud, held with a spanner.
 
 ### W5 — the tread
 
@@ -518,14 +590,56 @@ so the tread comes out as about 26 blocks around the wheel — a 0.15 mm sagitta
 one layer, so it still rolls. The bore is cut as a separate `cyl()` and keeps the full
 `$fn`.
 
+### W6 — the dished faces
+
+W2 sits **centred** in the tread rather than at one end, which is what makes the wheel
+symmetric for the bearing — and what is left either side of it is a dish:
+
+```
+      wheel section, axis vertical
+
+      |<-- W1 tread: full 12 mm wide, textured
+      ||
+     _||___________________
+    |  |                   |____
+    |  |  W6 dished 1.5 mm      |   <- 45-degree walls
+    |  |     each face     ____|
+    |__|___________________|
+       ^ W3 hub boss: full width, holds W4
+
+```
+
+`web_t` sets it: the web is 9 mm of the 12 mm tread, so each face is dished
+`(wheel_w - web_t) / 2` = 1.5 mm between the tread ring and the hub boss. `web_t =
+wheel_w` closes both dishes and goes back to a flat disc.
+
+The dish is the **one place in the model that asks the slicer to bridge**: on the
+bed-facing side its floor is a ceiling 1.5 mm up. W2's rim chamfer is 45 degrees rather
+than square, so that bridge starts off a slope instead of a step, and the lightening holes
+break what is left into one short span per spoke — about 7.9 mm, anchored on the tread
+ring at one end and the hub boss at the other. On the front wheel there is no room for
+holes, so the dish is a plain annular groove.
+
 
 ## How it goes together
 
-1. For each wheel: hold it between the fork cheeks with the barb outboard of the right
-   cheek, push the axle up the slot and press it past the neck — 0.15 mm per side — until
-   it snaps into the hole. It then spins on 0.15 mm of radial clearance and is permanent.
-2. Press the cargo box down onto the 2x2 deck studs.
-3. Drop the rain tent over the box collar. The taper self-centres it.
+Per wheel: **1 bearing, 1 M3 x 25 screw, 1 M3 nut.**
+
+1. **Press the bearing into W4.** It goes in from either face — the wheel is symmetric —
+   and the lead-in cone guides it straight. Push it until it is centred, **4 mm below the
+   face**; a vice or a clamp with flat jaws is the easy way, pressing on the *outer* race
+   only. It should be a firm push fit, not a hammer fit. `echo` prints that depth every
+   render, because the tread width and the bearing width set it. Getting it within about
+   0.3 mm matters: further off and the wheel ends up against one fork cheek once the screw
+   is tight.
+2. **Hold the wheel between the fork cheeks** and push the screw through from the right.
+   It passes cheek, collar, bearing, collar, cheek.
+3. **Thread the nut on and tighten until it stops**, holding it with a 5.5 mm spanner. The
+   collars bottom out on the bearing's inner race and the wheel is then free to spin. If it
+   binds, the screw is pulling the cheeks onto the wheel's faces rather than onto the race
+   — check the bearing is centred in its seat.
+4. Press the cargo box down onto the 2x2 deck studs.
+5. Drop the rain tent over the box collar. The taper self-centres it.
 
 ### F8 — the kickstand, and standing up without one
 
@@ -535,8 +649,10 @@ wheels were enlarged to 42 mm diameter on a 12 mm tread to compensate.
 Be clear about what that buys, though: **wheel diameter does nothing for tipping over.**
 A two-wheeler falls sideways regardless of how big its wheels are, and the loaded cargo
 box puts the centre of gravity well above both axles. What actually resists a nudge is
-tread width, which is why `wheel_w` went from 9 mm to 12 mm along with the diameter. On a
-flat floor the bike will stand; knocked, it will still go over.
+tread width, which is why `wheel_w` went from 9 mm to 12 mm along with the diameter — and
+why it stayed at 12 when the wheels went over to bearings, even though that is what forces
+an M3 x 25 screw rather than a shorter one. On a flat floor the bike will stand; knocked,
+it will still go over.
 
 If you want it to park reliably, set `kickstand = true` and it comes back. Its foot is
 **coplanar with the underside of the frame**, not reaching the ground — deliberate, so
@@ -553,19 +669,20 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 |---|---|---|
 | **Part** | | |
 | `part` | `"plate"` | Which piece to render. "plate" lays every piece out flat in print orientation; "assembled" is the show-off view. |
+| `show_hardware` | `true` | Draw the bearings, screws and nuts in the "assembled" view. They are never printed. |
 | **Quality** | | |
 | `fn_preview` | `48` | Facets for curved surfaces in preview (higher = smoother, slower) |
 | `fn_render` | `128` | Facets for curved surfaces in the final render/export |
 | `badge_fn` | `32` | Facets per curve in the lettering. The outline around the word is the same word offset twice, so this is what the badge costs; the letters are small and 32 is already smooth. |
 | **Bike** | | |
-| `wheelbase` | `128` | Distance from rear axle to front axle, mm |
+| `wheelbase` | `116` | Distance from rear axle to front axle, mm |
 | `ground_clearance` | `4` | Gap between the underside of the frame and the ground, mm |
-| `beam_w` | `24` | Width of the main frame beam (Y), mm. Must be at least as wide as the fork cheeks (2 x `fork_y1`, 23.8 mm at the defaults), asserted, so the cheeks are the beam's own outer edges. |
+| `beam_w` | `24` | Width of the main frame beam (Y), mm. Must be at least as wide as the fork cheeks (2 x fork_y1 = 23.8 mm at the defaults) so the cheeks are the beam's own outer edges and not fins standing proud of it. |
 | `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
 | `bar_x` | `43` | X position of the handlebar, mm |
 | `bar_z` | `52` | Height of the handlebar above the ground, mm |
 | `bar_w` | `52` | Total handlebar width, mm, tip to tip. The floor on this is the rain tent: below about 51 mm the grips stop standing proud of it. The render echoes the clearance. |
-| `bar_d` | `6.4` | Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish a DUPLO bar diameter; 6.4 mm is System's 3.18 mm bar at DUPLO's 2x scale. |
+| `bar_d` | `5.4` | Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish a DUPLO bar diameter: 6.4 mm was System's 3.18 mm bar at DUPLO's 2x scale, but a figure could not close its hands on that, so this is 1 mm under it. |
 | `bar_grip_len` | `10` | Length of bare bar left at each end for a hand to grip, mm. The bar is straight and horizontal, so this is also how far each end reaches past the strut holding it up: printed flat that length is an unsupported overhang, which the render echoes. |
 | `bar_brace_h` | `24` | Height of the handlebar above the top of the steering column, mm. This is the height of the brace triangle: raising it narrows the triangle and stands its struts up. |
 | `bar_brace_d` | `5` | Diameter of the two struts bracing the bar back to the column, mm |
@@ -576,42 +693,47 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | `rider_z` | `22` | Height of the rider's footrest platform above the ground, mm |
 | `rider_len` | `16` | Length of the footrest platform (X), mm |
 | `rider_w` | `34` | Width of the footrest platform (Y), mm |
-| `rider_wall_t` | `4` | Thickness of the wall the DUPLO figure straddles, mm |
-| `rider_wall_h` | `11` | Height of that wall above the footrests, mm |
+| `rider_wall_t` | `3` | Thickness of the wall the DUPLO figure straddles, mm |
+| `rider_wall_h` | `15` | Height of that wall above the footrests, mm. Tall enough to reach a figure's hips is what stops it rocking off the studs; the render echoes how close the top comes to F5. |
 | **Rear rack** | | |
 | `rear_rack` | `true` | Add a rack over the back wheel with two studs, for luggage or a passenger |
 | `rack_x` | `0` | X position of the centre of the rack, mm |
 | `rack_z` | `48` | Height of the rack's top surface above the ground, mm |
 | `rack_len` | `32` | Length of the rack (X), mm |
-| `rack_w` | `26` | Width of the rack (Y), mm, at the top surface. Must be at least as wide as the two stays carrying it (2 x `fork_y1`, 23.8 mm at the defaults) so the platform covers them instead of letting them stick out past its edges. |
+| `rack_w` | `26` | Width of the rack (Y), mm, at the top surface. Must be at least as wide as the two stays carrying it (2 x fork_y1 = 23.8 mm at the defaults) so the platform covers them instead of letting them stick out past its edges. |
 | `rack_t` | `3` | Thickness of the rack platform, mm |
 | `rack_base_inset` | `9` | How far in from each end of the rack its side plates meet the fork, mm |
 | **Wheels** | | |
-| `wheel_d` | `42` | Wheel outside diameter, mm. Keep >= 32 so a wheel cannot pass the 31.7 mm small-parts test cylinder. |
+| `wheel_d` | `42` | Rear wheel outside diameter, mm. Keep >= 32 so the rear wheel cannot pass the 31.7 mm small-parts test cylinder. |
+| `front_wheel_ratio` | `0.67` | Front wheel diameter as a fraction of the rear one: 0.67 is a third smaller, the Long John look — small enough to tuck under the cargo box, big enough to still read as a wheel. |
 | `wheel_w` | `12` | Wheel tread width, mm |
 | `tread_t` | `3.6` | Radial thickness of the tread ring, mm |
-| `hub_d` | `13` | Diameter of the hub boss that rubs on the frame, mm |
-| `hub_proud` | `0.6` | How far the hub boss stands proud of the tread, mm |
-| `web_t` | `2.4` | Thickness of the wheel web, mm |
-| `spoke_holes` | `6` | Number of lightening holes in the web |
+| `hub_d` | `13` | Diameter of the hub boss, mm. It holds the bearing, so it has to be the bearing's outside diameter plus enough wall to take a press fit. |
+| `web_t` | `9` | Thickness of the wheel web, mm. The web sits CENTRED in the tread, so each face of the wheel is dished by (wheel_w - web_t) / 2 between the tread ring and the hub boss. |
+| `spoke_holes` | `6` | Number of lightening holes in the web. A wheel with no room for them comes out solid. |
 | `spoke_hole_d` | `7` | Diameter of each lightening hole, mm |
-| `wheel_texture` | `"trunc_diamonds"` | Tread pattern moulded into the tyre. `"none"` leaves it a smooth cylinder. |
+| `spoke_web_min` | `1.6` | Material left between neighbouring lightening holes, and between them and the rim, mm |
+| `wheel_texture` | `"trunc_diamonds"` | Tread pattern moulded into the tyre. "none" leaves it a smooth cylinder. |
 | `tread_tex_size` | `5` | Target size of one tread block, mm. BOSL2 stretches it a little to fit a whole number of them around the wheel, so the pattern closes instead of leaving a seam. |
-| `tread_tex_depth` | `0.7` | How deep the tread pattern cuts into the tyre, mm. It is cut inward from the nominal surface, so `wheel_d` stays the true outside diameter and the toy-safety check still holds. |
-| **Fork and axle snap fit** | | |
-| `axle_d` | `6` | Diameter of the wheel's snap peg, mm |
-| `axle_hole_d` | `6.3` | Diameter of the hole in the frame the peg snaps through, mm |
-| `barb_d` | `7.6` | Diameter of the retaining barb at the tip of the peg, mm. Its underside is a flat shelf, so once it is through the cheek the wheel cannot be pulled back off. |
-| `barb_cone_h` | `1.4` | Length of the barb's lead-in cone, mm |
+| `tread_tex_depth` | `0.7` | How deep the tread pattern cuts into the tyre, mm. It is cut inward from the nominal surface, so wheel_d stays the true outside diameter and the toy-safety check still holds. |
+| **Fork and axle** | | |
+| `bearing_od` | `8` | Bearing outside diameter, mm. A 693ZZ is 8. |
+| `bearing_id` | `3` | Bearing bore, mm. A 693ZZ is 3, which is also the screw: M3. |
+| `bearing_t` | `4` | Bearing width, mm. A 693ZZ is 4. |
+| `bearing_race_d` | `4.8` | Outside diameter of the bearing's inner race, mm. About 4.8 on a 693ZZ. F7's thrust collar is kept inside this, so it can only ever touch the inner race. |
+| `bearing_fit` | `0` | Allowance on the bearing seat in the wheel, mm. Negative is interference. Printed holes come out a little undersize on their own, so 0 is already a press fit. |
+| `bore_lead_in` | `1` | Depth of the conical lead-in at each end of the bearing seat, mm |
+| `screw_len` | `25` | Length of the axle screw, mm. How deep the nut is recessed follows from it; the render echoes the length this fork actually needs. |
+| `screw_fit` | `"close"` | Clearance fit for the screw through the fork cheeks |
+| `nut_trap` | `true` | Recess the nut into the outside of the left fork cheek when the chosen screw is short enough to need it. At the default tread width the screw reaches without one. |
+| `nut_fit` | `0.2` | Extra width for the hex nut pocket, mm, on top of the nut's across-flats size |
+| `collar_h` | `0.8` | How far F7's thrust collar stands proud of the pilot behind it, mm. This ring is the only part of the fork that touches the bearing. |
+| `pilot_gap` | `0.6` | Clearance between the bearing seat and the pilot that traces its profile, mm on diameter |
+| `axle_boss_wall` | `3.6` | Material left around the screw hole in each fork cheek, mm |
 | `fork_window` | `true` | Cut a lightening window in each fork leg |
-| `cheek_t` | `5` | Thickness of each fork cheek, mm. The cheeks carry the whole wheel load into the beam, so this is the main strength knob; raise `beam_w` and `rack_w` to match. |
+| `cheek_t` | `5` | Thickness of each fork cheek, mm. The cheeks carry the whole wheel load into the beam, so this is the main strength knob; raise beam_w and rack_w to match. |
 | `fork_fillet` | `2` | Radius of the fillet in the corner where the beam's end meets the inside of a fork cheek, mm. That corner is the most loaded notch on the frame. 0 leaves it square. |
-| `fork_gap` | `0.3` | Axial gap between the wheel hub and each fork cheek, mm |
-| `dropout_pinch` | `0.3` | How much the dropout slot narrows at its neck, so the axle snaps in and stays, mm |
-| `dropout_neck_h` | `1.6` | Height of that neck, mm. Taller = harder to press in, harder to ever come out. |
-| `snap_play` | `0.3` | Axial slack between the hub boss and the frame cheek, mm |
-| `slot_w` | `1.2` | Width of the cross slot that lets the peg flex, mm |
-| `slot_depth` | `3` | How far the flex slot cuts down into the hub. Longer petals bend without cracking. |
+| `fork_gap` | `0.3` | Gap between a wheel's face and the fork cheek beside it, mm |
 | **Cargo box** | | |
 | `box_h` | `20` | Height of the box walls above the floor plate, mm |
 | `box_wall` | `2` | Box wall thickness, mm |
@@ -639,14 +761,14 @@ live in the part files, because OpenSCAD's Customizer only reads the root file.
 | `kickstand_x` | `30` | X position of the kickstand, mm |
 | **Lettering** | | |
 | `badge_text` | `"Celeste"` | The word moulded onto both sides of the cargo box and sunk into the tent roof. An empty string leaves all three faces plain. |
-| `badge_font` | `"Liberation Sans:style=Bold"` | Font for that word, as `"family:style=..."`. Liberation Sans ships with OpenSCAD itself, so it is the one family that resolves on any machine; anything else must be installed. |
-| `badge_size` | `6` | Size of the lettering on the cargo box, mm. This is the font's em, so the capitals come out at roughly 0.7 of it and the whole badge is `badge_size + 2 x (gap + outline)` tall. |
+| `badge_font` | `"Liberation Sans:style=Bold"` | Font for that word, as "family:style=...". Liberation Sans ships with OpenSCAD itself, so it is the one family that resolves on any machine; anything else must be installed. |
+| `badge_size` | `6` | Size of the lettering on the cargo box, mm. This is the font's em, so the capitals come out at roughly 0.7 of it and the whole badge is badge_size + 2 x (gap + outline) tall. |
 | `badge_roof_size` | `5` | Size of the lettering sunk into the tent roof, mm. The roof is the smaller of the two faces, so this is normally the smaller number. |
 | `badge_gap` | `2` | Gap between the letters and the outline around them, mm. Open it far enough and the outline stops tracing each letter and closes into one rounded shape around the whole word; too tight and it can leave a crumb inside a closed letter like "C". |
 | `badge_frame_t` | `1.2` | Thickness of that outline, mm |
 | `badge_depth` | `0.8` | How far the cargo-box lettering stands proud of the wall, and how deep the tent-roof lettering is sunk into the roof, mm |
 | `badge_z` | `14` | Height of the lettering's centre above the bottom of the cargo box, mm |
-| `badge_em` | `0.7` | Average glyph width as a fraction of `badge_size`. OpenSCAD cannot measure text, so this is the only way the model can check the word fits its face. Liberation Sans Bold is about 0.7; a condensed font wants less, a wide one more. |
+| `badge_em` | `0.7` | Average glyph width as a fraction of badge_size. OpenSCAD cannot measure text, so this is the only way the model can check the word fits its face. Liberation Sans Bold is about 0.7; a condensed font wants less, a wide one more. |
 | **Fit** | | |
 | `stud_rescale` | `1` | Resize the DUPLO studs only, to tune clutch power for your printer. 1.03 = 3% wider. |
 | `wall_splines_rescale` | `1` | Resize the length of the socket wall splines. The LEGO.scad author notes 0.3 for Bambu + PETG. |
@@ -661,13 +783,17 @@ Printer and filament defaults: see [docs/print-setup.md](../../docs/print-setup.
 - Slicer profile: `0.20mm Balanced Strength @BBL H2D`
 - Material: SUNLU PETG High Speed Matte
 - Layer height / nozzle: 0.20 mm / 0.4 mm
-- Infill / walls: 15% gyroid, 3 walls (the snap peg and the fork cheeks carry the load)
-- Supports: **none** — every piece is modelled bottom-flat in print orientation. The two
-  handlebar grips are the one unsupported overhang: 10 mm of horizontal bar each, which
-  prints with some droop at the tips. Shorten `bar_grip_len` if it bothers you.
-- Print plate (`part = "plate"`, the default): 229.6 x 105.8 x 51.2 mm, all five pieces
+- Infill / walls: 15% gyroid, 3 walls (the fork cheeks carry the load). Give the
+  **wheels 4 walls or more** — the hub boss around the bearing is 2.5 mm thick and has
+  to hold a press fit.
+- Supports: **none** — every piece is modelled bottom-flat in print orientation. Two
+  things need the slicer rather than supports: the handlebar grips are 10 mm of horizontal
+  bar each and print with some droop at the tips (`bar_grip_len` shortens them), and each
+  wheel's bed-facing W6 dish is a 1.5 mm-high ceiling that bridges in short spans. Make
+  sure bridging is on.
+- Print plate (`part = "plate"`, the default): 215.7 x 105.8 x 50.7 mm, all five pieces
 - Orientation: as exported. Frame stands upright on its beam; box sits floor-down; tent
-  prints **roof-down**, opening up; wheels lie tread-down with the peg pointing up.
+  prints **roof-down**, opening up; wheels lie flat, either face down.
 
 Print the pieces in different colours — the `plate` layout keeps them separate, or export
 each one on its own with `-D 'part="..."'`.
@@ -676,7 +802,11 @@ each one on its own with `-D 'part="..."'`.
 
 | Qty | Item | Notes |
 |-----|------|-------|
-| — | none | Everything snaps together; no screws, no glue |
+| 2 | **693ZZ** ball bearing, 3 x 8 x 4 mm | One per wheel, pressed into **W4**. Any 3 x 8 x 4 shielded bearing works; `bearing_od` / `bearing_id` / `bearing_t` if yours differs. |
+| 2 | **M3 x 25** machine screw | Socket or hex head, stainless. 25 mm is what the default fork needs — it spans 22.6 mm and the thread ends flush with the nut. `echo` prints the span and the assert names the minimum if you change the tread width or `cheek_t`. |
+| 2 | **M3 hex nut** | 5.5 mm across flats. It sits proud on the outside of the left cheek at this screw length, so hold it with a spanner; a shorter screw makes the model sink a pocket for it instead. |
+
+Nothing else: the box and the tent still just click and push on.
 
 ## Tuning the fit
 
@@ -690,20 +820,28 @@ print:
 | Sockets bind on real DUPLO | `wall_splines_rescale = 0.3` — the LEGO.scad author notes this value for Bambu + PETG |
 | Tent falls off the box | Raise `tent_grip` |
 | Tent will not go on | Lower `tent_grip` |
-| Wheel will not press into the dropout | Lower `dropout_pinch` or `dropout_neck_h` |
-| Wheel drops back down the slot | Raise `dropout_pinch` |
+| Bearing will not press into W4 | Raise `bearing_fit` in 0.02 steps, or run an 8 mm drill through the seat by hand |
+| Bearing is loose in W4 | Lower `bearing_fit` toward -0.1; a drop of retaining compound also works |
+| Wheel binds when the screw is tight | The bearing is not centred in its seat — press it to 4 mm below the face. Failing that, raise `fork_gap` |
+| Wheel sits against one fork cheek | Same cause, other direction: press the bearing the other way |
+| Wheel rocks on its axle | Lower `pilot_gap`; check the collar lands on the inner race, not the shield |
+| Wheel spins but feels gritty | The collar is touching the bearing's shield: lower `bearing_race_d` |
+| Hub boss split on the press | Raise `hub_d`, print the wheels with more walls, or raise `bearing_fit` |
+| Screw bottoms out before it is tight | Use the next length up; the assert names the minimum |
+| Nut spins in its pocket (short screws only) | Lower `nut_fit` |
+| W6 dish floor sags on the first layer over it | Raise `web_t` to shallow the dish, or turn bridging up |
 | Wheel wobbles side to side | Lower `fork_gap` |
 | Box fouls the handlebar | Raise `deck_x`, or lower `bar_x` |
 | Box front does not clear the wheel | Lower `box_flare_front`, or raise `wheelbase` |
 | Figure will not straddle the wall | Lower `rider_wall_t`, or `rider_wall_h` |
+| Figure's hands will not close on the bar | Lower `bar_d`; 5.4 mm is already 1 mm under the scaled-up System figure |
 | Tent window edges sag | Narrow that pair (`tent_window_side_w` / `tent_window_fb_w`), or keep `tent_window_cross = true` — the cross halves the bridge |
 | Side windows too small | Raise `tent_window_side_w`; the assert message names the maximum, and `echo` prints it every render |
 | Mullion cross looks heavy | Lower `tent_window_bar_t`, or `tent_window_cross = false` |
 | Bike tips over too easily | `kickstand = true`, or raise `wheel_w` — diameter will not help |
 | Rider fouls the steering column | Raise `bar_x`/`deck_x`/`wheelbase`, or lower `rider_x` |
 | Figure's feet will not reach the studs | Adjust `rider_z`; the stud spacing is fixed to the DUPLO pitch |
-| Wheel wobbles on its axle | Lower `axle_hole_d` toward `axle_d` |
-| Peg petals snapped on assembly | Raise `slot_depth` or lower `barb_d` |
+
 | A fork leg cracked where it meets the beam | `fork_window = false`, raise `cheek_t` (and `beam_w`, `rack_w` with it), or raise `fork_fillet` |
 | Figure cannot hold the handlebar | Adjust `bar_d` first, then `bar_grip_len`; `bar_w` moves the grips in or out |
 | Handlebar grips droop when printed | Shorten `bar_grip_len` — it moves the struts outward one-for-one |
@@ -723,11 +861,13 @@ M=projects/lego-duplo-bakfiets/lego-duplo-bakfiets.scad
 # all five pieces, laid out on the bed  ->  exports/lego-duplo-bakfiets.3mf
 ./scripts/export.sh $M
 
-# one part at a time; the part name lands in the filename
+# one part at a time; the part name lands in the filename. The two wheels differ,
+# so there are two wheel values rather than one
 ./scripts/export.sh $M 3mf -D 'part="frame"'   # F -> exports/lego-duplo-bakfiets-frame.3mf
 ./scripts/export.sh $M 3mf -D 'part="box"'     # B -> exports/lego-duplo-bakfiets-box.3mf
 ./scripts/export.sh $M 3mf -D 'part="tent"'    # T -> exports/lego-duplo-bakfiets-tent.3mf
-./scripts/export.sh $M 3mf -D 'part="wheel"'   # W -> exports/lego-duplo-bakfiets-wheel.3mf  (print 2x)
+./scripts/export.sh $M 3mf -D 'part="wheel_rear"'  # W -> …-wheel_rear.3mf
+./scripts/export.sh $M 3mf -D 'part="wheel_front"' # W -> …-wheel_front.3mf
 ```
 
 Set `part = "assembled"` in the OpenSCAD GUI to see the whole bike.
@@ -744,21 +884,31 @@ no `makerworld.json` here. See [docs/makerworld-parametric.md](../../docs/makerw
 ## Status
 
 - [x] Design
-- [ ] Test print
+- [x] Test print — v1, snap-in wheels
+- [ ] Test print — v2, bearing wheels
 - [ ] Final
 
-Open questions for the first test print:
+What v1 taught us, and what changed:
 
+- **The snap-in wheel mount was not strong enough.** The peg's petals had to flex past a
+  barb once and then hold forever, and the dropout neck had to yield exactly once. Both
+  are gone: the wheel is now bolted through a ball bearing (W4 + F7).
+
+Open questions for the v2 test print:
+
+- Whether `bearing_fit = 0` lands as a press fit or a slip fit on this printer. Printed
+  holes usually come out undersize, which is the bet; the tuning table has both directions.
+- How the W6 dish floor bridges on the bed-facing face. It is cosmetic, on the inside of
+  the wheel, and 1.5 mm up, so a little sag is tolerable — `web_t` is the knob if not.
 - Clutch power against real DUPLO bricks (tune with `stud_rescale`, see above).
-- Whether the dropout neck is the right stiffness — it has to yield once to let the wheel
-  in and then never again.
-- Whether `rider_wall_t = 4` and `rider_wall_h = 11` actually fit between a DUPLO
+- Whether `rider_wall_t = 3` and `rider_wall_h = 15` actually fit between a DUPLO
   figure's legs. I had no figure to measure, so both are estimates — they are the first
   things to adjust.
-- Whether a figure's hands close around `bar_d = 6.4` mm. LEGO publishes no DUPLO bar
-  diameter and none of the usual parts databases carries a measured one, so this is
-  System's 3.18 mm bar scaled 2x — an inference, not a measurement. Measure a real DUPLO
-  bar if you have one; otherwise this is the second thing to adjust.
+- Whether a figure's hands close around `bar_d = 5.4` mm. LEGO publishes no DUPLO bar
+  diameter and none of the usual parts databases carries a measured one. 6.4 mm was
+  System's 3.18 mm bar scaled 2x, a figure could not close its hands on that, and this is
+  1 mm under it — so it is a correction to an inference, still not a measurement. Measure
+  a real DUPLO bar if you have one.
 - Whether the grips sit where a figure's arms actually reach. They are 52 mm apart tip to
   tip, set by clearing the rain tent rather than by any measurement of a figure. `bar_w`
   moves them.
