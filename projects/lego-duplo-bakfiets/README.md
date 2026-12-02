@@ -115,7 +115,7 @@ Neither wheel is a plain cylinder:
 ```
       wheel section, axis vertical
 
-      |<-- rim: full 7 mm wide, treaded
+      |<-- rim: full 11 mm wide, treaded
       ||
      _||___________________
     |  |                   |____
@@ -133,7 +133,7 @@ Neither wheel is a plain cylinder:
   the tyre smooth.
 - **Both faces are dished** 1.5 mm between the rim and the hub boss, so the rim stands out
   as a tyre and the hub stands out as a hub. The pocket's walls are 45-degree cones, and
-  the hub boss stays the full 7 mm wide — it has to, because the bearing seat and its two
+  the hub boss stays the full 11 mm wide — it has to, because the bearing seat and its two
   lead-in cones live there. `dish_depth = 0` goes back to a flat disc.
 
 The dish is the **one place in the whole model that asks the slicer to bridge**: on the
@@ -188,11 +188,11 @@ A side plate in each cheek plane carries it: narrow where it meets the rear fork
 flaring outward going up. That is both what a real rack's stays look like and what keeps
 every overhang well under 45 degrees, so the platform can reach out past the fork at each
 end with no support. The plates sit clear of the tyre in Y and the platform bridges the
-7.6 mm gap between them.
+11.6 mm gap between them.
 
-The fork cheeks are closer together than they used to be (the wheels are narrower), so the
-platform now hangs 1.2 mm past each stay. An assert caps that cantilever at 3 mm a side;
-beyond that the edge of the slab droops.
+The 18 mm platform now sits just inside its two stays rather than hanging past them. An
+assert caps that cantilever at 3 mm a side, so a wider platform or a narrower tread is
+still allowed; beyond that the edge of the slab droops.
 
 ### The rain tent
 
@@ -264,11 +264,11 @@ and it needs no support. `bar_hole_w = 0` leaves the fan solid.
 |---|---|
 | Assembled envelope | 151.1 x 42 x 69.2 mm |
 | Wheelbase | 116 mm |
-| Rear wheel | 42 mm diameter, 7 mm tread, 24 tread grooves, 6 lightening holes, dished 1.5 mm |
-| Front wheel | 28.1 mm diameter (two thirds of the rear), 16 tread grooves, solid web, dished 1.5 mm |
+| Rear wheel | 42 mm diameter, 11 mm tread, 24 tread grooves, 6 lightening holes, dished 1.5 mm |
+| Front wheel | 28.1 mm diameter (two thirds of the rear), 11 mm tread, 16 tread grooves, solid web, dished 1.5 mm |
 | Bearing | 693ZZ, 3 x 8 x 4 mm, one per wheel |
-| Axle | M3 x 16 screw + M3 hex nut, one per wheel; screw spans 15.6 mm |
-| Fork | cheeks at +/-3.8 to +/-7.8 mm, 4 mm thick each |
+| Axle | M3 x 20 screw + M3 hex nut, one per wheel; screw spans 19.6 mm |
+| Fork | cheeks at +/-5.8 to +/-9.8 mm, 4 mm thick each — just inside the 20 mm beam |
 | Cargo box | 58.8 x 41.8 mm at the rim, 35.8 mm square at the floor |
 | Interior headroom under the tent | 44 mm above the box floor |
 | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.0 mm clear of the steering column |
@@ -276,8 +276,8 @@ and it needs no support. `bar_hole_w = 0` leaves the fan solid.
 | Handlebar | 42 mm wide, about the width of the cargo box |
 | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
 | Print plate | 215.7 x 95.8 x 52.6 mm, all five pieces at once |
-| Solid volume | frame 40.8, box 15.1, tent 10.1, rear wheel 6.0, front wheel 3.4 cm3 |
-| Mass (upper bound, solid x 1.27) | ~96 g for all 5 pieces; far less at 15% infill |
+| Solid volume | frame 41.2, box 15.1, tent 10.1, rear wheel 10.3, front wheel 5.6 cm3 |
+| Mass (upper bound, solid x 1.27) | ~105 g for all 5 pieces; far less at 15% infill |
 
 ## Why
 
@@ -324,8 +324,8 @@ the wheel, and the **M3 screw through it is the axle**:
       |===========|                             |===========|
       |  (nut)    |-collar-> ||bearing|| <-collar-|          |
       |===========|   cone   ||  693  ||   cone  |===========|
-      <--- M3 x 16 screw, head on the right, nut sunk in the left --->
-         y=-7.8     -3.8    -2    0    2     3.8      7.8
+      <--- M3 x 20 screw, head on the right, nut sunk in the left --->
+         y=-9.8     -5.8    -2    0    2     5.8      9.8
 ```
 
 - The **wheel** is a plain disc, identical on both faces. There is no right way round and
@@ -335,10 +335,12 @@ the wheel, and the **M3 screw through it is the axle**:
   the bearing starts square and only has to be pressed over the band.
 - Each **fork cheek carries a stepped collar**. Its tip is a 4.6 mm ring that lands on the
   bearing's **inner race and nothing else** — not the shield, not the outer race, which
-  turns with the wheel. Behind that ring a cone nests into the seat's own lead-in cone.
+  turns with the wheel. Behind that ring the pilot traces the bearing seat's own profile
+  a constant 0.3 mm off it — straight while the seat is straight, then 45 degrees out with
+  its lead-in cone — so the wheel cannot rock, but nothing rubs until it tries to.
 - Tightening the screw clamps *inner race — collar — cheek* on both sides. The inner race
-  is the only spacer in the stack, which is why the geometry works out to a 15.6 mm span
-  and an M3 x 16 screw. The **nut is sunk 2 mm into the left cheek** in a hex pocket, with
+  is the only spacer in the stack, which is why the geometry works out to a 19.6 mm span
+  and an M3 x 20 screw. The **nut is sunk 2 mm into the left cheek** in a hex pocket, with
   a vertex pointing up so its roof prints without support; that recess is exactly what
   lets a 16 mm screw reach. The model works out the recess from `screw_len` and asserts
   the minimum length it can live with, naming it in the message.
@@ -361,12 +363,15 @@ and bearing in place.
 
 ## How it goes together
 
-Per wheel: **1 bearing, 1 M3 x 16 screw, 1 M3 nut.**
+Per wheel: **1 bearing, 1 M3 x 20 screw, 1 M3 nut.**
 
 1. **Press the bearing into the wheel.** It goes in from either face — the wheel is
-   symmetric — and the cone guides it straight. Push it until it is centred, about 1.5 mm
-   below the face; a vice or a clamp with flat jaws is the easy way, pressing on the
-   *outer* race only. It should be a firm push fit, not a hammer fit.
+   symmetric — and the cone guides it straight. Push it until it is centred, **3.5 mm
+   below the face**; a vice or a clamp with flat jaws is the easy way, pressing on the
+   *outer* race only. It should be a firm push fit, not a hammer fit. `echo` prints that
+   depth every render, because it is set by the tread width and the bearing width.
+   Getting it within about 0.3 mm matters: further off than that and the wheel ends up
+   sitting against one fork cheek when the screw is tightened.
 2. **Drop the nut into the hex pocket** on the outside of the left fork cheek.
 3. **Hold the wheel between the cheeks** and push the screw through from the right. It
    passes cheek, collar, bearing, collar, cheek, and picks up the nut.
@@ -383,9 +388,12 @@ Per wheel: **1 bearing, 1 M3 x 16 screw, 1 M3 nut.**
 Be clear about what the wheels buy you, though: **wheel diameter does nothing for tipping
 over.** A two-wheeler falls sideways regardless of how big its wheels are, and the loaded
 cargo box puts the centre of gravity well above both axles. What resists a nudge is tread
-width, and the tread went *down* from 12 mm to 7 mm here, because the tread width sets the
-fork spacing and so the axle screw length — 7 mm is what makes an M3 x 16 the right screw.
-On a flat floor the bike will stand; knocked, it will go over.
+width — and the tread is 11 mm, against the 12 mm of the all-plastic version. It stops
+there for two reasons, both asserted: at 11 mm the fork cheeks reach +/-9.8 mm, which is
+the last width that fits inside a 20 mm beam, and the axle screw spans 19.6 mm, which is
+the last that an M3 x 20 covers. To go back to the full 12 mm, set
+`wheel_w = 12`, `beam_w = 22` and `screw_len = 25` together; the asserts name each one if
+you forget it. On a flat floor the bike will stand; knocked, it will go over.
 
 If you want it to park reliably, set `kickstand = true` and it comes back. Its foot is
 **coplanar with the underside of the frame**, not reaching the ground — deliberate, so
@@ -433,7 +441,7 @@ anyway.
 | **Wheels** | | |
 | `wheel_d` | `42` | Rear wheel outside diameter, mm. Keep >= 32 so the rear wheel cannot pass the 31.7 mm small-parts test cylinder. |
 | `front_wheel_ratio` | `0.67` | Front wheel diameter as a fraction of the rear one: 0.67 is a third smaller than the rear. That is the Long John look — small enough to tuck under the cargo box, big enough to still read as a wheel. |
-| `wheel_w` | `7` | Tread width of both wheels, mm. This sets the fork spacing, and so the axle screw length. |
+| `wheel_w` | `11` | Tread width of both wheels, mm. This sets the fork spacing, and so both the axle screw length and how wide the beam has to be: 11 mm is the widest that fits inside a 20 mm beam. |
 | `rim_t` | `3.6` | Radial material left outside the lightening holes, mm |
 | `hub_wall` | `2.6` | Material left around the bearing seat, mm |
 | `spoke_holes` | `6` | Number of lightening holes through the wheel. A wheel with no room for them comes out solid. |
@@ -451,12 +459,12 @@ anyway.
 | `bearing_race_d` | `4.8` | Outside diameter of the bearing's inner race, mm. About 4.8 on a 693ZZ. The fork's thrust collar is kept inside this, so it can only ever touch the inner race. |
 | `bearing_fit` | `0` | Allowance on the bearing seat in the wheel, mm. Negative is interference. Printed holes come out a little undersize on their own, so 0 is already a press fit. |
 | `bore_lead_in` | `1` | Depth of the conical lead-in at each end of the bearing seat, mm |
-| `screw_len` | `16` | Length of the axle screw, mm. How deep the nut is recessed follows from it. |
+| `screw_len` | `20` | Length of the axle screw, mm. How deep the nut is recessed follows from it. |
 | `screw_fit` | `"close"` | Clearance fit for the screw through the fork cheeks |
 | `nut_trap` | `true` | Recess the nut into the outside of the left fork cheek, so a short screw reaches it |
 | `nut_fit` | `0.2` | Extra width for the hex nut pocket, mm, on top of the nut's across-flats size |
-| `collar_h` | `0.8` | How far the thrust collar stands proud of the bore pilot, mm. This ring is the only part of the fork that touches the bearing. |
-| `pilot_gap` | `0.6` | Clearance between the bearing seat's lead-in cone and the pilot cone that nests in it, mm on diameter |
+| `collar_h` | `0.8` | How far the thrust collar stands proud of the pilot behind it, mm. This ring is the only part of the fork that touches the bearing. |
+| `pilot_gap` | `0.6` | Clearance between the bearing seat and the pilot that traces its profile, mm on diameter |
 | `axle_boss_wall` | `3.6` | Material left around the screw hole in each fork cheek, mm |
 | `fork_window` | `true` | Cut a lightening window in each fork leg |
 | `cheek_t` | `4` | Thickness of each fork cheek, mm |
@@ -522,7 +530,7 @@ each one on its own with `-D 'part="..."'`.
 | Qty | Item | Notes |
 |-----|------|-------|
 | 2 | **693ZZ** ball bearing, 3 x 8 x 4 mm | One per wheel. Any 3 x 8 x 4 shielded bearing works; set `bearing_od` / `bearing_id` / `bearing_t` if you have something else. |
-| 2 | **M3 x 16** machine screw | Socket or hex head, stainless. 16 mm is what the default geometry needs; `echo` prints the span and the assert names the minimum. |
+| 2 | **M3 x 20** machine screw | Socket or hex head, stainless. 20 mm is what the default geometry needs — it spans 19.6 mm and the nut sits flush. `echo` prints the span and the assert names the minimum if you change the tread width. |
 | 2 | **M3 hex nut** | Standard 5.5 mm across flats, 2.4 mm thick. Sits in a pocket in the left fork cheek. A nyloc nut also fits if you raise `screw_len` by its extra height. |
 
 Nothing else: the box and tent still just click and push on.
@@ -537,13 +545,15 @@ Clutch power and press fits are the things a render cannot tell you. After a tes
 | Bearing is loose in the wheel | Lower `bearing_fit` toward -0.1; a drop of retaining compound also works |
 | Wheel binds when the screw is tight | The bearing is not centred in its seat — press it to the middle. Failing that, raise `fork_gap` |
 | Wheel rocks on its axle | Lower `pilot_gap`; check the collar is landing on the inner race, not the shield |
+| Wheel sits against one fork cheek | The bearing is off-centre in its seat; press it the other way, to 3.5 mm below the face |
+| Want the full 12 mm tread of the plastic version | Set `wheel_w = 12`, `beam_w = 22` and `screw_len = 25` together |
 | Wheel spins but feels gritty | The collar is touching the bearing's shield: lower `bearing_race_d` |
 | Nut spins in its pocket | Lower `nut_fit` |
 | Nut will not go into its pocket | Raise `nut_fit` |
 | Screw bottoms out before it is tight | Use the next length up and let the model re-cut the pocket |
 | Screw sticks out past the nut | Use a shorter screw, or set `nut_trap = false` and keep the nut outside |
 | Hub wall split on the press | Raise `hub_wall`, print the wheels with more walls, or raise `bearing_fit` |
-| Dish floor sags on the first layer over it | Lower `dish_depth`, or turn bridging up; the span is ~7.8 mm on the rear wheel |
+| Dish floor sags on the first layer over it | Lower `dish_depth`, or turn bridging up; the span is ~7.8 mm per spoke on the rear wheel |
 | Tread grooves too shallow to feel | Raise `tread_depth` (keep it under half `tread_groove_d`) |
 | Tread blocks look too fine or too coarse | Change `tread_pitch`; the assert names the minimum it will take |
 | Box is loose on the deck | Raise `stud_rescale` in 0.01 steps (1.02–1.04 is typical) |

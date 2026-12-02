@@ -109,8 +109,8 @@ rack_base_inset = 9; // [4:0.5:14]
 wheel_d = 42; // [32:1:56]
 // Front wheel diameter as a fraction of the rear one: 0.67 is a third smaller than the rear. That is the Long John look -- small enough to tuck under the cargo box, big enough to still read as a wheel.
 front_wheel_ratio = 0.67; // [0.3:0.01:1]
-// Tread width of both wheels, mm. This sets the fork spacing, and so the axle screw length.
-wheel_w       = 7;        // [5:0.5:14]
+// Tread width of both wheels, mm. This sets the fork spacing, and so both the axle screw length and how wide the beam has to be: 11 mm is the widest that fits inside a 20 mm beam.
+wheel_w       = 11;       // [5:0.5:14]
 // Radial material left outside the lightening holes, mm
 rim_t         = 3.6;      // [2:0.1:6]
 // Material left around the bearing seat, mm
@@ -148,16 +148,16 @@ bearing_fit    = 0;       // [-0.2:0.01:0.2]
 // Depth of the conical lead-in at each end of the bearing seat, mm
 bore_lead_in   = 1;       // [0.4:0.1:3]
 // Length of the axle screw, mm. How deep the nut is recessed follows from it.
-screw_len      = 16;      // [10:1:30]
+screw_len      = 20;      // [10:1:30]
 // Clearance fit for the screw through the fork cheeks
 screw_fit      = "close"; // [close, normal, loose]
 // Recess the nut into the outside of the left fork cheek, so a short screw reaches it
 nut_trap       = true;
 // Extra width for the hex nut pocket, mm, on top of the nut's across-flats size
 nut_fit        = 0.2; // [0:0.05:0.6]
-// How far the thrust collar stands proud of the bore pilot, mm. This ring is the only part of the fork that touches the bearing.
+// How far the thrust collar stands proud of the pilot behind it, mm. This ring is the only part of the fork that touches the bearing.
 collar_h       = 0.8; // [0.4:0.1:2]
-// Clearance between the bearing seat's lead-in cone and the pilot cone that nests in it, mm on diameter
+// Clearance between the bearing seat and the pilot that traces its profile, mm on diameter
 pilot_gap      = 0.6; // [0.2:0.05:1.2]
 // Material left around the screw hole in each fork cheek, mm
 axle_boss_wall = 3.6; // [1.6:0.1:6]
@@ -348,10 +348,16 @@ boss_d  = bearing_id + 2 * axle_boss_wall;
 // the wheel from rocking: one 4 mm bearing cannot do it alone, but a cone inside a cone
 // can, and it self-centres instead of relying on a close sliding fit.
 collar_reach = fork_y0 - bearing_t / 2;
-pilot_y0     = bearing_t / 2 + collar_h;
+pilot_y0     = bearing_t / 2 + collar_h; // where the pilot starts, behind the collar
+pilot_y1     = max(pilot_y0, wheel_w / 2 - bore_lead_in); // where the seat starts to open out
 pilot_len    = collar_reach - collar_h + 0.2; // 0.2 of overlap into the cheek
+// The pilot traces the seat's own profile a constant pilot_gap off it: straight while the
+// seat is straight, then 45 degrees out with the lead-in cone, then straight again across
+// the gap to the cheek. Interpolating between its two ends instead would cut the corner
+// and foul the seat on any wheel wide enough to have a long straight band.
 pilot_d0     = bore_at(pilot_y0) - pilot_gap;
-pilot_d1     = min(bore_at(wheel_w / 2), bore_at(pilot_y0 + pilot_len)) - pilot_gap;
+pilot_d1     = bore_at(pilot_y1) - pilot_gap;
+pilot_d2     = bore_at(wheel_w / 2) - pilot_gap;
 
 // The screw spans head seat to far outer face. Recessing the nut into the left cheek is
 // what lets a 16 mm screw do a 15.6 mm job; the recess depth follows from screw_len.
@@ -451,8 +457,8 @@ assert(
     collar_d < bearing_od - 2,
     "the thrust collar would press on the bearing's shield instead of its inner race: lower bearing_race_d"
 );
-assert(pilot_d0 > collar_d + 0.4, "the pilot cone must be wider than the thrust collar in front of it");
-assert(pilot_d1 < boss_d, "the pilot cone grows wider than the axle boss it stands on: raise axle_boss_wall");
+assert(pilot_d0 > collar_d + 0.4, "the pilot must be wider than the thrust collar in front of it");
+assert(pilot_d2 < boss_d, "the pilot grows wider than the axle boss it stands on: raise axle_boss_wall");
 assert(
     nut_need <= nut_depth_max,
     str(
@@ -614,6 +620,7 @@ echo(
         " mm deep"
     )
 );
+echo(str("press each bearing ", wheel_w / 2 - bearing_t / 2, " mm below the wheel face to centre it"));
 echo(
     str(
         "axle: ",
@@ -652,8 +659,8 @@ echo(
         " mm in, behind a ",
         pilot_d0,
         " -> ",
-        pilot_d1,
-        " mm pilot cone"
+        pilot_d2,
+        " mm pilot"
     )
 );
 echo(
@@ -927,7 +934,9 @@ module axle_pad(x, z) {
     translate([x, fork_yc, z]) ycyl(d = boss_d, l = cheek_t);
     translate([x, 0, z]) {
         back(bearing_t / 2) ycyl(d = collar_d, l = collar_h, anchor = FRONT);
-        back(pilot_y0) ycyl(d1 = pilot_d0, d2 = pilot_d1, l = pilot_len, anchor = FRONT);
+        if (pilot_y1 > pilot_y0) back(pilot_y0) ycyl(d = pilot_d0, l = pilot_y1 - pilot_y0, anchor = FRONT);
+        back(pilot_y1) ycyl(d1 = pilot_d1, d2 = pilot_d2, l = wheel_w / 2 - pilot_y1, anchor = FRONT);
+        back(wheel_w / 2) ycyl(d = pilot_d2, l = fork_y0 - wheel_w / 2 + 0.2, anchor = FRONT);
     }
 }
 
