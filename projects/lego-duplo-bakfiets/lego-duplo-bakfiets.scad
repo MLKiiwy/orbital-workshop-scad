@@ -181,16 +181,19 @@ bearing_race_d = 4.8;     // [3.5:0.1:7]
 bearing_fit    = 0;       // [-0.2:0.01:0.2]
 // Depth of the conical lead-in at each end of the bearing seat, mm
 bore_lead_in   = 1;       // [0.4:0.1:3]
-// Length of the axle screw, mm. How deep the nut is recessed follows from it; the render
-// echoes the length this fork actually needs.
-screw_len      = 25;      // [10:1:35]
+// Length of the axle screw, mm. How far the nut and the head sink into the cheeks follows
+// from it: the nut goes in first until it is flush, then the head is counterbored for
+// whatever is still missing. 20 mm is the shortest this fork takes; the render echoes it.
+screw_len      = 20;      // [10:1:35]
 // Clearance fit for the screw through the fork cheeks
 screw_fit      = "close"; // [close, normal, loose]
-// Recess the nut into the outside of the left fork cheek when the chosen screw is short
-// enough to need it. At the default tread width the screw reaches without one.
+// Sink the nut into a hex pocket in the outside of the left fork cheek, so it sits inside
+// the fork rather than standing on it -- and so it cannot spin while the screw is tightened.
 nut_trap       = true;
 // Extra width for the hex nut pocket, mm, on top of the nut's across-flats size
 nut_fit        = 0.2; // [0:0.05:0.6]
+// Extra diameter for the counterbore under the screw head, mm
+head_fit       = 0.4; // [0:0.05:1]
 // How far F7's thrust collar stands proud of the pilot behind it, mm. This ring is the
 // only part of the fork that touches the bearing.
 collar_h       = 0.8; // [0.4:0.1:2]
@@ -392,7 +395,8 @@ module axle_hardware(x, z) {
     translate([x, 0, z]) {
         color("Silver") tube(od = bearing_od, id = bearing_id, h = bearing_t, orient = BACK, anchor = CENTER);
         color("DimGray") {
-            back(fork_y1) screw(screw_full, head = "socket", thread = false, orient = BACK, anchor = "head_bot");
+            back(fork_y1 - head_recess)
+                screw(screw_full, head = "socket", thread = false, orient = BACK, anchor = "head_bot");
             fwd(fork_y1 - nut_depth) nut(screw_spec, thread = false, orient = BACK, anchor = TOP);
         }
     }
