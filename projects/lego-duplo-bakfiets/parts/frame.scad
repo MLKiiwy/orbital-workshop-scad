@@ -120,7 +120,21 @@ frame_y_half = max(beam_w / 2, fork_y1, bar_w / 2, rider_w / 2, rack_w / 2, kick
 assert(axle_z > ground_clearance, "wheel radius must exceed ground_clearance");
 assert(
     beam_w >= 2 * fork_y1,
-    "beam_w is narrower than the fork cheeks, which would leave them standing proud of the beam: raise beam_w"
+    str(
+        "beam_w is narrower than the fork cheeks (2 x fork_y1 = ",
+        2 * fork_y1,
+        " mm), which would leave them standing proud of the beam as fins: raise beam_w to match"
+    )
+);
+assert(
+    beam_w <= 2 * fork_y1 + 0.5,
+    str(
+        "beam_w stands ",
+        (beam_w - 2 * fork_y1) / 2,
+        " mm proud of each fork cheek: the beam's edges should BE the cheeks' outer faces. Lower beam_w to ",
+        2 * fork_y1,
+        " mm, or widen the fork with cheek_t / fork_gap / wheel_w"
+    )
 );
 assert(
     beam_x0 - fork_fillet > tyre_reach + 0.5 && wheelbase - beam_x1 - fork_fillet > tyre_reach_f + 0.5,

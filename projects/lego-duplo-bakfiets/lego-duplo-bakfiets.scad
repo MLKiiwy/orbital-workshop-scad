@@ -70,10 +70,11 @@ badge_fn   = 32;  // [8:4:64]
 wheelbase        = 116; // [80:1:140]
 // Gap between the underside of the frame and the ground, mm
 ground_clearance = 4;   // [2:0.5:10]
-// Width of the main frame beam (Y), mm. Must be at least as wide as the fork cheeks
-// (2 x fork_y1 = 23.8 mm at the defaults) so the cheeks are the beam's own outer edges
-// and not fins standing proud of it.
-beam_w       = 24;      // [10:1:30]
+// Width of the main frame beam (Y), mm. It should be exactly as wide as the fork cheeks
+// (2 x fork_y1 = 22.6 mm at the defaults), so the cheeks are the beam's own outer edges:
+// narrower and they stand proud of it as fins, wider and the beam stands proud of them.
+// Both are asserted, and the F6 echo prints the two widths side by side.
+beam_w       = 22.6;    // [10:0.2:30]
 // X position of the centre of the 2x2 cargo-box mounting deck, mm
 deck_x       = 70;      // [40:1:80]
 // X position of the handlebar, mm
