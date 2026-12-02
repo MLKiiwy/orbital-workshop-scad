@@ -6,7 +6,7 @@
 //  removable rain tent on top.
 //
 //  5 printed pieces from 4 parts. Each part has one letter, one module and
-//  one file; README.md draws the same letters on the bike.
+//  one file; docs/design.md draws the same letters on the bike.
 //
 //    F  Frame       x1   parts/frame.scad       frame_part()
 //    B  Cargo box   x1   parts/cargo-box.scad   box_part()
@@ -50,22 +50,54 @@ include <../../libs/BOSL2/std.scad>
 include <../../libs/BOSL2/screws.scad>
 use <../../libs/LEGO.scad/LEGO.scad>
 
-/* [Part] */
-// Which piece to render. "plate" lays every piece out flat in print orientation; "assembled" is the show-off view.
-part = "plate"; // [plate:Print plate (all pieces), assembled:Assembled bike, frame:F - Frame, box:B - Cargo box, tent:T - Rain tent, wheel_rear:W - Rear wheel, wheel_front:W - Front wheel]
+// =====================================================================
+//  Parameters
+//
+//  Three knobs are public, and that is deliberate: which piece to render,
+//  and the name moulded on the side. Everything else is a real top-level
+//  parameter too, but it lives after /* [Hidden] */ so the Customizer
+//  does not show it -- the shape is tuned and the numbers below it hang
+//  together (asserts enforce most of those relationships).
+//
+//  Nothing is locked, though. Every hidden parameter still answers to
+//  -D 'name=value' on the command line, and the [range] comments left on
+//  them are the bounds they were designed within:
+//
+//    ./scripts/export.sh <this file> 3mf -D 'wheel_d=46' -D 'kickstand=true'
+//
+//  To put a group back in the GUI, move its block above /* [Hidden] */.
+//  docs/parameters.md lists all of them.
+// =====================================================================
+
+/* [Model] */
+// Which piece to render. "Print plate" lays all five pieces out flat, ready to slice; "Assembled bike" is the show-off view.
+part = "plate"; // [plate:Print plate (all pieces), assembled:Assembled bike, frame:Frame only, box:Cargo box only, tent:Rain tent only, wheel_rear:Rear wheel only, wheel_front:Front wheel only]
+
+/* [Name badge] */
+// Mould the name onto the bike: raised on both sides of the cargo box, sunk into the tent roof. Off leaves all three faces plain.
+show_badge = true;
+// The name itself. Keep it short -- the model asserts that it fits the box side and the tent roof.
+badge_text = "Celeste";
+
+/* [Hidden] */
+// ---------------------------------------------------------------------
+//  Private parameters. Everything from here to the includes is a normal
+//  top-level variable: hidden from the Customizer, still settable with
+//  -D. Grouped the way the Customizer sections used to be.
+// ---------------------------------------------------------------------
+
+// --- quality ---------------------------------------------------------
+// Facets for curved surfaces in preview (higher = smoother, slower)
+fn_preview    = 48;  // [24:8:128]
+// Facets for curved surfaces in the final render/export
+fn_render     = 128; // [64:8:256]
+// Facets per curve in the lettering. The outline around the word is the same word offset
+// twice, so this is what the badge costs; the letters are small and 32 is already smooth.
+badge_fn      = 32;  // [8:4:64]
 // Draw the bearings, screws and nuts in the "assembled" view. They are never printed.
 show_hardware = true;
 
-/* [Quality] */
-// Facets for curved surfaces in preview (higher = smoother, slower)
-fn_preview = 48;  // [24:8:128]
-// Facets for curved surfaces in the final render/export
-fn_render  = 128; // [64:8:256]
-// Facets per curve in the lettering. The outline around the word is the same word offset
-// twice, so this is what the badge costs; the letters are small and 32 is already smooth.
-badge_fn   = 32;  // [8:4:64]
-
-/* [Bike] */
+// --- bike --------------------------------------------------------------
 // Distance from rear axle to front axle, mm
 wheelbase        = 116; // [80:1:140]
 // Gap between the underside of the frame and the ground, mm
@@ -103,7 +135,7 @@ column_d     = 9;       // [5:0.5:14]
 // How much wider the foot of the steering column is than the column itself
 column_flare = 1.3;     // [1:0.05:2]
 
-/* [Rider] */
+// --- rider -------------------------------------------------------------
 // X position of the rider's two foot studs, mm
 rider_x      = 32; // [16:1:40]
 // Height of the rider's footrest platform above the ground, mm
@@ -118,7 +150,7 @@ rider_wall_t = 3;  // [1.6:0.1:9]
 // what stops it rocking off the studs; the render echoes how close the top comes to F5.
 rider_wall_h = 15; // [6:0.5:26]
 
-/* [Rear rack] */
+// --- rear rack ---------------------------------------------------------
 // Add a rack over the back wheel with two studs, for luggage or a passenger
 rear_rack = true;
 // X position of the centre of the rack, mm
@@ -136,7 +168,7 @@ rack_t    = 3;       // [2:0.5:6]
 // How far in from each end of the rack its side plates meet the fork, mm
 rack_base_inset = 9; // [4:0.5:14]
 
-/* [Wheels] */
+// --- wheels ------------------------------------------------------------
 // Rear wheel outside diameter, mm. Keep >= 32 so the rear wheel cannot pass the 31.7 mm small-parts test cylinder.
 wheel_d = 42; // [32:1:48]
 // Front wheel diameter as a fraction of the rear one: 0.67 is a third smaller, the Long
@@ -167,7 +199,7 @@ tread_tex_size  = 5;   // [2:0.5:12]
 // surface, so wheel_d stays the true outside diameter and the toy-safety check still holds.
 tread_tex_depth = 0.7; // [0.2:0.1:2]
 
-/* [Fork and axle] */
+// --- fork and axle -----------------------------------------------------
 // Bearing outside diameter, mm. A 693ZZ is 8.
 bearing_od     = 8;       // [4:0.5:16]
 // Bearing bore, mm. A 693ZZ is 3, which is also the screw: M3.
@@ -213,7 +245,7 @@ fork_fillet    = 2;   // [0:0.1:4]
 // Gap between a wheel's face and the fork cheek beside it, mm
 fork_gap       = 0.3; // [0.15:0.05:1]
 
-/* [Cargo box] */
+// --- cargo box ---------------------------------------------------------
 // Height of the box walls above the floor plate, mm
 box_h    = 20;        // [12:1:40]
 // Box wall thickness, mm
@@ -228,7 +260,7 @@ box_collar_h    = 4;  // [3:0.5:12]
 // Corner rounding radius of the box, mm
 box_round       = 3;  // [0:0.5:8]
 
-/* [Rain tent] */
+// --- rain tent ---------------------------------------------------------
 // Height of the tent above the box rim, mm
 tent_h       = 26;       // [14:1:44]
 // Tent wall thickness, mm
@@ -257,7 +289,7 @@ tent_window_cross  = true;
 // Thickness of those mullion bars, mm
 tent_window_bar_t  = 2.4; // [1.6:0.1:5]
 
-/* [Kickstand] */
+// --- kickstand ---------------------------------------------------------
 // Add a kickstand stub so the bike parks leaning instead of falling flat
 kickstand   = false;
 // How far the kickstand foot reaches out to the left, mm
@@ -267,10 +299,8 @@ kickstand_t = 4;  // [2.5:0.5:8]
 // X position of the kickstand, mm
 kickstand_x = 30; // [10:1:50]
 
-/* [Lettering] */
-// The word moulded onto both sides of the cargo box and sunk into the tent roof.
-// An empty string leaves all three faces plain.
-badge_text      = "Celeste";
+// --- lettering ---------------------------------------------------------
+// (the word itself and the on/off switch are the public parameters above)
 // Font for that word, as "family:style=...". Liberation Sans ships with OpenSCAD itself,
 // so it is the one family that resolves on any machine; anything else must be installed.
 badge_font      = "Liberation Sans:style=Bold";
@@ -296,22 +326,26 @@ badge_z         = 14;  // [4:0.5:26]
 // about 0.7; a condensed font wants less, a wide one more.
 badge_em        = 0.7; // [0.3:0.01:1.2]
 
-/* [Fit] */
+// --- fit ---------------------------------------------------------------
 // Resize the DUPLO studs only, to tune clutch power for your printer. 1.03 = 3% wider.
 stud_rescale         = 1; // [0.94:0.01:1.08]
 // Resize the length of the socket wall splines. The LEGO.scad author notes 0.3 for Bambu + PETG.
 wall_splines_rescale = 1; // [0.2:0.05:1.2]
 
-/* [Printing] */
+// --- printing ----------------------------------------------------------
 // Chamfer on bed-facing edges (helps against elephant foot), mm
 bottom_chamfer = 0.6; // [0:0.1:2]
 // Gap between pieces in the "plate" layout, mm
 plate_gap      = 8;   // [3:1:20]
 
-/* [Hidden] */
+// --- internals ---------------------------------------------------------
 $fn = $preview ? fn_preview : fn_render;
 eps = 0.01;
 ovr = 1; // overshoot for clean boolean cuts
+
+// The word the parts actually read: the public switch turned off is the same thing as an
+// empty string, and every badge module and assert already keys off "is there a word".
+badge_word = show_badge ? badge_text : "";
 
 // --- the DUPLO interface every part mates through --------------------
 include <parts/duplo.scad>

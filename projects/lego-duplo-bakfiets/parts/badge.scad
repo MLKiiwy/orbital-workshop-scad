@@ -32,7 +32,7 @@
 // =====================================================================
 
 // --- derived ---------------------------------------------------------
-badge_on     = badge_text != "";
+badge_on     = badge_word != "";
 // how far the outline's outer edge stands off the letters
 badge_margin = badge_gap + badge_frame_t;
 // How far the relief is rooted behind the surface it sits on, so it welds to the wall
@@ -41,7 +41,7 @@ badge_root   = 0.4;
 
 // OpenSCAD cannot measure text, so the fit checks below work from an average glyph
 // advance. badge_em is that average; the height is near enough exact.
-function badge_w(size) = len(badge_text) * size * badge_em + 2 * badge_margin;
+function badge_w(size) = len(badge_word) * size * badge_em + 2 * badge_margin;
 function badge_h(size) = size + 2 * badge_margin;
 
 // --- validation ------------------------------------------------------
@@ -53,7 +53,7 @@ assert(badge_gap > 0, "badge_gap must be positive: at 0 the outline merges into 
 
 // --- the 2D wordmark --------------------------------------------------
 module badge_glyphs(size) {
-    text(badge_text, size = size, font = badge_font, halign = "center", valign = "center", $fn = badge_fn);
+    text(badge_word, size = size, font = badge_font, halign = "center", valign = "center", $fn = badge_fn);
 }
 
 module badge_2d(size) {

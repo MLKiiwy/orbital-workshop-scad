@@ -98,7 +98,7 @@ echo(str("B interior at the studs = ", box_bot_xy - 2 * box_wall, " mm (a 2x2 DU
 echo(
     str(
         "B4 badge \"",
-        badge_text,
+        badge_word,
         "\" is about ",
         badge_w(badge_size),
         " x ",
