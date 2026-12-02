@@ -23,7 +23,8 @@ Third-party libraries in [`libs/`](libs/) keep their own licenses.
 ```
 projects/<project-name>/   one directory per 3D project
   README.md                what we build and why, parameters, print settings
-  <project-name>.scad      the parametric model
+  <project-name>.scad      the parametric model: parameters, assembly, print plate
+  parts/*.scad             optional: one file per printed part, included by the model
   exports/                 generated STL/3MF (git-ignored)
   makerworld.json          optional: what changes in the MakerWorld copy
   makerworld/              generated MakerWorld copy of the model (git-ignored)
