@@ -26,11 +26,14 @@ tables below is a private parameter: edit it in
 
 | Symptom | Fix |
 |---------|-----|
-| Bearing will not press into W4 | Raise `bearing_fit` in 0.02 steps, or run an 8 mm drill through the seat by hand |
+| Bearing will not press into W4 | Raise `bearing_fit` in 0.02 steps, or run an 8 mm drill through the seat by hand. It went from 0 to 0.1 after the v2 print, where it would not go in at all |
 | Bearing is loose in W4 | Lower `bearing_fit` toward -0.1; a drop of retaining compound also works |
-| Wheel binds when the screw is tight | The bearing is not centred in its seat — press it to 4 mm below the face. Failing that, raise `fork_gap` |
+| Wheel binds when the screw is tight | The bearing is not centred in its seat — press it to 4 mm below the face. Failing that, raise `fork_gap`, or `cap_proud` if a flange is bearing on its cheek |
 | Wheel sits against one fork cheek | Same cause, other direction: press the bearing the other way |
 | Wheel rocks on its axle | Lower `pilot_gap`; check the collar lands on the inner race, not the shield |
+| Wheel will not go in between the cheeks | Nothing should stand proud of a cheek's inner face. If something does, the caps are the only thing that may reach the bearing |
+| Cap will not go into its hole | The flat on its boss faces up, and it only fits that way round. Still tight: raise `cap_fit` |
+| Cap turns when the screw is tightened | Raise `cap_key` so the flat bites more — but keep it under the assert, or the flat starts eating the pilot |
 | Wheel spins but feels gritty | The collar is touching the bearing's shield: lower `bearing_race_d` |
 | Wheel wobbles side to side | Lower `fork_gap` |
 | Hub boss split on the press | Raise `hub_d`, print the wheels with more walls, or raise `bearing_fit` |
@@ -38,7 +41,7 @@ tables below is a private parameter: edit it in
 | Nut spins in its pocket | Lower `nut_fit` |
 | Nut will not go into its pocket | Raise `nut_fit` |
 | Screw head will not sit in its counterbore | Raise `head_fit`; it is cut for a 5.5 mm socket cap head |
-| Head stands too proud for your liking | A countersunk M3 x 20 sits flush, but the model cuts a flat-bottomed counterbore, not a cone |
+| Head stands too proud for your liking | At `screw_len = 25` it is already buried 0.8 mm down its counterbore; a longer screw buries it less, not more |
 | W6 dish floor sags on the first layer over it | Raise `web_t` to shallow the dish, or turn bridging up |
 | Tread looks too coarse / too fine | Lower / raise `tread_tex_size`; `wheel_texture` switches the pattern or turns it off |
 

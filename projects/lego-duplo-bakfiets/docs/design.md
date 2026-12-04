@@ -44,7 +44,10 @@ the Customizer and to `-D`.
       B  Cargo box     B3 sockets click down onto the F2 deck studs
           |
           v
-      F  Frame         F7's collar clamps the bearing in W4, one screw per axle
+      F  Frame         F7 is a plain hole through each fork cheek
+          ^
+          |
+      A  Axle cap x4   plugs into that hole and clamps the bearing in W4
           ^
           |
       W  Wheel  x2     bolted on through a steel bearing, two sizes
@@ -223,8 +226,8 @@ Be clear about what that buys, though: **wheel diameter does nothing for tipping
 two-wheeler falls sideways regardless of how big its wheels are, and the loaded box puts
 the centre of gravity well above both axles. What resists a nudge is tread width, which is
 why `wheel_w` went from 9 to 12 mm along with the diameter — and why it stayed at 12 when
-the wheels went over to bearings, even though that is what makes the clamped stack 22.6 mm
-and leaves M3 x 20 as the shortest screw the fork can take. On a flat floor the bike will
+the wheels went over to bearings, even though that is what makes the clamped stack 28.8 mm
+and leaves M3 x 22 as the shortest screw the axle can take. On a flat floor the bike will
 stand; knocked, it will still go over.
 
 `kickstand = true` brings it back. Its foot is coplanar with the underside of the frame,
@@ -441,11 +444,13 @@ parameter and defaults smaller than `badge_size`.
 | | Wheelbase | 116 mm |
 | **W** | Rear wheel | 42 mm diameter, 12 mm tread, 6 lightening holes |
 | **W** | Front wheel | 28.1 mm diameter — two thirds of the rear — same 12 mm tread, solid web |
-| **W4** | Bearing seat | 8 mm bore, 10 mm straight band, in a 13 mm hub boss |
+| **W4** | Bearing seat | 8.1 mm bore, 10 mm straight band, in a 13 mm hub boss |
 | **W6** | Dish | 1.5 mm deep in each face, over a 9 mm web |
 | **W5** | Tread pattern | `trunc_diamonds`, 5 mm blocks, 0.7 mm deep, cut inward |
 | **F6** | Fork | cheeks at +/-6.3 to +/-11.3 mm, 5 mm thick each, flush with the 22.6 mm beam |
-| **F7** | Axle | M3 x 20 screw + M3 nut per wheel, clamping 22.6 mm; nut sunk flush, head 2.6 mm |
+| **F7** | Axle hole | 9.65 mm through each cheek, flat-topped at 4.05 mm, in a 14.05 mm boss |
+| **A** | Axle cap | 4.6 mm collar reaching 9.4 mm in from a 14.05 x 3 mm flange, on a 9.5 mm keyed boss |
+| **A** | Axle | M3 x 25 screw + M3 nut per wheel, clamping 28.8 mm cap to cap; nut sunk flush, head buried 0.8 mm |
 | **F6** | Fork root | 99 mm² minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.4 mm clear of the column |
 | **F3** | Straddle wall | 3 mm thick, 15 mm tall, top 0.5 mm clear of the column |
@@ -456,6 +461,6 @@ parameter and defaults smaller than `badge_size`.
 | **T** | Headroom under the tent | 44 mm above the box floor |
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
 | **T5** | Roof badge | "Celeste" at 5 mm, about 30.9 x 11.4 mm, 0.8 mm deep, on a 39.8 mm square roof |
-| | Print plate | 215.7 x 105.8 x 50.7 mm, all five pieces at once |
+| | Print plate | 215.7 x 127.9 x 50.7 mm, all nine pieces at once |
 | | Solid volume | F 44.4, B 15.3, T 10.0, W 10.9 rear and 5.8 front cm³ |
-| | Mass (upper bound, solid x 1.27) | ~110 g for all 5 pieces; far less at 15% infill |
+| | Mass (upper bound, solid x 1.27) | ~110 g for all 9 pieces; far less at 15% infill |
