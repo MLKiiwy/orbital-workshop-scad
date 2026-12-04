@@ -97,17 +97,21 @@ comments left on each one are the bounds it was designed within.
 | `bearing_od` | `8` | Bearing outside diameter, mm. A 693ZZ is 8. |
 | `bearing_id` | `3` | Bearing bore, mm. A 693ZZ is 3, which is also the screw: M3. |
 | `bearing_t` | `4` | Bearing width, mm. A 693ZZ is 4. |
-| `bearing_race_d` | `4.8` | Outside diameter of the bearing's inner race, mm. About 4.8 on a 693ZZ. F7's thrust collar is kept inside this, so it can only ever touch the inner race. |
-| `bearing_fit` | `0` | Allowance on the bearing seat in the wheel, mm. Negative is interference. Printed holes come out a little undersize on their own, so 0 is already a press fit. |
+| `bearing_race_d` | `4.8` | Outside diameter of the bearing's inner race, mm. About 4.8 on a 693ZZ. A1's thrust collar is kept inside this, so it can only ever touch the inner race. |
+| `bearing_fit` | `0.1` | Allowance on the bearing seat in the wheel, mm. Negative is interference. A printed hole comes out undersize on its own, so this is not the whole story: 0 was too tight to press a 693ZZ into at all, and 0.1 is what it took to get one in without splitting the boss. |
 | `bore_lead_in` | `1` | Depth of the conical lead-in at each end of the bearing seat, mm |
-| `screw_len` | `20` | Length of the axle screw, mm. How far the nut and the head sink into the cheeks follows from it: the nut goes in first until it is flush, then the head is counterbored for whatever is still missing. 20 mm is the shortest this fork takes; the render echoes it. |
-| `screw_fit` | `"close"` | Clearance fit for the screw through the fork cheeks |
-| `nut_trap` | `true` | Sink the nut into a hex pocket in the outside of the left fork cheek, so it sits inside the fork rather than standing on it — and so it cannot spin while the screw is tightened. |
+| `screw_len` | `25` | Length of the axle screw, mm. How far the nut and the head sink into the caps follows from it: the nut goes in first until it is flush, then the head is counterbored for whatever is still missing. 25 mm is the shortest the caps take; the render echoes it. |
+| `screw_fit` | `"close"` | Clearance fit for the screw through the two axle caps |
+| `nut_trap` | `true` | Sink the nut into a hex pocket in the outside of the left axle cap, so it sits inside the cap rather than standing on it — and so it cannot spin while the screw is tightened. |
 | `nut_fit` | `0.2` | Extra width for the hex nut pocket, mm, on top of the nut's across-flats size |
 | `head_fit` | `0.4` | Extra diameter for the counterbore under the screw head, mm |
-| `collar_h` | `0.8` | How far F7's thrust collar stands proud of the pilot behind it, mm. This ring is the only part of the fork that touches the bearing. |
+| `collar_h` | `0.8` | How far A1's thrust collar stands proud of the pilot behind it, mm. This ring is the only printed surface that touches the bearing. |
 | `pilot_gap` | `0.6` | Clearance between the bearing seat and the pilot that traces its profile, mm on diameter |
-| `axle_boss_wall` | `3.6` | Material left around the screw hole in each fork cheek, mm |
+| `cap_t` | `3` | Thickness of an axle cap's flange, mm. The nut and the screw head sink into it and it is all that holds the cap against the cheek, so it carries the whole clamp load. |
+| `cap_proud` | `0.1` | How far an axle cap's flange floats off the cheek's outer face, mm. Small and deliberate: this gap is what keeps the clamp inside the cap-bearing-cap stack instead of letting it squeeze the two fork cheeks together onto the wheel. |
+| `cap_fit` | `0.15` | Clearance between an axle cap's boss and the hole in the cheek it plugs into, mm on diameter |
+| `cap_key` | `0.7` | How much the flat on an axle cap's boss shaves off its radius, mm. That flat is what keys the cap so the nut buried in it cannot spin, and it gives the printed hole a flat roof. |
+| `axle_boss_wall` | `2.2` | Material left around the cap hole in each fork cheek, mm. The hole is as fat as the pilot, so this is the main strength knob on the cheek — and the boss it leaves must still fit inside the fork leg (asserted against fork_tail). |
 | `fork_window` | `true` | Cut a lightening window in each fork leg |
 | `cheek_t` | `5` | Thickness of each fork cheek, mm. The cheeks carry the whole wheel load into the beam, so this is the main strength knob; raise beam_w and rack_w to match. |
 | `fork_fillet` | `2` | Radius of the fillet in the corner where the beam's end meets the inside of a fork cheek, mm. That corner is the most loaded notch on the frame. 0 leaves it square. |

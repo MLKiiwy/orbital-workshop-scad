@@ -1,86 +1,141 @@
-# W4 + F7 — the wheel mount
+# W4 + F7 + A — the wheel mount
 
-Each wheel runs on one **693ZZ ball bearing** (3 x 8 x 4 mm) pressed into W4, and the
-**M3 screw through it is the axle**.
+Each wheel runs on one **693ZZ ball bearing** (3 x 8 x 4 mm) pressed into W4. The
+**M3 screw through it is the axle**, and what reaches from the fork to the bearing is a
+separate printed part: **A, the axle cap**, two per wheel.
 
 ```
-   section through an axle, seen from above
+   right half of one axle, from the bike's midplane outward (mm)
 
-        left cheek              wheel             right cheek
-      |===========|                             |===========|
-      |[nut]      |-collar-> ||bearing|| <-collar-|    [head]|
-      |===========|   pilot  ||  693  ||  pilot  |===========|
-      <--------- M3 x 20 screw, head on the right ---------->
-         y=-11.3    -6.3    -2    0    2     6.3      11.3
-          ^ sunk 2.4 mm, flush            sunk 2.6 mm ^
+   0 ─── 2 ─── 2.8 ──── 5 ── 6 ─ 6.3 ─────────── 11.3  11.4 ──── 14.4
+    bearing  collar    pilot   cone │   boss, in the hole   │   flange
+     (steel)  4.6       7.5   ->9.5 │         9.5           │    14.05
+                                    │                       │
+                              cheek inner face      cheek outer face
+                                                      0.1 mm of air ┘
+
+   ┌─────── one axle cap ───────┐ ┌─ 693ZZ ─┐ ┌─────── the other ───────┐
+   [head]  flange  boss  pilot  collar | collar  pilot  boss  flange  [nut]
+   <────────────────── M3 x 25, 28.8 mm cap to cap ──────────────────>
 ```
 
 - **W4** runs straight through the wheel — which is what keeps it symmetric — as a 10 mm
-  straight band with a 45-degree conical lead-in at each end, so the bearing starts square
-  and only has to be pressed over the band.
-- **F7 carries a stepped collar** on each cheek. Its tip is a 4.6 mm ring that lands on the
-  bearing's **inner race and nothing else** — not the shield, not the outer race, which
-  turns with the wheel. Behind that ring the pilot traces W4's own profile a constant
-  0.3 mm off it, straight where the seat is straight and 45 degrees out with its lead-in
-  cone.
-- Tightening the screw clamps *inner race — collar — cheek* on both sides. The inner race
-  is the only spacer in the stack, so the clamped stack is 22.6 mm and a bare
-  screw-and-nut would need 25 mm of thread to reach across it.
+  straight band at 8.1 mm with a 45-degree conical lead-in at each end, so the bearing
+  starts square and only has to be pressed over the band.
+- **F7 is a plain hole**, 9.65 mm, straight through each cheek, in a 14.05 mm boss that
+  leaves 2.2 mm of wall. Nothing stands proud of a cheek's inner face.
+- **A carries the collar.** Its tip is a 4.6 mm ring that lands on the bearing's **inner
+  race and nothing else** — not the shield, not the outer race, which turns with the
+  wheel. Behind that ring the pilot traces W4's own profile a constant 0.3 mm off it,
+  straight where the seat is straight and 45 degrees out with its lead-in cone.
 
-## Why an M3 x 20 reaches
+## Why the collar is its own part
 
-Sinking both ends is what gets it down to 20 mm — and it is also what keeps the hardware
-out of the way. The nut goes into a hex pocket in the left cheek until it is flush, and
-whatever length the screw is still short by is counterbored under the head on the right:
+The fork is a closed arch with no dropout, so **a wheel can only come in sideways between
+the two cheeks**, and the screw goes in after it. All of part A used to be moulded onto
+the cheeks, reaching 4.3 mm inboard of each — which left 4.0 mm of gap for a 12 mm wheel
+to pass through. The first build could not be assembled at all.
+
+Moving the collar onto the wheel instead does not work, and the reason is worth writing
+down: **anything moulded on the wheel turns with the wheel**, so clamping it would lock
+the wheel to the fork. A collar on the wheel could only ever be a running face with a gap,
+and something would still have to bridge the 9.4 mm from each cheek to the inner race.
+
+So the collar belongs to neither piece. It is its own part, and it arrives with the screw
+once the wheel is already in place. That leaves the cheeks dead flat, and the wheel drops
+into a 12.6 mm gap with 0.3 mm to spare per side. Rendering the whole volume a wheel
+sweeps coming up into the fork against the frame returns an empty intersection; against
+the old frame it returned 529 mm³ of collar.
+
+## Why the flange does not touch the cheek
+
+The two caps and the inner race between them come to 22.8 mm, which is exactly the
+cheek-to-cheek outer span — so each flange ends up floating **0.1 mm off its cheek**
+(`cap_proud`). That gap is the whole trick. The clamp runs
 
 ```
-   left cheek              right cheek
-   ===========             ===========
-   | [nut]   |             |   [head] |
-   |  2.4 mm |             |  2.6 mm  |
-   | sunk,   |             |  sunk,   |
-   | flush   |             |  0.4 mm  |
-   | 2.6 mm  |             |  proud   |
-   | floor   |             |          |
-   ===========             ===========
+   nut -> cap -> inner race -> cap -> head
+```
+
+and closes on itself. The cheeks are not in that path, so tightening the screw cannot pull
+them inward onto the wheel's faces, however hard it is done up. Make the caps a hair short
+instead and the flanges would bear on the cheeks and squeeze the fork shut on the wheel.
+
+The cheeks still carry the wheel, just not through the screw: **each boss bears against
+the wall of its hole in shear**, over the cheek's full 5 mm thickness and 9.5 mm of
+diameter. That is why the boss is as fat as the pilot rather than as thin as the screw,
+and why the hole needs `axle_boss_wall` of material around it — the echo prints how much
+of the fork leg is left over (0.975 mm at the defaults, and an assert catches 0).
+
+## The flat on the boss
+
+One flat is shaved off the top of each boss, down to 4.05 mm from the axis, and the hole
+in the cheek matches it. It does three things:
+
+```
+   looking down an axle           the cap, from the collar end
+
+      ____________                      _________
+     /     flat    \   <- 4.05 mm      /   flat   \
+    |              |                  |     ()     |   <- M3
+    |      ()      |                  |            |
+     \____________/                    \__________/
+                                        9.5 mm boss
+```
+
+1. **It stops the cap turning**, so the nut buried in the left one cannot spin and the
+   whole axle goes together with a hex key and no second spanner.
+2. **It gives the printed hole a flat roof.** The frame prints standing on its beam, so
+   these holes are horizontal: a 9.65 mm round hole would have to bridge an arch, and this
+   one bridges a 5 mm flat instead.
+3. It makes the cap go in one way round only.
+
+The flat has to stop short of the straight pilot or it would stop tracing the bearing
+seat — asserted, with 0.3 mm to spare at the defaults.
+
+## Why an M3 x 25 reaches
+
+A bare screw and nut would need 31.2 mm to span 28.8 mm of cap-to-cap and still reach the
+far face of the nut. Sinking both ends is what gets it down to 25 mm — and it is also what
+keeps the hardware out of the way. The nut goes into a hex pocket in the left cap until it
+is flush, and whatever length the screw is still short by is counterbored under the head
+on the right:
+
+```
+   left cap                right cap
+   =========               =========
+   | [nut]  |              |  [head]|
+   | 2.4 mm |              | 3.8 mm |
+   | sunk,  |              | sunk,  |
+   | flush  |              | buried |
+   =========               =========
 ```
 
 None of that is chosen: `recess_total` is simply what the chosen screw is short by, the
 nut takes as much of it as its own thickness allows, and the head counterbore takes the
 rest. Because the head's seat moves inboard by exactly the shortfall, **the thread ends
-flush with the cheek's outer face** — nothing sharp stands proud of the fork. The only
-metal outside the frame is 0.4 mm of the head's dome. An assert names the shortest screw
-the fork can take (20 mm) and the render echoes every one of these numbers.
+flush with the cap's outer face**. At the defaults nothing metal stands outside the bike
+at all — the head is buried 0.8 mm down its counterbore. An assert names the shortest
+screw the caps can take (22 mm) and the render echoes every one of these numbers.
 
-The pocket also stops the nut spinning, so the whole axle goes together with a hex key and
-no second spanner.
-
-```
-   left cheek, seen from outside
-
-        ( O )     <- F7 screw hole, 3.15 mm close fit
-       /     \
-      |  hex  |   <- F7 nut pocket, 2.4 mm deep: a vertex
-       \     /       points up so its roof is two steep
-        -----        slopes and prints without support
-```
-
-Both recesses leave at least 1.5 mm of plastic behind them to take the clamp load — 2.6 mm
-behind the nut and 2.4 mm under the head at the defaults — and both are asserted to fit
-inside the axle boss.
+A pocket may run from a cap's outer face down through its flange and into its boss, but no
+further: past the boss the cap tapers into the pilot and then the collar, neither of which
+has the girth to be hollowed out around a nut. That is what `recess_max` means.
 
 ## Why a cone behind the collar
 
 One 4 mm bearing cannot stop a 42 mm wheel rocking on its own. A cone inside a cone can,
 and unlike a close sliding fit it self-centres and does not rub: at rest there is 0.3 mm
 of clearance per side and the wheel has to tilt before anything touches. Rendering the
-frame against both wheels and against both bearings' outer races returns an empty
-intersection, so collar-on-inner-race really is the only contact.
+frame against both wheels, the caps against both wheels, and the caps against both
+bearings' outer races all return empty intersections, so collar-on-inner-race really is
+the only contact.
 
 The hole and the pocket are both sized by **BOSL2's `screws.scad`** from one spec string
 derived from `bearing_id`, rather than by hand-written diameters, so the ISO clearance
 tables decide the fit. `show_hardware = true` with `part = "assembled"` draws the real
-screw, nut and bearing in place.
+screw, nut and bearing in place; the caps are drawn whatever it says, because they are
+printed parts rather than hardware.
 
 ## Why it is bolted at all
 
