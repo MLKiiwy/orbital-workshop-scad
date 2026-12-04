@@ -24,52 +24,10 @@
 
 // --- derived ---------------------------------------------------------
 // Symmetric fork: a cheek each side of the wheel, which is centred on the bike midplane.
-// Both cheeks are drilled, and the screw through them is the axle.
-fork_y0 = wheel_w / 2 + fork_gap; // inner face of each cheek
-fork_y1 = fork_y0 + cheek_t;      // outer face
-fork_yc = (fork_y0 + fork_y1) / 2;
-boss_d  = bearing_id + 2 * axle_boss_wall;
-
-// F7. The collar reaches from a cheek's inner face in to the bearing's inner race, and
-// the pilot behind it traces the seat's own profile a constant pilot_gap off it: straight
-// while the seat is straight, 45 degrees out with its lead-in cone, then straight again
-// across the gap to the cheek. Interpolating between the two ends instead would cut the
-// corner and foul the seat on any wheel wide enough to have a long straight band.
-collar_d     = bearing_race_d - 0.2; // stays inside the inner race, never on the shield
-collar_reach = fork_y0 - bearing_t / 2;
-pilot_y0     = bearing_t / 2 + collar_h;
-pilot_y1     = max(pilot_y0, wheel_w / 2 - bore_lead_in);
-pilot_d0     = bore_at(pilot_y0) - pilot_gap;
-pilot_d1     = bore_at(pilot_y1) - pilot_gap;
-pilot_d2     = bore_at(wheel_w / 2) - pilot_gap;
-
-// The screw clamps across screw_span and has to reach the far face of the nut, so a bare
-// screw-and-nut would need screw_span + nut_h = 25 mm of it. Sinking the hardware into the
-// cheeks is what buys that back, and it is also what keeps it out of the way: the nut goes
-// into a hex pocket first, until it is flush, and whatever is still needed is counterbored
-// under the head. recess_total is simply what the chosen length is short by.
-screw_spec    = str("M", bearing_id); // the axle screw IS the bearing bore
-screw_full    = str(screw_spec, ",", screw_len);
-nut_h         = struct_val(nut_info(screw_spec), "thickness");
-nut_af        = struct_val(nut_info(screw_spec), "width");
-nut_across    = (nut_af + nut_fit) / cos(30);
-head_d        = struct_val(screw_info(screw_full, head = "socket"), "head_size");
-head_h        = struct_val(screw_info(screw_full, head = "socket"), "head_height");
-recess_floor  = 1.5; // plastic left behind a pocket or under a head
-recess_max    = cheek_t - recess_floor;
-screw_span    = 2 * fork_y1;
-recess_total  = max(0, screw_span + nut_h - screw_len);
-// the nut sinks first, and never deeper than it is thick -- past that it is just a hole
-nut_depth     = nut_trap ? min(nut_h, recess_max, recess_total) : 0;
-head_recess   = max(0, recess_total - nut_depth);
-nut_proud     = max(0, nut_h - nut_depth);
-head_proud    = max(0, head_h - head_recess);
-// Where the thread ends, measured from the midplane. Because head_recess is derived as
-// exactly what is missing, this lands on the cheek's outer face whenever the nut is fully
-// sunk -- so no thread stands proud of the frame.
-screw_tip     = -(fork_y1 - head_recess) + screw_len;
-screw_tip_out = max(0, round((screw_tip - fork_y1) * 100) / 100);
-screw_min_len = screw_span + nut_h - min(nut_h, recess_max) - recess_max;
+// Each cheek is a flat plate with one plain hole through it, and part A plugs into that
+// hole to become the axle. The cheek faces, the hole, the cap and the screw that clamps
+// it all live in lego-duplo-bakfiets.scad, because part A reads them too: fork_y0 /
+// fork_y1 / fork_yc, cap_hole_d, cap_key_r, boss_d and the screw and recess numbers.
 
 // How far each fork plate reaches out past its axle, and so the half-width of the arch
 // it throws over that axle, mm. Also what sets the printed length of the frame.
@@ -143,40 +101,16 @@ assert(
 assert(beam_x1 > beam_x0 + pad_xy, "wheelbase is too short for the frame beam");
 assert(deck_x - pad_xy / 2 > beam_x0 && deck_x + pad_xy / 2 < beam_x1, "the 2x2 deck must sit within the frame beam");
 // --- F7 ---------------------------------------------------------
-assert(pilot_d0 > collar_d + 0.4, "the pilot must be wider than the thrust collar in front of it");
-assert(pilot_d2 < boss_d, "the pilot grows wider than the axle boss it stands on: raise axle_boss_wall");
-assert(collar_d > bearing_id + 1, "the thrust collar has no material around the screw: raise bearing_race_d");
+assert(axle_boss_wall >= 1.6, "the cheek needs at least 1.6 mm of material around the cap hole: raise axle_boss_wall");
 assert(
-    collar_d < bearing_od - 2,
-    "the thrust collar would press on the bearing's shield instead of its inner race: lower bearing_race_d"
-);
-assert(collar_reach > collar_h, "no room for the pilot between the cheek and the bearing: raise wheel_w");
-assert(
-    head_recess <= recess_max,
+    boss_d / 2 <= fork_tail,
     str(
-        "screw_len = ",
-        screw_len,
-        " mm is too short for this fork: after sinking the nut ",
-        nut_depth,
-        " mm it would still need ",
-        head_recess,
-        " mm of counterbore under the head, and only ",
-        recess_max,
-        " mm of a ",
-        cheek_t,
-        " mm cheek is safe. Use at least ",
-        ceil(screw_min_len),
-        " mm",
-        nut_trap ? ", or raise cheek_t" : ", or set nut_trap = true"
+        "the axle boss (",
+        boss_d,
+        " mm across) reaches past the end of a ",
+        fork_tail,
+        " mm fork leg, so the hole would break out of its side: lower axle_boss_wall, or lengthen fork_tail"
     )
-);
-assert(
-    head_d + head_fit + 2 * 1.2 <= boss_d,
-    "the head counterbore does not fit inside the axle boss: raise axle_boss_wall"
-);
-assert(
-    nut_across + 2 * 1.2 <= boss_d,
-    "the hex nut pocket does not fit inside the axle boss: raise axle_boss_wall"
 );
 assert(
     front_axle_z - boss_d / 2 > beam_z0,
@@ -251,43 +185,21 @@ echo(
 );
 echo(
     str(
-        "F7 axle: ",
-        screw_spec,
-        "x",
-        screw_len,
-        " screw + ",
-        screw_spec,
-        " nut per wheel, clamping ",
-        screw_span,
-        " mm (shortest that fits: ",
-        ceil(screw_min_len),
-        " mm). Nut sunk ",
-        nut_depth,
-        " mm and standing ",
-        nut_proud,
-        " mm proud; head counterbored ",
-        head_recess,
-        " mm and standing ",
-        head_proud,
-        " mm proud; ",
-        screw_tip_out,
-        " mm of thread past the cheek"
-    )
-);
-echo(
-    str(
-        "F7 collar: ",
-        collar_d,
-        " mm ring on the bearing's inner race, reaching ",
-        collar_reach,
-        " mm in past a ",
-        pilot_d0,
-        " -> ",
-        pilot_d2,
-        " mm pilot; cheeks at +/-",
+        "F7 axle: a flat cheek at +/-",
         fork_y0,
         " -> +/-",
-        fork_y1
+        fork_y1,
+        " with one ",
+        cap_hole_d,
+        " mm hole through it, flat-topped at ",
+        cap_key_r,
+        " mm, in a ",
+        boss_d,
+        " mm boss (",
+        axle_boss_wall,
+        " mm of wall, ",
+        fork_tail - boss_d / 2,
+        " mm to spare inside the fork leg). Nothing stands proud of the inner face"
     )
 );
 echo(
@@ -475,8 +387,8 @@ module frame_steering() {
 // the axle. That haunch is the whole load path from the wheel into the frame.
 module frame_fork_legs() {
     yflip_copy() {
-        // Rear: a low run along the beam, a haunch climbing to the arch, and a foot wide
-        // enough to straddle the dropout.
+        // Rear: a low run along the beam, a haunch climbing to the arch, and a foot that
+        // reaches fork_tail past the axle either way.
         difference() {
             xz_plate(
                 [
@@ -508,7 +420,7 @@ module frame_fork_legs() {
             );
             if (fork_window) frame_fork_window(wheelbase, -1);
         }
-        // F7: the axle boss, and the collar reaching in to the bearing
+        // F7: the pad each axle's cap hole is cut through
         frame_axle_pad(0, axle_z);
         frame_axle_pad(wheelbase, front_axle_z);
     }
@@ -549,63 +461,30 @@ module frame_fork_fillet(x_end, s) {
 }
 
 // --- F7: axle ---------------------------------------------------------
-// The axle is an M3 screw through both cheeks, clamping the inner race of the bearing
-// pressed into W4. The only plastic that ever touches the bearing is the collar below:
-// a collar_d ring landing on the inner race, which the screw clamps and which therefore
-// does not turn. The outer race turns with the wheel and nothing presses on it.
+// All the frame has at an axle is a pad of material and a hole through it. Nothing stands
+// proud of a cheek's inner face, because the fork is a closed arch: the wheel has to come
+// in sideways between the cheeks, and a collar reaching in to the bearing -- which is what
+// used to be here -- blocked it. Everything that touches the bearing is part A now, and it
+// drops into this hole from the outside once the wheel is in.
 //
-// Behind the collar the pilot traces the seat's own lead-in cone. One 4 mm bearing cannot
-// stop a 42 mm wheel rocking on its own; a cone inside a cone can, and unlike a close
-// sliding fit it self-centres and does not rub -- at rest there is pilot_gap / 2 of
-// clearance and the wheel has to tilt before anything touches.
+// The pad is a disc that fills the cheek's full thickness, so the hole keeps its wall of
+// material even where it reaches past the arch's own edge. It has to stay inside the fork
+// leg, which is what the fork_tail assert checks.
 //
 // Called inside yflip_copy(), so one call gives the pad on both cheeks.
 module frame_axle_pad(x, z) {
     translate([x, fork_yc, z]) ycyl(d = boss_d, l = cheek_t);
-    translate([x, 0, z]) {
-        back(bearing_t / 2) ycyl(d = collar_d, l = collar_h, anchor = FRONT);
-        if (pilot_y1 > pilot_y0) back(pilot_y0) ycyl(d = pilot_d0, l = pilot_y1 - pilot_y0, anchor = FRONT);
-        back(pilot_y1) ycyl(d1 = pilot_d1, d2 = pilot_d2, l = wheel_w / 2 - pilot_y1, anchor = FRONT);
-        back(wheel_w / 2) ycyl(d = pilot_d2, l = fork_y0 - wheel_w / 2 + 0.2, anchor = FRONT);
-    }
 }
 
-// What the frame has to lose for the screw: a clearance hole through both cheeks, a hex
-// pocket in the left one so the nut sits inside the fork instead of standing on it, and a
-// counterbore under the head on the right for whatever length the screw is still short by.
-// Sinking both ends is what lets an M3 x 20 clamp a 22.6 mm stack, and it is why nothing
-// metal but 0.4 mm of the head's dome ends up outside the frame.
+// The hole, one per cheek: cap_hole_d with its top shaved off at cap_key_r, matching the
+// flat on A3's boss. Printed, the frame stands on its beam with these holes horizontal, so
+// that flat is also what turns each hole's roof into a short flat bridge instead of a
+// round arch -- and it is what stops a cap, and the nut inside it, from turning.
 //
-// A vertex of the hexagon points up, so the pocket's roof is two steep slopes and prints
-// without support. The hole, the pocket and the head size all come from BOSL2's screw
-// tables rather than from numbers written in here.
+// The screw does not touch the frame at all: it runs inside the two caps, so there is no
+// clearance hole, no nut pocket and no counterbore in a cheek any more.
 module frame_axle_cut(x, z) {
-    translate([x, 0, z]) {
-        screw_hole(
-            screw_spec,
-            head = "none",
-            thread = false,
-            tolerance = screw_fit,
-            bevel = true,
-            l = screw_span + 2 * ovr,
-            orient = BACK,
-            anchor = CENTER
-        );
-        // nut pocket, left cheek
-        if (nut_depth > 0)
-            fwd(fork_y1 + ovr)
-                nut_trap_inline(
-                    l = nut_depth + ovr,
-                    spec = screw_spec,
-                    $slop = nut_fit / 2,
-                    anchor = BOTTOM,
-                    orient = BACK,
-                    spin = 30
-                );
-        // head counterbore, right cheek
-        if (head_recess > 0)
-            back(fork_y1 + ovr) ycyl(d = head_d + head_fit, l = head_recess + ovr, anchor = BACK);
-    }
+    translate([x, 0, z]) yflip_copy() back(fork_y0 - ovr) cap_hole(cheek_t + 2 * ovr);
 }
 
 // --- F8: kickstand ----------------------------------------------------
@@ -634,7 +513,7 @@ module frame_part() {
             frame_fork_fillet(beam_x1, -1);
             if (kickstand) frame_kickstand();
         }
-        // F7: the screw hole through both cheeks, at both axles
+        // F7: the cap hole through both cheeks, at both axles
         frame_axle_cut(0, axle_z);
         frame_axle_cut(wheelbase, front_axle_z);
     }

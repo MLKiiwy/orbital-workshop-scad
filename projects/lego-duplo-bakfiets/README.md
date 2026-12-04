@@ -2,7 +2,7 @@
 
 > A DUPLO-compatible Dutch cargo bike: frame, cargo box, rain tent and two wheels.
 
-![The assembled bakfiets: green frame, khaki cargo box with "Celeste" moulded on the side, red rain tent, two black wheels](renders/assembled-v2.png)
+![The assembled bakfiets: green frame, khaki cargo box with "Celeste" moulded on the side, red rain tent, two black wheels](renders/assembled-v3.png)
 
 A toy "bakfiets" (Dutch front-loader cargo bike) at DUPLO scale, styled after a Dolly:
 long low frame, flared cargo box between the wheels, removable rain tent on top. LEGO has
@@ -13,12 +13,13 @@ Bakfietsen are how half of the Netherlands moves its children around, including 
 is so our daughter can play with the thing she actually rides in — an *inspiration*, not a
 copy of any particular bike.
 
-![The same bike from behind, showing the rear rack, the rider's foot studs and the tent windows](renders/assembled-rear-v2.png)
+![The same bike from behind, showing the rear rack, the rider's foot studs and the tent windows](renders/assembled-rear-v3.png)
 
 ## Parts
 
-**Five printed pieces, one plate.** The two wheels are different sizes — the front one is a
-third smaller — but they come from one module at two diameters.
+**Nine printed pieces, one plate.** The two wheels are different sizes — the front one is a
+third smaller — but they come from one module at two diameters, and so do the four axle
+caps.
 
 | Part | Qty | `part =` | File |
 |---|---|---|---|
@@ -26,6 +27,7 @@ third smaller — but they come from one module at two diameters.
 | Cargo box | 1 | `"box"` | [parts/cargo-box.scad](parts/cargo-box.scad) |
 | Rain tent | 1 | `"tent"` | [parts/rain-tent.scad](parts/rain-tent.scad) |
 | Wheel | 2 | `"wheel_rear"`, `"wheel_front"` | [parts/wheel.scad](parts/wheel.scad) |
+| Axle cap | 4 | `"cap_nut"` x2, `"cap_head"` x2 | [parts/cap.scad](parts/cap.scad) |
 
 ```
                       __________           Rain tent  x1
@@ -44,6 +46,9 @@ third smaller — but they come from one module at two diameters.
      |  ()  |                    | ()  |
      \      /____________________\     /   Wheel      x2, two sizes
        ----                        ---     bolted on through a ball bearing
+
+                                           Axle cap   x4, two per wheel
+                                           the plug that reaches the bearing
 ```
 
 Open `lego-duplo-bakfiets.scad`, never a part file — the part files are `include`d and
@@ -55,16 +60,17 @@ are in [docs/design.md](docs/design.md).
 | Qty | Item | Notes |
 |-----|------|-------|
 | 2 | **693ZZ** ball bearing, 3 x 8 x 4 mm | One per wheel. Any 3 x 8 x 4 shielded bearing works. |
-| 2 | **M3 x 20** machine screw | **Socket cap head** — the counterbore is cut for one (5.5 mm head). 20 mm is the shortest this fork takes. |
-| 2 | **M3 hex nut** | 5.5 mm across flats, 2.4 mm thick. Sits flush in a pocket in the left fork cheek, where it cannot spin. |
+| 2 | **M3 x 25** machine screw | **Socket cap head** — the counterbore is cut for one (5.5 mm head). 22 mm is the shortest the axle takes; at 25 the head ends up buried. |
+| 2 | **M3 hex nut** | 5.5 mm across flats, 2.4 mm thick. Sits flush in a pocket in the left axle cap, where it cannot spin. |
 
 Nothing else: the box and the tent click and push on. How the bearing, the screw and the
-fork work together is in [docs/wheel-mount.md](docs/wheel-mount.md).
+two caps work together — and why the collar is a separate part rather than part of the
+fork — is in [docs/wheel-mount.md](docs/wheel-mount.md).
 
 ### Who this is for
 
 **This version is not an under-3 toy.** It has steel hardware in it: two M3 screws, two
-nuts and two ball bearings, plus a 28 mm front wheel. Each of those fits inside the
+nuts and two ball bearings, plus a 28 mm front wheel and four 14 mm axle caps. Each of those fits inside the
 31.7 mm small-parts test cylinder, so if one comes loose it is a choking hazard. The rear
 wheel cannot pass that cylinder (asserted); nothing is asserted about the front wheel, the
 bearings or the hardware, because they are small by design. The screw and nut clamp metal
@@ -81,7 +87,7 @@ Three, by design — the rest of the model is tuned and hidden.
 
 | Parameter | Default | What it does |
 |---|---|---|
-| `part` | `"plate"` | What to render: `plate` lays all five pieces out flat ready to slice, `assembled` is the show-off view, or pick one piece on its own |
+| `part` | `"plate"` | What to render: `plate` lays all nine pieces out flat ready to slice, `assembled` is the show-off view, or pick one piece on its own |
 | `show_badge` | `true` | Mould the name onto the box sides and the tent roof. Off leaves all three faces plain. |
 | `badge_text` | `"Celeste"` | The name itself. Keep it short — the model asserts that it fits. |
 
@@ -97,22 +103,26 @@ Printer and filament defaults: see [docs/print-setup.md](../../docs/print-setup.
 - Layer height / nozzle: 0.20 mm / 0.4 mm
 - Infill / walls: 15% gyroid, 3 walls (the fork cheeks carry the load). Give the
   **wheels 4 walls or more** — the hub boss around the bearing is 2.5 mm thick and has to
-  hold a press fit.
-- **No supports.** Every piece is modelled bottom-flat in print orientation. Two things
+  hold a press fit. The **axle caps want solid infill**: each one is 14 mm across and
+  carries the whole wheel load in shear where its boss meets the cheek.
+- **No supports.** Every piece is modelled bottom-flat in print orientation. Three things
   need bridging rather than supports: the handlebar grips are 10 mm of horizontal bar each
-  and print with some droop at the tips, and each wheel's bed-facing dish is a 1.5 mm-high
-  ceiling that bridges in short spans. Make sure bridging is on.
-- Print plate (`part = "plate"`, the default): 215.7 x 105.8 x 50.7 mm, all five pieces
+  and print with some droop at the tips, each wheel's bed-facing dish is a 1.5 mm-high
+  ceiling that bridges in short spans, and each axle hole in the fork is horizontal — its
+  roof is the 5 mm flat that keys the cap, which is why that flat is there. Make sure
+  bridging is on.
+- Print plate (`part = "plate"`, the default): 215.7 x 127.9 x 50.7 mm, all nine pieces
 - Orientation: as exported. Frame stands upright on its beam; box sits floor-down; tent
-  prints **roof-down**, opening up; wheels lie flat, either face down.
+  prints **roof-down**, opening up; wheels lie flat, either face down; caps stand
+  flange-down with the collar up.
 
 Print the pieces in different colours — the plate layout keeps them separate, or export
 each one on its own.
 
 ## Assembly
 
-Per wheel: **1 bearing, 1 M3 x 20 screw, 1 M3 nut.** No spanner needed — the nut cannot
-turn in its pocket.
+Per wheel: **1 bearing, 2 axle caps, 1 M3 x 25 screw, 1 M3 nut.** No spanner needed — the
+nut cannot turn in its pocket, and neither can the cap it sits in.
 
 1. **Press the bearing into the wheel.** It goes in from either face — the wheel is
    symmetric — and the lead-in cone guides it straight. Push it until it is centred, 4 mm
@@ -120,15 +130,22 @@ turn in its pocket.
    *outer* race only. It should be a firm push fit, not a hammer fit. Within about 0.3 mm
    matters: further off and the wheel ends up against one fork cheek once the screw is
    tight.
-2. **Drop the nut into the hex pocket** on the outside of the left fork cheek. It sits
-   flush and cannot turn.
-3. **Hold the wheel between the fork cheeks** and push the screw through from the right.
-   It passes cheek, collar, bearing, collar, cheek, and picks up the nut.
-4. **Tighten until it stops.** The collars bottom out on the bearing's inner race and the
-   wheel is then free to spin. If it binds, the screw is pulling the cheeks onto the
-   wheel's faces rather than onto the race — check the bearing is centred in its seat.
-5. Press the cargo box down onto the 2x2 deck studs.
-6. Drop the rain tent over the box collar. The taper self-centres it.
+2. **Drop the wheel in between the fork cheeks.** They are flat on the inside and 12.6 mm
+   apart, so a 12 mm wheel goes straight in with nothing to clear. Line its bore up with
+   the hole in each cheek.
+3. **Push a cap into each hole, from the outside.** The flat on its boss faces **up**, and
+   it only goes in that way round; turn it until it drops. Its pilot finds the wheel's
+   bore and its collar lands on the bearing's inner race. Put the nut cap on the left and
+   the head cap on the right — the nut one has a hexagon in its face, the head one a plain
+   round counterbore.
+4. **Drop the nut into the hex pocket** in the left cap. It sits flush and cannot turn.
+5. **Run the screw in from the right** and **tighten until it stops.** The collars bottom
+   out on the bearing's inner race and the wheel is then free to spin. The flanges should
+   stay a whisker off the cheeks — that gap is deliberate. If the wheel binds, the screw
+   is pulling on the wheel's faces rather than on the race: check the bearing is centred
+   in its seat.
+6. Press the cargo box down onto the 2x2 deck studs.
+7. Drop the rain tent over the box collar. The taper self-centres it.
 
 Anything that does not fit: [docs/tuning.md](docs/tuning.md).
 
@@ -137,7 +154,7 @@ Anything that does not fit: [docs/tuning.md](docs/tuning.md).
 ```sh
 M=projects/lego-duplo-bakfiets/lego-duplo-bakfiets.scad
 
-# all five pieces, laid out on the bed  ->  exports/lego-duplo-bakfiets.3mf
+# all nine pieces, laid out on the bed  ->  exports/lego-duplo-bakfiets.3mf
 ./scripts/export.sh $M
 
 # one piece at a time; the part name lands in the filename
@@ -146,6 +163,8 @@ M=projects/lego-duplo-bakfiets/lego-duplo-bakfiets.scad
 ./scripts/export.sh $M 3mf -D 'part="tent"'
 ./scripts/export.sh $M 3mf -D 'part="wheel_rear"'
 ./scripts/export.sh $M 3mf -D 'part="wheel_front"'
+./scripts/export.sh $M 3mf -D 'part="cap_nut"'    # print 2
+./scripts/export.sh $M 3mf -D 'part="cap_head"'   # print 2
 ```
 
 Set `part = "assembled"` in the OpenSCAD GUI to see the whole bike. Always export from
@@ -153,7 +172,7 @@ Set `part = "assembled"` in the OpenSCAD GUI to see the whole bike. Always expor
 
 The two images at the top are rendered by `./scripts/render.sh lego-duplo-bakfiets`
 from the camera angles in [renders.conf](renders.conf) — reshoot them after a change that
-alters the shape, bumping the `-v2` in the name if it is a new design version.
+alters the shape, bumping the `-v3` in the name if it is a new design version.
 
 **No MakerWorld version.** This model needs [LEGO.scad](../../libs/README.md), which
 MakerWorld's Parametric Model Maker does not bundle, so `scripts/makerworld.py` refuses it.
@@ -163,19 +182,26 @@ See [docs/makerworld-parametric.md](../../docs/makerworld-parametric.md).
 
 - [x] Design
 - [x] Test print — v1, snap-in wheels
-- [ ] Test print — v2, bearing wheels
+- [x] Test print — v2, bearing wheels — **would not go together**
+- [ ] Test print — v3, bolt-on axle caps
 - [ ] Final
 
 v1's snap-in wheel mount was not strong enough — the peg's petals had to flex past a barb
 once and then hold forever, and the dropout neck had to yield exactly once. Both are gone:
-the wheel is now bolted through a ball bearing. The renders above are v2. What is still
-unknown about it is listed at the end of [docs/tuning.md](docs/tuning.md).
+the wheel is now bolted through a ball bearing.
+
+v2 could not be assembled. Two things were wrong, and printing it is the only way either
+would have shown up: the 8.00 mm bearing seat came out undersize and would not take a
+693ZZ at all, and the collar that reached in from each fork cheek left 4.0 mm of gap for a
+12 mm wheel to pass through. The seat is now 8.10 mm, and the collar has become its own
+part — see [docs/wheel-mount.md](docs/wheel-mount.md). The renders above are v3. What is
+still unknown about it is listed at the end of [docs/tuning.md](docs/tuning.md).
 
 ## Docs
 
 | | |
 |---|---|
 | [docs/design.md](docs/design.md) | Why the bike is shaped the way it is, part by part, with the key dimensions |
-| [docs/wheel-mount.md](docs/wheel-mount.md) | The bearing, the M3 axle and the clamped stack |
+| [docs/wheel-mount.md](docs/wheel-mount.md) | The bearing, the M3 axle, the two caps and the clamped stack |
 | [docs/parameters.md](docs/parameters.md) | Every parameter, public and private |
 | [docs/tuning.md](docs/tuning.md) | Symptom → fix, and the open questions for the next test print |
