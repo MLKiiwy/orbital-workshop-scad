@@ -41,33 +41,24 @@ comments left on each one are the bounds it was designed within.
 | `beam_w` | `22.6` | Width of the main frame beam (Y), mm. It should be exactly as wide as the fork cheeks (2 x fork_y1 = 22.6 mm at the defaults), so the cheeks are the beam's own outer edges: narrower and they stand proud of it as fins, wider and the beam stands proud of them. Both are asserted, and the F6 echo prints the two widths side by side. |
 | `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
 
-## Steering fork and handlebar (F5)
+## Steering column and handlebar (F5)
 
-A Harley-style front end: two raked fork tubes in a pair of triple clamps, two risers on
-the top clamp, and an ape-hanger bar whose tall vertical uprights are the grips. `steer_`
-keeps these apart from the wheel forks' `fork_*` parameters.
+One big column up from the beam, and on top of it a handlebar with an arch — an
+upside-down U — for each hand. The hand closes on the arch's outer leg, which is
+vertical, because that is the only kind of bar a DUPLO figure can hold.
 
 | Parameter | Default | What it does |
 |---|---|---|
-| `bar_x` | `43` | X position of the handlebar's uprights, the grips, mm |
-| `bar_z` | `40` | Height of the bar's centre section above the ground, mm: where it sits on the risers. The rest of the bar climbs from here, so this sets the height of the whole front end. |
+| `column_d` | `11` | Diameter of the steering column, mm |
+| `column_x` | `45.5` | X position of the column's axis where it leaves the top of the beam, mm. Behind it is the rider's footrest, in front of it the cargo box, and the column fills the gap: its back merges into the footrest and its front stays clear of the box (asserted). |
+| `column_rake` | `3` | Rake of the column, degrees back from vertical |
+| `bar_x` | `43` | X position of the handlebar, mm. The whole bar stands in this plane, square to the ground, on top of the column. |
+| `bar_z` | `36` | Height of the top of the column above the ground, mm, which is where the bar's centre section sits. The rest of the bar climbs from here. |
 | `bar_grip_span` | `38` | Distance between the centres of the two grips, mm. This is a DUPLO figure's hand spacing, measured on a real figure at 38 mm, so the grips sit exactly where its hands are. [duplo-figure.md](duplo-figure.md) has everything known about the figure. |
 | `bar_d` | `5.2` | Diameter of the handlebar, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish one: 6.4 mm (System's 3.18 mm bar at DUPLO's 2x scale) was too thick on a print, and so was 5.4 mm. 5.2 is the next try. |
-| `bar_grip_len` | `16` | Length of each vertical upright, mm, bend to bend. A figure's hands only close on a vertical bar, so this is the grip; printed upright it is a plain vertical rod. |
-| `bar_pullback` | `6` | Length of the tip at the top of each upright that bends back toward the rider, mm. It climbs at 45 degrees, so it prints without support. 0 leaves the uprights plain. |
-| `bar_bend_r` | `3` | Radius of every bend in the bar, measured on its centreline, mm |
-| `steer_rake` | `6` | Rake of the fork tubes, degrees back from vertical. A real Harley is near 30; the fork here has about 11 mm of room between the rider's wall and the cargo box, and this is what fits it. The render echoes both clearances. |
-| `steer_tube_span` | `14` | Distance between the centres of the two fork tubes, mm. They stand on the beam, so it caps this: each flared foot has to stay inside the beam's width (asserted). |
-| `steer_tube_d` | `5` | Diameter of the fork tubes (the stanchions), mm |
-| `steer_slider_d` | `7` | Diameter of the fat lower legs (the sliders) the tubes come out of, mm |
-| `steer_slider_h` | `10` | Height of the sliders above the top of the beam, mm |
-| `steer_flare` | `1.2` | How much wider each slider's foot is than the slider, where it flares into the beam. Printed upright the layer lines run across the fork, so this is what keeps it on. |
-| `steer_clamp_t` | `2.5` | Thickness of each triple clamp, mm |
-| `steer_clamp_gap` | `3` | Gap between the lower and the top triple clamp, mm: the length of the neck between them |
-| `steer_clamp_lip` | `1.5` | How far a triple clamp reaches past the tubes all round, mm. Its underside is chamfered at 45 degrees over that distance, so it prints without support. |
-| `steer_neck_d` | `6` | Diameter of the neck between the two triple clamps, mm |
-| `steer_riser_h` | `4` | Height of the two risers from the top clamp up to the bar's centreline, mm |
-| `steer_riser_d` | `6` | Diameter of the risers, mm |
+| `bar_grip_len` | `13.5` | Height of each grip, mm: the arch's outer leg, from its bend at the foot to where the arch starts to curve over. A figure's hands only close on a vertical bar, so this is the whole grip; printed upright it is a plain vertical rod. |
+| `bar_arch_w` | `10` | Width of each arch, mm, centre to centre of its two legs. Its outer leg is the grip; its inner leg comes back down onto the bar's arm, so every grip is held at both ends. Much past 10.5 the inner leg would land on the column's shoulder (asserted). |
+| `bar_bend_r` | `3` | Radius of the bends at the foot of each grip and where the bar leaves the column, mm, measured on the bar's centreline |
 
 ## Rider
 
