@@ -8,7 +8,7 @@
 //    F2  cargo deck       2x2 DUPLO studs up; part B clicks onto it
 //    F3  rider stand      a stud per foot plus the wall between the legs
 //    F4  rear rack        two studs over the back wheel (rear_rack)
-//    F5  steering         column, brace, crossbar and two vertical grips
+//    F5  steering         fork tubes, triple clamps, risers and ape-hanger bar
 //    F6  fork legs        one cheek each side of each wheel, mirrored
 //    F7  axles            screw hole, nut pocket, and the collar that holds
 //                         each wheel's bearing -- both cheeks, both wheels
@@ -33,15 +33,42 @@
 // it throws over that axle, mm. Also what sets the printed length of the frame.
 fork_tail = 8;
 
-// F5 geometry. The column stops short of the bar and two struts splay from its top out
-// to the two ends of a straight crossbar, so column, brace and bar stay three separate
-// members. A grip stands straight up off each end of the crossbar, right over its strut:
-// a DUPLO figure's hands only close on a vertical bar, and they are bar_grip_span apart.
-column_x    = bar_x + 3; // where the column meets the beam
-column_foot = column_d * column_flare; // diameter of its flared foot
-column_top  = bar_z - bar_brace_h;
-brace_y     = bar_grip_span / 2;    // where a strut meets the bar, at the foot of a grip
-grip_top_z  = bar_z + bar_grip_len; // centre of the round top of each grip
+// F5 geometry, a Harley-style front end. Going up: two fork tubes, raked back, each coming
+// out of a fat slider that flares into the beam; a lower and a top triple clamp holding
+// the pair, with a neck between them; two risers on the top clamp; and the ape-hanger bar
+// on the risers. The bar's tall vertical uprights are the grips, because a DUPLO figure's
+// hands only close on a vertical bar, and they are bar_grip_span apart, which is where its
+// hands are.
+//
+// The fork's axis is raked back steer_rake degrees and passes through the bar's centre
+// section, so steer_x(z) is where it is at height z. The bar itself stands square to the
+// ground, whatever the rake: the uprights have to be vertical.
+function steer_x(z) = bar_x + (bar_z - z) * tan(steer_rake);
+steer_y         = steer_tube_span / 2; // each tube, and the riser on top of it
+steer_foot      = steer_slider_d * steer_flare;      // diameter of a slider's flared foot
+steer_foot_h    = (steer_foot - steer_slider_d) / 2; // height of that flare: a 45-degree fillet
+steer_slider_z  = beam_z1 + steer_slider_h; // top of the sliders
+steer_tclamp_z1 = bar_z - steer_riser_h;    // top face of the top clamp
+steer_tclamp_z0 = steer_tclamp_z1 - steer_clamp_t;
+steer_lclamp_z1 = steer_tclamp_z0 - steer_clamp_gap;
+steer_lclamp_z0 = steer_lclamp_z1 - steer_clamp_t;
+steer_clamp_d   = steer_tube_d + 2 * steer_clamp_lip; // a clamp's outline round each tube
+
+// The bar, in the plane x = bar_x until the pulled-back tips. From each riser it climbs at
+// 45 degrees out to its upright -- climbing, rather than running out flat, is what lets it
+// reach the grips without a cantilever -- then stands straight up bar_grip_len, then bends
+// back toward the rider at 45 degrees for bar_pullback.
+bar_arm      = bar_grip_span / 2 - steer_y; // how far each 45-degree arm reaches out, and up
+grip_z0      = bar_z + bar_arm;        // corner at the foot of each upright
+grip_z1      = grip_z0 + bar_grip_len; // corner at its head
+bar_tip_dx   = bar_pullback * cos(45);
+bar_tip_z    = grip_z1 + bar_pullback * sin(45);
+bar_top_z    = bar_tip_z + bar_d / 2; // the highest point of the bike
+// A bend of radius r through 45 degrees eats r * tan(22.5) of straight bar either side of
+// its corner; what is left of the upright between the two is where a hand closes.
+bar_bend_cut = bar_bend_r * tan(22.5);
+grip_clear0  = grip_z0 + bar_bend_cut;
+grip_clear1  = bar_pullback > 0 ? grip_z1 - bar_bend_cut : grip_z1;
 
 // The beam stops this far short of each tyre's outermost radius. Both ends use the same
 // gap, so the frame is symmetric and the two fork roots are equally strong.
@@ -148,23 +175,43 @@ assert(
     !rear_rack || rack_w <= 2 * (fork_y1 + rack_t),
     "the rack platform flares off its stays at over 45 degrees and will not print: lower rack_w or raise rack_t"
 );
+// --- F5 ---------------------------------------------------------
 assert(
-    rider_x + duplo_stud_d / 2 < column_x - column_foot / 2,
-    "the rider's foot studs run into the foot of the steering column: lower rider_x or raise bar_x"
+    rider_x + duplo_stud_d / 2 < steer_x(beam_z1) - steer_foot / 2,
+    "the rider's foot studs run into the feet of the steering fork: lower rider_x or raise bar_x"
 );
-// The struts run from the column straight out to the grips, which sit where a figure's
-// hands are; so the brace height, not the grip span, is what keeps them printable.
 assert(
-    bar_brace_h >= brace_y,
+    steer_y + steer_foot / 2 <= beam_w / 2,
+    "the steering fork's flared feet stand out past the sides of the beam: narrow steer_tube_span or lower steer_flare"
+);
+assert(steer_tube_span > steer_foot, "the two fork sliders' feet run into each other: widen steer_tube_span");
+assert(steer_tube_d < steer_slider_d, "the fork tubes must be thinner than the sliders they come out of");
+assert(
+    steer_lclamp_z0 > steer_slider_z,
+    "the triple clamps run down into the fork sliders: raise bar_z, or shorten steer_slider_h, steer_riser_h or steer_clamp_gap"
+);
+// The neck sits inside the clamps' outline, so the clamps alone set how close the fork
+// comes to the rider's wall -- which is what rider_wall_top_gap measures.
+assert(steer_neck_d <= steer_clamp_d, "the neck is fatter than the triple clamps it joins: lower steer_neck_d");
+assert(
+    steer_clamp_t > steer_clamp_lip,
+    "a triple clamp is thinner than the 45-degree chamfer under its lip: raise steer_clamp_t or lower steer_clamp_lip"
+);
+assert(
+    bar_arm * sqrt(2) >= 2 * bar_bend_cut,
+    "the risers are too close to the grips to leave room for the bar's two bends: narrow steer_tube_span or lower bar_bend_r"
+);
+assert(
+    grip_clear1 - grip_clear0 >= bar_d,
     str(
-        "the brace struts lie flatter than 45 degrees and will not print: raise bar_brace_h to at least ",
-        brace_y,
-        " mm"
+        "only ",
+        grip_clear1 - grip_clear0,
+        " mm of each upright is straight, too little for a hand: raise bar_grip_len or lower bar_bend_r"
     )
 );
 assert(
-    bar_grip_span > column_d + bar_d,
-    "bar_grip_span puts the two grips too close together to leave a crossbar between them: widen it"
+    rider_wall_top_gap > 0,
+    "the rider's straddle wall runs into F5's triple clamps: raise bar_x or bar_z, lower steer_rake, or lower rider_x"
 );
 assert(
     !rear_rack || rack_x + rack_len / 2 < rider_x - rider_len / 2,
@@ -173,21 +220,36 @@ assert(
 
 echo(
     str(
-        "F5 bar: two vertical ",
+        "F5 fork: tubes at +/-",
+        steer_y,
+        " raked ",
+        steer_rake,
+        " deg, sliders to z=",
+        steer_slider_z,
+        ", triple clamps at z=",
+        steer_lclamp_z0,
+        " and ",
+        steer_tclamp_z0,
+        ", risers to z=",
+        bar_z
+    )
+);
+echo(
+    str(
+        "F5 ape hanger: ",
         bar_d,
-        " mm grips ",
+        " mm bar, arms at 45 deg out to two vertical grips ",
         bar_grip_span,
-        " mm apart centre to centre, rising ",
-        bar_grip_len,
-        " mm off a crossbar at z=",
-        bar_z,
-        "; struts at +/-",
-        brace_y,
-        " at ",
-        atan(bar_brace_h / brace_y),
-        " deg; the crossbar bridges ",
-        2 * brace_y,
-        " mm between them"
+        " mm apart centre to centre; straight grip from z=",
+        grip_clear0,
+        " to ",
+        grip_clear1,
+        " (",
+        grip_clear1 - grip_clear0,
+        " mm), tips pulled back ",
+        bar_tip_dx,
+        " mm, top of the bar at z=",
+        bar_top_z
     )
 );
 echo(
@@ -235,9 +297,9 @@ echo(
         duplo_pitch - duplo_stud_d,
         " mm gap, ",
         rider_wall_h,
-        " mm tall, its top ",
+        " mm tall, ",
         rider_wall_top_gap,
-        " mm clear of F5's column"
+        " mm clear of F5's triple clamps"
     )
 );
 echo(
@@ -252,17 +314,20 @@ echo(
     )
 );
 
-// F3 against F5. The column is raked back as it rises, so the taller the straddle wall
-// gets the closer its rounded top comes to the column's back. Both faces are straight
-// between known points, so the gap at the top of the wall is all that has to be checked.
-rider_wall_top   = rider_z + rider_wall_h;
-rider_wall_top_x = rider_x + rider_len * 0.75 / 2;
-// The column is a hull of two spheres of column_d, one at beam_z0 + column_d and one at
-// column_top, so its back face is a straight line between them.
-function column_rear_x(z) =
-    let (z0 = beam_z0 + column_d, z1 = column_top)
-    min(column_x, column_x + (bar_x - column_x) * (min(z, z1) - z0) / (z1 - z0)) - column_d / 2;
-rider_wall_top_gap = column_rear_x(rider_wall_top) - rider_wall_top_x;
+// F3 against F5. The triple clamps are the only part of F5 that crosses the midplane, so
+// they are what the straddle wall can run into. The wall is a hull of its footprint on the
+// platform and a rod along its top, so its front face is a straight line between the two;
+// the fork is raked, so the back of the clamps is one too. The gap between two straight
+// lines is smallest at one end of the height they share, so checking both ends is enough.
+rider_wall_top = rider_z + rider_wall_h;
+function rider_wall_front_x(z) =
+    let (t = min(1, max(0, (z - rider_z) / (rider_wall_h - rider_wall_t / 2))))
+    rider_x + rider_len / 2 - t * rider_len / 8;
+function steer_rear_x(z) = steer_x(z) - steer_clamp_d / 2;
+function steer_wall_gap(z) = steer_rear_x(z) - rider_wall_front_x(z);
+steer_wall_z1      = min(rider_wall_top, steer_tclamp_z1);
+steer_wall_z0      = min(steer_lclamp_z0, steer_wall_z1);
+rider_wall_top_gap = min(steer_wall_gap(steer_wall_z0), steer_wall_gap(steer_wall_z1));
 
 // --- shared frame helpers --------------------------------------------
 // A flat plate in the X/Z plane, extruded in Y, with rounded corners.
@@ -374,38 +439,79 @@ module frame_rear_rack() {
     xcopies(n = 2, spacing = duplo_pitch) translate([rack_x, 0, rack_z - eps]) duplo_stud();
 }
 
-// --- F5: steering column, handlebar and brace ------------------------
-// Three distinct members rather than one fused web: a round column up from the beam, two
-// struts splaying from its top to the two ends of the bar, and the bar itself -- a
-// straight crossbar with a grip standing straight up off each end, because a DUPLO
-// figure's hands only close on a vertical bar. The grips are bar_grip_span apart, which
-// is exactly the figure's hand spacing.
+// --- F5: steering fork and ape-hanger handlebar -----------------------
+// A Harley-style front end, printed in place on the frame: two raked fork tubes coming out
+// of fat sliders, held by a lower and a top triple clamp with a neck between them, two
+// risers on the top clamp, and an ape-hanger bar on the risers. Every surface in it either
+// stands up, slopes at 45 degrees or less from vertical, or bridges a short gap between
+// two supports, so it prints upright with the rest of the frame and needs no support.
+
+// One horizontal slice of the raked fork at height z, eps thick. Hulling two of them makes
+// a raked cylinder whose every layer is a level circle, which is how it prints.
+module steer_disc(z, d, y = steer_y) {
+    translate([steer_x(z), y, z]) cyl(d = d, h = eps, anchor = CENTER);
+}
+
+// A triple clamp: one plate round both tubes, steer_clamp_lip proud of them, its underside
+// chamfered at 45 degrees from the tubes out to that lip. Between the two tubes it is a
+// short bridge.
+module steer_clamp(z0) {
+    hull() for (y = [-steer_y, steer_y]) {
+        steer_disc(z0, steer_tube_d, y);
+        steer_disc(z0 + steer_clamp_lip, steer_clamp_d, y);
+        steer_disc(z0 + steer_clamp_t, steer_clamp_d, y);
+    }
+}
+
+// The bar's centreline, tip to tip: pulled-back tip, upright, 45-degree arm, the centre
+// section across the risers, and the same again mirrored. Its corners are rounded below.
+function bar_path() =
+    let (
+        gy = bar_grip_span / 2,
+        half = [
+            if (bar_pullback > 0) [bar_x - bar_tip_dx, gy, bar_tip_z],
+            [bar_x, gy, grip_z1],
+            [bar_x, gy, grip_z0],
+            [bar_x, steer_y, bar_z],
+        ]
+    )
+    concat(half, reverse([for (p = half) [p.x, -p.y, p.z]]));
+
 module frame_steering() {
-    // column: a cylinder, raked back a little, flaring into the beam at its foot
-    hull() {
-        translate([column_x, 0, beam_z0]) cyl(d = column_foot, h = eps, anchor = BOTTOM);
-        translate([column_x, 0, beam_z0 + column_d]) sphere(d = column_d);
-    }
-    hull() {
-        translate([column_x, 0, beam_z0 + column_d]) sphere(d = column_d);
-        translate([bar_x, 0, column_top]) sphere(d = column_d);
-    }
-    // brace: a triangle standing on the bar -- one point on the column, one at the foot of
-    // each grip
-    yflip_copy()
+    yflip_copy() {
+        // slider: the fat lower leg, buried in the beam below its top face and flaring
+        // into it with a 45-degree fillet, then shouldered down at 45 degrees to the tube
         hull() {
-            translate([bar_x, 0, column_top]) sphere(d = bar_brace_d);
-            translate([bar_x, brace_y, bar_z]) sphere(d = bar_brace_d);
+            steer_disc(beam_z0, steer_slider_d);
+            steer_disc(steer_slider_z - (steer_slider_d - steer_tube_d) / 2, steer_slider_d);
+            steer_disc(steer_slider_z, steer_tube_d);
         }
-    // bar: straight between the struts, bridged from one strut top to the other ...
-    translate([bar_x, 0, bar_z])
-        ycyl(d = bar_d, l = 2 * brace_y);
-    // ... then a bare vertical grip standing up off each end, its top rounded
-    yflip_copy()
         hull() {
-            translate([bar_x, brace_y, bar_z]) sphere(d = bar_d);
-            translate([bar_x, brace_y, grip_top_z]) sphere(d = bar_d);
+            steer_disc(beam_z1, steer_foot);
+            steer_disc(beam_z1 + steer_foot_h, steer_slider_d);
         }
+        // fork tube: out of the slider and up through both clamps
+        hull() {
+            steer_disc(steer_slider_z - eps, steer_tube_d);
+            steer_disc(steer_tclamp_z1, steer_tube_d);
+        }
+        // riser: on the top clamp, square to it like the tube under it, up to the bar
+        hull() {
+            steer_disc(steer_tclamp_z1 - eps, steer_riser_d);
+            steer_disc(bar_z, steer_riser_d);
+        }
+    }
+    // triple clamps, and the neck between them on the midplane
+    steer_clamp(steer_lclamp_z0);
+    steer_clamp(steer_tclamp_z0);
+    hull() {
+        steer_disc(steer_lclamp_z1 - eps, steer_neck_d, 0);
+        steer_disc(steer_tclamp_z0 + eps, steer_neck_d, 0);
+    }
+    // ape hanger: one tube swept along the rounded centreline, a ball on each end
+    path = round_corners(bar_path(), radius = bar_bend_r, closed = false, $fn = 16);
+    path_sweep(circle(d = bar_d), path);
+    for (p = [path[0], last(path)]) translate(p) sphere(d = bar_d);
 }
 
 // --- F6: fork legs ----------------------------------------------------

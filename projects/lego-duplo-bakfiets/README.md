@@ -105,14 +105,14 @@ Printer and filament defaults: see [docs/print-setup.md](../../docs/print-setup.
   **wheels 4 walls or more** — the hub boss around the bearing is 2.5 mm thick and has to
   hold a press fit. The **axle caps want solid infill**: each one is 14 mm across and
   carries the whole wheel load in shear where its boss meets the cheek.
-- **No supports.** Every piece is modelled bottom-flat in print orientation. Three things
-  need bridging rather than supports: the handlebar's crossbar spans 38 mm between its two
-  struts, each wheel's bed-facing dish is a 1.5 mm-high ceiling that bridges in short
-  spans, and each axle hole in the fork is horizontal — its roof is the 5 mm flat that
-  keys the cap, which is why that flat is there. Make sure bridging is on. The two
-  handlebar grips stand upright, so their layer lines run across them: they are the
-  frame's most fragile feature.
-- Print plate (`part = "plate"`, the default): 215.7 x 119.1 x 50.7 mm, all nine pieces
+- **No supports.** Every piece is modelled bottom-flat in print orientation. A few things
+  need bridging rather than supports: the handlebar's centre section spans 14 mm between
+  its risers and each triple clamp 9 mm between the fork tubes, each wheel's bed-facing
+  dish is a 1.5 mm-high ceiling that bridges in short spans, and each axle hole in the
+  fork is horizontal — its roof is the 5 mm flat that keys the cap, which is why that flat
+  is there. Make sure bridging is on. The steering fork and the handlebar print upright,
+  so their layer lines run across them: they are the frame's most fragile feature.
+- Print plate (`part = "plate"`, the default): 215.7 x 119.1 x 70.8 mm, all nine pieces
 - Orientation: as exported. Frame stands upright on its beam; box sits floor-down; tent
   prints **roof-down**, opening up; wheels lie flat, either face down; caps stand
   flange-down with the collar up.
@@ -185,7 +185,7 @@ See [docs/makerworld-parametric.md](../../docs/makerworld-parametric.md).
 - [x] Test print — v1, snap-in wheels
 - [x] Test print — v2, bearing wheels — **would not go together**
 - [ ] Test print — v3, bolt-on axle caps
-- [ ] Test print — v4, vertical handlebar grips
+- [ ] Test print — v4, Harley-style fork and ape-hanger handlebar
 - [ ] Final
 
 v1's snap-in wheel mount was not strong enough — the peg's petals had to flex past a barb
@@ -198,11 +198,13 @@ would have shown up: the 8.00 mm bearing seat came out undersize and would not t
 12 mm wheel to pass through. The seat is now 8.10 mm, and the collar has become its own
 part — see [docs/wheel-mount.md](docs/wheel-mount.md).
 
-v4 changes only the handlebar. A DUPLO figure could not hold the 5.4 mm horizontal bar: it
-was too thick, and the figure's hands only close on a vertical bar. The bar is now 5.2 mm
-with two vertical grips 38 mm apart, the figure's own hand spacing — see
-[docs/duplo-figure.md](docs/duplo-figure.md). The renders above are v4. What is still
-unknown is listed at the end of [docs/tuning.md](docs/tuning.md).
+v4 changes only the steering. A DUPLO figure could not hold the 5.4 mm horizontal bar: it
+was too thick, and the figure's hands only close on a vertical bar. The single column and
+its brace are now a Harley-style front end — two raked fork tubes in triple clamps,
+risers, and a 5.2 mm ape-hanger bar whose vertical uprights, 38 mm apart, are the grips:
+the figure's own hand spacing, see [docs/duplo-figure.md](docs/duplo-figure.md). The
+renders above are v4. What is still unknown is listed at the end of
+[docs/tuning.md](docs/tuning.md).
 
 ## Docs
 
