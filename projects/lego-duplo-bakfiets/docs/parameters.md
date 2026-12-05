@@ -59,7 +59,7 @@ that opens toward the rider.
 | `bar_root_span` | `12` | Distance between the roots of the two hooks on top of the column, centre to centre, mm |
 | `bar_x` | `43` | X position of the two grips, mm. Behind the column, so each hook sweeps back to its grip, and that sweep is the V seen from above. |
 | `bar_grip_z` | `52` | Height of the lower end of each grip's straight part above the ground, mm: where a hand takes hold. The grip's round tip hangs `bar_d` / 2 lower. |
-| `bar_grip_span` | `38` | Distance between the centres of the two grips, mm. This is a DUPLO figure's hand spacing, measured on a real figure at 38 mm, so the grips sit exactly where its hands are. [duplo-figure.md](duplo-figure.md) has everything known about the figure. |
+| `bar_grip_span` | `38` | Distance between the centres of the two grips, mm. A DUPLO figure's hands are 35 mm apart centre to centre; the grips are 3 mm wider than that, and the bike's owner kept them at 38 after looking at this design. [duplo-figure.md](duplo-figure.md) has everything known about the figure. |
 | `bar_d` | `5.2` | Diameter of the handlebar, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish one: 6.4 mm (System's 3.18 mm bar at DUPLO's 2x scale) was too thick on a print, and so was 5.4 mm. 5.2 is the next try. |
 | `bar_grip_len` | `12` | Length of the straight part of each grip, mm, up from `bar_grip_z`. Above it the hook curves over toward its root. |
 

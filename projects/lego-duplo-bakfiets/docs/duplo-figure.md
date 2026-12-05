@@ -9,7 +9,7 @@ came from. When one of them changes, the parameter next to it is the one to chan
 
 | Fact | Value | Source | Used by |
 |---|---|---|---|
-| Distance between the two hands, centre to centre | **38 mm** | Measured on a real figure, 2026-12-05 | `bar_grip_span`: the grips sit exactly this far apart |
+| Distance between the two hands, centre to centre | **35 mm** | Given by the bike's owner, 2026-12-05. 38 mm was the first figure given, earlier the same day | `bar_grip_span` stays 38 mm: the owner looked at the v4 design with the grips 38 mm apart and kept it |
 | Which bar a hand can close on | **Vertical only** | Seen with a printed bike: the hands would not hold a horizontal bar | Each grip hangs straight down from its hook |
 | Where on a bar a hand holds | **At its free end** | The bike's owner, with a drawing of the handlebar, 2026-12-05 | Each grip is the free end of a hook, with nothing under it |
 | Diameter a hand can close round | **Under 5.4 mm** | Seen with prints: 6.4 mm too thick, then 5.4 mm still too thick | `bar_d` = 5.2 mm, not tested yet |
@@ -34,8 +34,9 @@ Each grip — the free end of a handlebar hook — has 12 mm of straight bar, fr
 64 mm, with a round tip below it. The figure stands on the footrest at `rider_z` = 22, so
 that is 30 to 42 mm above its soles. The hand height has never been measured; the grip
 gives the hand 12 mm to find its own height. If the hands still do not reach, move the
-grips with `bar_grip_z` (up and down) or `bar_x` (fore and aft). Leave `bar_grip_span`
-alone: it is the figure's hand spacing.
+grips with `bar_grip_z` (up and down) or `bar_x` (fore and aft). The grips are 38 mm
+apart, 3 mm wider than the hands' centres; if the hands have to reach outward for them,
+bring `bar_grip_span` toward 35.
 
 Around each grip a hand has 9.3 mm to its own hook's root leg, 8.5 mm to the rain tent's
 back wall in front (echoed as "F5 hand room"), and 5.4 mm to the end of the steering

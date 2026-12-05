@@ -205,7 +205,8 @@ v4 changes the steering. A DUPLO figure could not hold the 5.4 mm horizontal bar
 too thick, the figure's hands only close on a vertical bar, and they hold it at its free
 end. The steering is now a long, flat oval column carrying two separate 5.2 mm hooks, one
 per hand. Each rises from the column, curves over and hangs down to a free grip, and the
-two grips are 38 mm apart, the figure's own hand spacing. Seen from above the hooks make
+two grips are 38 mm apart (the figure's hands are 35 mm apart; 38 was kept after
+checking the design). Seen from above the hooks make
 a V toward the rider. To make room for that V the cargo box sits 4 mm further forward
 (`deck_x` 70 → 74). See [docs/duplo-figure.md](docs/duplo-figure.md). The renders above
 are v4. What is still unknown is listed at the end of [docs/tuning.md](docs/tuning.md).

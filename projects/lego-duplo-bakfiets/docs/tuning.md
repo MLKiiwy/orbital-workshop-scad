@@ -55,7 +55,7 @@ tables below is a private parameter: edit it in
 | Figure's feet will not reach the studs | Adjust `rider_z`; the stud spacing is fixed to the DUPLO pitch |
 | Rider fouls the steering column | Raise `column_x` (with `deck_x` if the tent is in the way), or lower `rider_x` or `column_t` |
 | Figure's hands will not close on the grips | Lower `bar_d` in 0.1–0.2 steps; 6.4 and 5.4 mm were both too thick |
-| Figure's hands do not reach the grips | `bar_grip_z` moves the grips up and down, `bar_x` fore and aft. Leave `bar_grip_span`: it is the figure's hand spacing, 38 mm |
+| Figure's hands do not reach the grips | `bar_grip_z` moves the grips up and down, `bar_x` fore and aft. If the hands reach outward for them, bring `bar_grip_span` (38) toward 35, the hands' own spacing |
 | Hand will not slide far enough up a grip | Raise `bar_grip_len` for more straight grip |
 | Hand hits its hook's root leg | Lower `bar_root_span` (each hook gets longer), or raise `column_x` / lower `bar_x` |
 | A grip's tip printed badly or drooped | It hangs free when printed upright: paint a support under each tip |
@@ -89,8 +89,8 @@ tables below is a private parameter: edit it in
   legs. I had no figure to measure, so both are estimates.
 - Whether a figure's hands close around `bar_d = 5.2` mm. 6.4 and 5.4 mm were both too
   thick on a print; 5.2 is 0.2 mm under the last one, not a measurement.
-- Whether the hanging grips sit where the hands reach. The grips are 38 mm apart, the
-  figure's measured hand spacing, but the hand height has never been measured: the
+- Whether the hanging grips sit where the hands reach. The grips are 38 mm apart, 3 mm
+  wider than the hands' centres (35 mm), and the hand height has never been measured: the
   straight grip runs from 30 to 42 mm above the footrest. See
   [duplo-figure.md](duplo-figure.md).
 - Whether a hand has room round a grip: 9.3 mm to its own hook's root leg, 8.5 mm to the
