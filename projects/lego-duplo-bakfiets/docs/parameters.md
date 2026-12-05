@@ -39,26 +39,29 @@ comments left on each one are the bounds it was designed within.
 | `wheelbase` | `116` | Distance from rear axle to front axle, mm |
 | `ground_clearance` | `4` | Gap between the underside of the frame and the ground, mm |
 | `beam_w` | `22.6` | Width of the main frame beam (Y), mm. It should be exactly as wide as the fork cheeks (2 x fork_y1 = 22.6 mm at the defaults), so the cheeks are the beam's own outer edges: narrower and they stand proud of it as fins, wider and the beam stands proud of them. Both are asserted, and the F6 echo prints the two widths side by side. |
-| `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
+| `deck_x` | `74` | X position of the centre of the 2x2 cargo-box mounting deck, mm. 74 rather than 70 moves the box, and the tent's back wall with it, 4 mm away from the rider: room for F5's hooks to sweep back from the column to the grips. The box's front still clears the front tyre (asserted); past about 77 it would not. |
 
 ## Steering column and handlebar (F5)
 
-One big column up from the beam, and on top of it a handlebar with an arch — an
-upside-down U — for each hand. The hand closes on the arch's outer leg, which is
-vertical, because that is the only kind of bar a DUPLO figure can hold.
+One column up from the beam, a long flat oval across the bike, and on top of it two
+separate handlebars, one per hand. Each is a hook, an upside-down J: it rises from the top
+of the column, curves over outward and back, and hangs down to a free end, the grip. A
+DUPLO figure's hands only close on a vertical bar, and they hold it at its free end, so
+each grip hangs straight down with nothing under it. Seen from above the two hooks make a V
+that opens toward the rider.
 
 | Parameter | Default | What it does |
 |---|---|---|
-| `column_d` | `11` | Diameter of the steering column, mm |
-| `column_x` | `45.5` | X position of the column's axis where it leaves the top of the beam, mm. Behind it is the rider's footrest, in front of it the cargo box, and the column fills the gap: its back merges into the footrest and its front stays clear of the box (asserted). |
-| `column_rake` | `3` | Rake of the column, degrees back from vertical |
-| `bar_x` | `43` | X position of the handlebar, mm. The whole bar stands in this plane, square to the ground, on top of the column. |
-| `bar_z` | `36` | Height of the top of the column above the ground, mm, which is where the bar's centre section sits. The rest of the bar climbs from here. |
+| `column_t` | `7` | Thickness of the column fore and aft (X), mm. The column is an oval with round ends. |
+| `column_w` | `22` | Width of the column across the bike (Y), mm. It stands on the beam, so at most `beam_w`. |
+| `column_x` | `49.5` | X position of the column's centre, mm, and of the roots of the two hooks on its top. Behind it is the rider's footrest, in front of it the cargo box and the tent's back wall; it has to clear all three (asserted). |
+| `column_z` | `48` | Height of the top of the column above the ground, mm. The hooks rise from it. |
+| `bar_root_span` | `12` | Distance between the roots of the two hooks on top of the column, centre to centre, mm |
+| `bar_x` | `43` | X position of the two grips, mm. Behind the column, so each hook sweeps back to its grip, and that sweep is the V seen from above. |
+| `bar_grip_z` | `52` | Height of the lower end of each grip's straight part above the ground, mm: where a hand takes hold. The grip's round tip hangs `bar_d` / 2 lower. |
 | `bar_grip_span` | `38` | Distance between the centres of the two grips, mm. This is a DUPLO figure's hand spacing, measured on a real figure at 38 mm, so the grips sit exactly where its hands are. [duplo-figure.md](duplo-figure.md) has everything known about the figure. |
 | `bar_d` | `5.2` | Diameter of the handlebar, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish one: 6.4 mm (System's 3.18 mm bar at DUPLO's 2x scale) was too thick on a print, and so was 5.4 mm. 5.2 is the next try. |
-| `bar_grip_len` | `13.5` | Height of each grip, mm: the arch's outer leg, from its bend at the foot to where the arch starts to curve over. A figure's hands only close on a vertical bar, so this is the whole grip; printed upright it is a plain vertical rod. |
-| `bar_arch_w` | `10` | Width of each arch, mm, centre to centre of its two legs. Its outer leg is the grip; its inner leg comes back down onto the bar's arm, so every grip is held at both ends. Much past 10.5 the inner leg would land on the column's shoulder (asserted). |
-| `bar_bend_r` | `3` | Radius of the bends at the foot of each grip and where the bar leaves the column, mm, measured on the bar's centreline |
+| `bar_grip_len` | `12` | Length of the straight part of each grip, mm, up from `bar_grip_z`. Above it the hook curves over toward its root. |
 
 ## Rider
 

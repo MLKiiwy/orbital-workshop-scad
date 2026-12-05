@@ -105,14 +105,17 @@ Printer and filament defaults: see [docs/print-setup.md](../../docs/print-setup.
   **wheels 4 walls or more** — the hub boss around the bearing is 2.5 mm thick and has to
   hold a press fit. The **axle caps want solid infill**: each one is 14 mm across and
   carries the whole wheel load in shear where its boss meets the cheek.
-- **No supports.** Every piece is modelled bottom-flat in print orientation. A few things
-  need bridging rather than supports: the round top of each handlebar arch, each wheel's
+- **Supports: only under the two handlebar grips.** Each grip is the free end of a hook
+  and hangs straight down, so on the upright frame it starts in mid air: in Bambu Studio,
+  paint a support under each grip's tip (tree support from the plate) and nowhere else.
+  Every piece is otherwise modelled bottom-flat in print orientation. A few things need
+  bridging rather than supports: the round top of each handlebar hook, each wheel's
   bed-facing dish, a 1.5 mm-high ceiling that bridges in short spans, and each axle hole
   in the fork, which is horizontal — its roof is the 5 mm flat that keys the cap, which is
   why that flat is there. Make sure bridging is on. The steering column and the handlebar
   print upright, so their layer lines run across them: they are the frame's most fragile
   feature.
-- Print plate (`part = "plate"`, the default): 215.7 x 119.1 x 69.2 mm, all nine pieces
+- Print plate (`part = "plate"`, the default): 215.7 x 119.1 x 69.9 mm, all nine pieces
 - Orientation: as exported. Frame stands upright on its beam; box sits floor-down; tent
   prints **roof-down**, opening up; wheels lie flat, either face down; caps stand
   flange-down with the collar up.
@@ -185,7 +188,7 @@ See [docs/makerworld-parametric.md](../../docs/makerworld-parametric.md).
 - [x] Test print — v1, snap-in wheels
 - [x] Test print — v2, bearing wheels — **would not go together**
 - [ ] Test print — v3, bolt-on axle caps
-- [ ] Test print — v4, big steering column and an arch per hand
+- [ ] Test print — v4, oval steering column and a hook per hand
 - [ ] Final
 
 v1's snap-in wheel mount was not strong enough — the peg's petals had to flex past a barb
@@ -198,12 +201,14 @@ would have shown up: the 8.00 mm bearing seat came out undersize and would not t
 12 mm wheel to pass through. The seat is now 8.10 mm, and the collar has become its own
 part — see [docs/wheel-mount.md](docs/wheel-mount.md).
 
-v4 changes only the steering. A DUPLO figure could not hold the 5.4 mm horizontal bar: it
-was too thick, and the figure's hands only close on a vertical bar. The steering is now
-one big column carrying a 5.2 mm handlebar with an arch — an upside-down U — for each
-hand: each arch's vertical outer leg is a grip, and the two are 38 mm apart, the figure's
-own hand spacing. See [docs/duplo-figure.md](docs/duplo-figure.md). The renders above are
-v4. What is still unknown is listed at the end of [docs/tuning.md](docs/tuning.md).
+v4 changes the steering. A DUPLO figure could not hold the 5.4 mm horizontal bar: it was
+too thick, the figure's hands only close on a vertical bar, and they hold it at its free
+end. The steering is now a long, flat oval column carrying two separate 5.2 mm hooks, one
+per hand. Each rises from the column, curves over and hangs down to a free grip, and the
+two grips are 38 mm apart, the figure's own hand spacing. Seen from above the hooks make
+a V toward the rider. To make room for that V the cargo box sits 4 mm further forward
+(`deck_x` 70 → 74). See [docs/duplo-figure.md](docs/duplo-figure.md). The renders above
+are v4. What is still unknown is listed at the end of [docs/tuning.md](docs/tuning.md).
 
 ## Docs
 
