@@ -224,10 +224,12 @@ bearing_race_d = 4.8;     // [3.5:0.1:7]
 bearing_fit    = 0.1;     // [-0.2:0.01:0.2]
 // Depth of the conical lead-in at each end of the bearing seat, mm
 bore_lead_in   = 1;       // [0.4:0.1:3]
-// Length of the axle screw, mm. How far the nut and the head sink into the caps follows
-// from it: the nut goes in first until it is flush, then the head is counterbored for
-// whatever is still missing. 25 mm is the shortest the caps take; the render echoes it.
-screw_len      = 25;      // [10:1:35]
+// Length of the axle screw, mm: M3 x 30. Everything else follows from it. The nut goes
+// into its cap first until it is flush. A shorter screw then has the head counterbored for
+// whatever is still missing; a longer one makes the head-end cap's flange thicker instead,
+// so the head sits flush on it. Either way the thread ends at the nut-end cap's face.
+// 22 mm is the shortest the caps take; the render echoes it.
+screw_len      = 30;      // [10:1:35]
 // Clearance fit for the screw through the two axle caps
 screw_fit      = "close"; // [close, normal, loose]
 // Sink the nut into a hex pocket in the outside of the left axle cap, so it sits inside
@@ -243,7 +245,8 @@ collar_h       = 0.8; // [0.4:0.1:2]
 // Clearance between the bearing seat and the pilot that traces its profile, mm on diameter
 pilot_gap      = 0.6; // [0.2:0.05:1.2]
 // Thickness of an axle cap's flange, mm. The nut and the screw head sink into it and it is
-// all that holds the cap against the cheek, so it carries the whole clamp load.
+// all that holds the cap against the cheek, so it carries the whole clamp load. The
+// head-end cap's flange grows past this when the screw is longer than the caps need.
 cap_t     = 3;        // [1.5:0.1:5]
 // How far an axle cap's flange floats off the cheek's outer face, mm. Small and deliberate:
 // this gap is what keeps the clamp inside the cap-bearing-cap stack instead of letting it
@@ -436,7 +439,7 @@ cap_key_r  = cap_boss_d / 2 - cap_key;
 // head and closes on itself, so tightening the screw cannot pull the two cheeks inward
 // onto the wheel's faces. The cap is a touch longer than half the stack, never shorter.
 cap_face     = fork_y1 + cap_proud;      // inner face of the flange
-axle_face    = cap_face + cap_t;         // outer face of the cap: where the screw's two ends land
+axle_face    = cap_face + cap_t;         // outer face of the nut-end cap: where the thread ends
 cap_reach    = cap_face - bearing_t / 2; // flange to collar tip: what one cap has to span
 boss_d       = cap_hole_d + 2 * axle_boss_wall;
 cap_flange_d = boss_d; // the flange covers its own boss on the cheek, no more
@@ -445,32 +448,41 @@ cap_flange_d = boss_d; // the flange covers its own boss on the cheek, no more
 // screw-and-nut would need screw_span + nut_h of it. Sinking the hardware into the two
 // caps is what buys that back, and it is also what keeps it out of the way: the nut goes
 // into a hex pocket first, until it is flush, and whatever is still needed is counterbored
-// under the head. recess_total is simply what the chosen length is short by.
-screw_spec    = str("M", bearing_id); // the axle screw IS the bearing bore
-screw_full    = str(screw_spec, ",", screw_len);
-nut_h         = struct_val(nut_info(screw_spec), "thickness");
-nut_af        = struct_val(nut_info(screw_spec), "width");
-nut_across    = (nut_af + nut_fit) / cos(30);
-head_d        = struct_val(screw_info(screw_full, head = "socket"), "head_size");
-head_h        = struct_val(screw_info(screw_full, head = "socket"), "head_height");
-recess_floor  = 1.5; // plastic left behind a pocket or under a head
+// under the head. recess_total is simply what the chosen length is short by. A screw
+// that is too long instead -- longer than it takes for the head to sit flush on a plain
+// cap -- makes the head-end cap's flange thicker by exactly the excess.
+screw_spec   = str("M", bearing_id); // the axle screw IS the bearing bore
+screw_full   = str(screw_spec, ",", screw_len);
+nut_h        = struct_val(nut_info(screw_spec), "thickness");
+nut_af       = struct_val(nut_info(screw_spec), "width");
+nut_across   = (nut_af + nut_fit) / cos(30);
+head_d       = struct_val(screw_info(screw_full, head = "socket"), "head_size");
+head_h       = struct_val(screw_info(screw_full, head = "socket"), "head_height");
+recess_floor = 1.5; // plastic left behind a pocket or under a head
 // A pocket may run from a cap's outer face down through its flange and into its boss, but
 // no further: past the boss the cap tapers into the pilot and then the collar, neither of
 // which has the girth to be hollowed out around a nut.
-recess_max    = axle_face - wheel_w / 2 - recess_floor;
-screw_span    = 2 * axle_face;
-recess_total  = max(0, screw_span + nut_h - screw_len);
+recess_max   = axle_face - wheel_w / 2 - recess_floor;
+nut_sink_max = nut_trap ? min(nut_h, recess_max) : 0;
+// the screw that ends flush at both faces of two cap_t caps, nut sunk and head on the face
+screw_flush_len = 2 * axle_face + nut_h - nut_sink_max - head_h;
+cap_head_extra  = max(0, screw_len - screw_flush_len);
+cap_head_t      = cap_t + cap_head_extra;     // the head-end cap's flange
+axle_face_head  = axle_face + cap_head_extra; // outer face of the head-end cap
+recess_max_head = axle_face_head - wheel_w / 2 - recess_floor;
+screw_span      = axle_face + axle_face_head;
+recess_total    = max(0, screw_span + nut_h - screw_len);
 // the nut sinks first, and never deeper than it is thick -- past that it is just a hole
-nut_depth     = nut_trap ? min(nut_h, recess_max, recess_total) : 0;
-head_recess   = max(0, recess_total - nut_depth);
-nut_proud     = max(0, nut_h - nut_depth);
-head_proud    = max(0, head_h - head_recess);
+nut_depth       = nut_trap ? min(nut_h, recess_max, recess_total) : 0;
+head_recess     = max(0, recess_total - nut_depth);
+nut_proud       = max(0, round((nut_h - nut_depth) * 100) / 100);
+head_proud      = max(0, round((head_h - head_recess) * 100) / 100);
 // Where the thread ends, measured from the midplane. Because head_recess is derived as
 // exactly what is missing, this lands on the cap's outer face whenever the nut is fully
 // sunk -- so no thread stands proud of the bike.
-screw_tip     = -(axle_face - head_recess) + screw_len;
-screw_tip_out = max(0, round((screw_tip - axle_face) * 100) / 100);
-screw_min_len = screw_span + nut_h - min(nut_h, recess_max) - recess_max;
+screw_tip       = -(axle_face_head - head_recess) + screw_len;
+screw_tip_out   = max(0, round((screw_tip - axle_face) * 100) / 100);
+screw_min_len   = 2 * axle_face + nut_h - nut_sink_max - recess_max;
 
 // --- the parts -------------------------------------------------------
 // Each file owns its own derived values, asserts, echo lines and geometry.
@@ -529,7 +541,7 @@ module axle_hardware(x, z) {
     translate([x, 0, z]) {
         color("Silver") tube(od = bearing_od, id = bearing_id, h = bearing_t, orient = BACK, anchor = CENTER);
         color("DimGray") {
-            back(axle_face - head_recess)
+            back(axle_face_head - head_recess)
                 screw(screw_full, head = "socket", thread = false, orient = BACK, anchor = "head_bot");
             fwd(axle_face - nut_depth) nut(screw_spec, thread = false, orient = BACK, anchor = TOP);
         }
@@ -585,7 +597,7 @@ module wheel_print(d) {
 // stands vertical, so a cap prints with no overhang and no support, and the one pocket it
 // has opens at the bed.
 module cap_print(nut) {
-    up(axle_face) xrot(-90) cap_part(nut);
+    up(nut ? axle_face : axle_face_head) xrot(-90) cap_part(nut);
 }
 
 module print_plate() {

@@ -15,9 +15,13 @@ separate printed part: **A, the axle cap**, two per wheel.
                                                       0.1 mm of air ┘
 
    ┌─────── one axle cap ───────┐ ┌─ 693ZZ ─┐ ┌─────── the other ───────┐
-   [head]  flange  boss  pilot  collar | collar  pilot  boss  flange  [nut]
-   <────────────────── M3 x 25, 28.8 mm cap to cap ──────────────────>
+   [head]  FLANGE  boss  pilot  collar | collar  pilot  boss  flange  [nut]
+   <────────────────── M3 x 30, 33 mm cap to cap ────────────────────>
 ```
+
+The half above is the nut end. The head end is the same but for its flange, which is
+7.2 mm thick instead of 3, so its face is at 18.6 mm: that is what takes up an M3 x 30
+(see below).
 
 - **W4** runs straight through the wheel — which is what keeps it symmetric — as a 10 mm
   straight band at 8.1 mm with a 45-degree conical lead-in at each end, so the bearing
@@ -93,30 +97,37 @@ in the cheek matches it. It does three things:
 The flat has to stop short of the straight pilot or it would stop tracing the bearing
 seat — asserted, with 0.3 mm to spare at the defaults.
 
-## Why an M3 x 25 reaches
+## Why an M3 x 30 fits
 
-A bare screw and nut would need 31.2 mm to span 28.8 mm of cap-to-cap and still reach the
-far face of the nut. Sinking both ends is what gets it down to 25 mm — and it is also what
-keeps the hardware out of the way. The nut goes into a hex pocket in the left cap until it
-is flush, and whatever length the screw is still short by is counterbored under the head
-on the right:
+A bare screw and nut would need 31.2 mm to span two plain caps (28.8 mm cap to cap) and
+still reach the far face of the nut. Sinking the nut is what keeps that hardware out of
+the way: it goes into a hex pocket in the left cap until it is flush. What happens to
+the head then depends on the screw's length:
+
+- **A shorter screw** has the head counterbored into the right cap for whatever it is
+  still short by. 22 mm is the shortest the caps take, and at 25 mm the head was buried
+  0.8 mm down its counterbore.
+- **A longer screw** would leave the head standing proud, so instead the right cap's
+  flange grows thicker by exactly the excess. With both plain caps, the screw that sits
+  flush at both ends is 25.8 mm; an **M3 x 30** is 4.2 mm longer, so the head-end flange
+  is 3 + 4.2 = **7.2 mm** and the caps are 33 mm apart.
 
 ```
-   left cap                right cap
-   =========               =========
-   | [nut]  |              |  [head]|
-   | 2.4 mm |              | 3.8 mm |
-   | sunk,  |              | sunk,  |
-   | flush  |              | buried |
-   =========               =========
+   left cap                right cap, M3 x 30
+   =========               ==============
+   | [nut]  |              |       [head]|
+   | 2.4 mm |              |  7.2 mm     |
+   | sunk,  |              |  flange,    |
+   | flush  |              |  head flush |
+   =========               ==============
 ```
 
-None of that is chosen: `recess_total` is simply what the chosen screw is short by, the
-nut takes as much of it as its own thickness allows, and the head counterbore takes the
-rest. Because the head's seat moves inboard by exactly the shortfall, **the thread ends
-flush with the cap's outer face**. At the defaults nothing metal stands outside the bike
-at all — the head is buried 0.8 mm down its counterbore. An assert names the shortest
-screw the caps can take (22 mm) and the render echoes every one of these numbers.
+None of that is chosen: `recess_total` is what the chosen screw is short by, the nut takes
+as much of it as its own thickness allows, and the head counterbore takes the rest;
+`cap_head_extra` is what it is too long by, and the head cap's flange takes all of it.
+Either way **the thread ends flush with the left cap's outer face** and no metal stands
+outside the bike. An assert names the shortest screw the caps can take (22 mm), and the
+render echoes every one of these numbers.
 
 A pocket may run from a cap's outer face down through its flange and into its boss, but no
 further: past the boss the cap tapers into the pilot and then the collar, neither of which
