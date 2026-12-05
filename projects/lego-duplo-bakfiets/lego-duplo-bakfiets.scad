@@ -119,62 +119,45 @@ beam_w = 22.6; // [10:0.2:30]
 // X position of the centre of the 2x2 cargo-box mounting deck, mm
 deck_x = 70;   // [40:1:80]
 
-// --- steering fork and handlebar (F5) -------------------------------------
-// A Harley-style front end: two raked fork tubes in a pair of triple clamps, two risers
-// on the top clamp, and an ape-hanger bar whose tall vertical uprights are the grips.
-// "steer_" keeps these apart from the wheel forks' fork_* parameters.
+// --- steering column and handlebar (F5) ----------------------------------
+// One big column up from the beam, and on top of it a handlebar with an arch -- an
+// upside-down U -- for each hand. The hand closes on the arch's outer leg, which is
+// vertical, because that is the only kind of bar a DUPLO figure can hold.
 //
-// X position of the handlebar's uprights, the grips, mm
-bar_x         = 43;    // [36:1:50]
-// Height of the bar's centre section above the ground, mm: where it sits on the risers.
-// The rest of the bar climbs from here, so this sets the height of the whole front end.
-bar_z         = 40;    // [32:1:56]
+// Diameter of the steering column, mm
+column_d      = 11;   // [8:0.5:12]
+// X position of the column's axis where it leaves the top of the beam, mm. Behind it is
+// the rider's footrest, in front of it the cargo box, and the column fills the gap: its
+// back merges into the footrest and its front stays clear of the box (asserted).
+column_x      = 45.5; // [40:0.5:50]
+// Rake of the column, degrees back from vertical
+column_rake   = 3;    // [0:0.5:8]
+// X position of the handlebar, mm. The whole bar stands in this plane, square to the
+// ground, on top of the column.
+bar_x         = 43;   // [36:1:50]
+// Height of the top of the column above the ground, mm, which is where the bar's centre
+// section sits. The rest of the bar climbs from here.
+bar_z         = 36;   // [30:1:50]
 // Distance between the centres of the two grips, mm. This is a DUPLO figure's hand
 // spacing, measured on a real figure at 38 mm, so the grips sit exactly where its hands
 // are. docs/duplo-figure.md has everything known about the figure.
-bar_grip_span = 38;    // [30:0.5:48]
+bar_grip_span = 38;   // [30:0.5:48]
 // Diameter of the handlebar, mm. This is what a DUPLO figure's hands close around, so it
 // is the first thing to change if the figure will not hold on. LEGO does not publish one:
 // 6.4 mm (System's 3.18 mm bar at DUPLO's 2x scale) was too thick on a print, and so was
 // 5.4 mm. 5.2 is the next try.
-bar_d         = 5.2;   // [4:0.1:10]
-// Length of each vertical upright, mm, bend to bend. A figure's hands only close on a
-// vertical bar, so this is the grip; printed upright it is a plain vertical rod.
-bar_grip_len  = 16;    // [8:0.5:24]
-// Length of the tip at the top of each upright that bends back toward the rider, mm. It
-// climbs at 45 degrees, so it prints without support. 0 leaves the uprights plain.
-bar_pullback  = 6;     // [0:0.5:12]
-// Radius of every bend in the bar, measured on its centreline, mm
-bar_bend_r    = 3;     // [1:0.5:6]
-// Rake of the fork tubes, degrees back from vertical. A real Harley is near 30; the fork
-// here has about 11 mm of room between the rider's wall and the cargo box, and this is
-// what fits it. The render echoes both clearances.
-steer_rake    = 6;     // [0:1:12]
-// Distance between the centres of the two fork tubes, mm. They stand on the beam, so it
-// caps this: each flared foot has to stay inside the beam's width (asserted).
-steer_tube_span = 14;  // [8:0.5:16]
-// Diameter of the fork tubes (the stanchions), mm
-steer_tube_d    = 5;   // [3:0.5:8]
-// Diameter of the fat lower legs (the sliders) the tubes come out of, mm
-steer_slider_d  = 7;   // [4:0.5:10]
-// Height of the sliders above the top of the beam, mm
-steer_slider_h  = 10;  // [4:0.5:20]
-// How much wider each slider's foot is than the slider, where it flares into the beam.
-// Printed upright the layer lines run across the fork, so this is what keeps it on.
-steer_flare     = 1.2; // [1:0.05:1.6]
-// Thickness of each triple clamp, mm
-steer_clamp_t   = 2.5; // [1.6:0.1:5]
-// Gap between the lower and the top triple clamp, mm: the length of the neck between them
-steer_clamp_gap = 3;   // [1:0.5:10]
-// How far a triple clamp reaches past the tubes all round, mm. Its underside is
-// chamfered at 45 degrees over that distance, so it prints without support.
-steer_clamp_lip = 1.5; // [0.5:0.1:3]
-// Diameter of the neck between the two triple clamps, mm
-steer_neck_d    = 6;   // [3:0.5:10]
-// Height of the two risers from the top clamp up to the bar's centreline, mm
-steer_riser_h   = 4;   // [2:0.5:10]
-// Diameter of the risers, mm
-steer_riser_d   = 6;   // [4:0.5:10]
+bar_d         = 5.2;  // [4:0.1:10]
+// Height of each grip, mm: the arch's outer leg, from its bend at the foot to where the
+// arch starts to curve over. A figure's hands only close on a vertical bar, so this is the
+// whole grip; printed upright it is a plain vertical rod.
+bar_grip_len  = 13.5; // [8:0.5:24]
+// Width of each arch, mm, centre to centre of its two legs. Its outer leg is the grip; its
+// inner leg comes back down onto the bar's arm, so every grip is held at both ends. Much
+// past 10.5 the inner leg would land on the column's shoulder (asserted).
+bar_arch_w    = 10;   // [7:0.5:10.5]
+// Radius of the bends at the foot of each grip and where the bar leaves the column, mm,
+// measured on the bar's centreline
+bar_bend_r    = 3;    // [1:0.5:6]
 
 // --- rider -------------------------------------------------------------
 // X position of the rider's two foot studs, mm
@@ -522,11 +505,13 @@ assert(
     deck_x + box_rear_x - tent_wall > bar_x + bar_d / 2 + 1,
     "the box/tent back wall hits the handlebar: raise deck_x or lower bar_x"
 );
-// F5's fork is raked back as it rises, so its flared feet, where it meets the beam, are
-// the part of it that comes closest to the cargo box.
+// F5's column is raked back as it rises, so its foot, where it leaves the beam, is the
+// part of it that comes closest to the cargo box; if it is tall enough to reach the tent's
+// skirt, that is checked too.
 assert(
-    deck_x + box_rear_x > steer_x(box_z0) + steer_foot / 2 + 0.5,
-    "the feet of the steering fork run into the back of the cargo box: lower bar_x or steer_rake, or raise deck_x"
+    deck_x + box_rear_x > column_front_x(box_z0) + 0.5 &&
+        (bar_z < tent_z0 || deck_x + box_rear_x - tent_wall > column_front_x(tent_z0) + 0.5),
+    "the steering column runs into the back of the cargo box or the tent: lower column_x or column_d, or raise deck_x"
 );
 assert(
     plate_w <= 325 && plate_d <= 320,
@@ -552,7 +537,9 @@ echo(
     str(
         "F5 hand room: ",
         deck_x + box_rear_x - tent_wall - (bar_x + bar_d / 2),
-        " mm between the front of each grip and the tent's back wall"
+        " mm between the front of each grip and the tent's back wall; the column's foot is ",
+        deck_x + box_rear_x - column_front_x(box_z0),
+        " mm clear of the cargo box"
     )
 );
 echo(str("F2 deck studs ", beam_z1, " -> ", deck_stud_top, " mm; B3 socket cavity is ", duplo_plate_h - 1, " mm deep"));
