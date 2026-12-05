@@ -128,21 +128,22 @@ There is no saddle. The rider stands and straddles, the way DUPLO figures ride t
 The foot studs are exactly one DUPLO pitch apart so a figure's feet clip straight onto
 them, and the wall between fits the 6.6 mm gap the studs leave. It is 3 mm thick and 15 mm
 tall — thin enough to pass between a figure's legs, tall enough to reach its hips, which
-is what stops it rocking off the studs. F5's column is raked back as it rises, so the
-taller the wall the closer its rounded top comes to the column: at 15 mm the gap is
-0.5 mm, echoed every render. Raise `bar_x` or lower `rider_x` before raising the wall.
+is what stops it rocking off the studs. F5's triple clamps sit just in front of the
+wall's top, and the fork is raked back as it rises, so the taller the wall the closer it
+comes to them: at 15 mm the gap is 1.2 mm, asserted and echoed every render. Raise `bar_x`
+or lower `rider_x` before raising the wall.
 Both wall sizes are estimates: nobody has measured a figure's legs yet
 ([duplo-figure.md](duplo-figure.md)).
 
 **Why the bike is 116 mm long.** A DUPLO stud is 9.4 mm wide on a 16 mm pitch, so its
 inner edge sits only 3.3 mm from the centreline — inside the 12 mm rear tyre. The foot
 studs therefore cannot pass over the tyre at any height below its top, which pins the
-rider between the rear wheel and the steering column. There was not 9.4 mm of room there
+rider between the rear wheel and the steering fork. There was not 9.4 mm of room there
 at the original 104 mm wheelbase, so the wheelbase was stretched and the box and handlebar
 moved forward; going to 42 mm wheels stretched it again. It came back *in* to 116 mm once
 the front wheel shrank to a third below the rear: the box's sloped front face clears a
 28 mm wheel 12 mm earlier than a 42 mm one, which is what lets the box sit over the wheel
-instead of behind it. The studs clear the foot of the column by 3.4 mm, asserted.
+instead of behind it. The studs clear the feet of the steering fork by 4.9 mm, asserted.
 
 ### F4, the rear rack
 
@@ -173,61 +174,74 @@ its edge. Printed flat that flare is a shallow outward slope rather than an over
 `rack_w <= 2 * (fork_y1 + rack_t)` keeps it under 45 degrees and `rack_w >= 2 * fork_y1`
 keeps the stays covered. Both are asserted.
 
-### F5, the steering column and handlebar
+### F5, the steering fork and handlebar
 
-Three separate members, not one fused web:
+A Harley-style front end: a pair of raked fork tubes in triple clamps, two risers, and an
+ape-hanger bar.
 
 ```
       seen from the rear
 
-      o                       o   <- grips: two vertical rods, 38 mm apart
-      |                       |      centre to centre, one per hand
+      o                       o   <- tips, pulled back toward the rider at 45 deg
       |                       |
-      o=======================o   <- crossbar, bridged strut top to strut top
-        \                   /
-          \               /       <- brace: two struts, one to the foot
-            \           /            of each grip
-              \       /
-                \   /
-                  |               <- one point on the column
-                  |               <- column: a plain cylinder
-                 /_\              <- flared foot into the beam
+      |                       |   <- grips: the vertical uprights, 38 mm apart
+      |                       |      centre to centre, one per hand
+       \                     /
+         \                 /      <- arms, climbing at 45 deg
+           \_____________/        <- centre section, 14 mm across the risers
+             [_]     [_]          <- risers
+          [=============]         <- top triple clamp
+             |   [ ]   |          <- neck
+          [=============]         <- lower triple clamp
+             |         |          <- fork tubes, raked 6 deg back
+             #         #          <- sliders
+            /#\       /#\         <- flared into the beam
+      ===========================
 ```
 
-- The **column** is a cylinder, raked back slightly, flaring at its foot where it meets
-  the beam. Printed upright the layer lines run across it, so the flare is what keeps the
-  base from snapping off.
-- The **brace** is a triangle: one point on the top of the column, one at the foot of each
-  grip. It stops the bar twisting without fusing it to the column. `bar_brace_h` is its
-  height: 24 mm stands the struts at 51.6 degrees from horizontal.
-- The **bar** is a straight crossbar between the two strut tops, with a **grip** standing
-  straight up `bar_grip_len` (10 mm) off each end.
+- The **fork** is two 5 mm tubes, 14 mm apart, raked back 6 degrees, each coming out of a
+  7 mm slider that flares into the beam. Printed upright the layer lines run across them,
+  so the flare is what keeps them on. A real Harley rakes near 30 degrees, but the fork
+  here has about 11 mm of length between the rider's wall and the cargo box, and 6 is what
+  fits: its feet stay 0.5 mm or more off the box (asserted) and the clamps 1.2 mm off the
+  wall (asserted and echoed).
+- Two **triple clamps** hold the tubes, with a neck between them on the midplane. Each
+  clamp's underside is chamfered at 45 degrees out to its 1.5 mm lip, and between the
+  tubes it bridges 9 mm, so neither needs support.
+- Two **risers** on the top clamp carry the bar at `bar_z` = 40 mm.
+- The **ape hanger** climbs at 45 degrees from each riser out to an upright, stands
+  straight up for `bar_grip_len` (16 mm), then bends back toward the rider at 45 degrees
+  for `bar_pullback` (6 mm). It is one 5.2 mm tube swept along a path with every corner
+  rounded to `bar_bend_r` (BOSL2's `round_corners()` and `path_sweep()`).
 
-**Why the grips are vertical, and 38 mm apart.** A DUPLO figure's hands only close on a
-vertical bar — a printed bike showed it — so no horizontal bar would do, however thin.
-The grips stand straight up, and they sit exactly where the hands are: `bar_grip_span` is
-the figure's hand spacing, 38 mm centre to centre, measured on a real figure. What is
+**Why ape hangers.** A DUPLO figure's hands only close on a vertical bar — a printed bike
+showed it — so no horizontal bar would do, however thin. On an ape hanger the tall
+uprights are the obvious grips, and they sit exactly where the hands are: `bar_grip_span`
+is the figure's hand spacing, 38 mm centre to centre, measured on a real figure. What is
 known about the figure, and what is still a guess, is in [duplo-figure.md](duplo-figure.md).
 
-The crossbar stays at `bar_z` = 52 mm and the grips rise from it, which gives the hand
-7.4 mm of clear grip between the top of the crossbar and the rounded tip, at 32.6 to 40 mm
-above the footrest. Nobody has measured how high the hands are, and a vertical grip does
-not need it: the hand closes wherever along it the arm puts it.
+Each upright has 13.5 mm of straight bar between its two bends, from z = 53.2 to 66.8 mm,
+which is 31.2 to 44.8 mm above the footrest. Nobody has measured how high the hands are,
+and a long vertical grip does not need it: the hand closes wherever along it the arm puts
+it. The grips sit inside the rain tent's width, 4.5 mm behind its back wall — the room a
+hand has in front of a grip, echoed every render as "F5 hand room". The bar is the
+tallest thing on the bike, its tips at 74.8 mm against the tent roof's 69.2.
 
-The grips sit inside the rain tent's width, 4.5 mm behind its back wall — the room a hand
-has in front of a grip, echoed every render as "F5 hand room". The handlebar is no longer
-the widest part of the bike (43.2 mm across the grips); the tent is.
+**The 45-degree arms are not only styling.** Printed upright, a bar running out flat from
+the risers to the grips would be a 12 mm cantilever on each side, which is what made the
+old horizontal grips droop. Climbing at 45 degrees it prints without support, and so do
+the pulled-back tips, which is why they climb at 45 rather than running back level. The
+one bridge left in the bar is its 14 mm centre section between the two risers.
 
-`bar_d = 5.2` mm, grips and crossbar alike. LEGO publishes no DUPLO bar diameter: 6.4 mm
-(System's 3.18 mm bar at DUPLO's 2x scale) and then 5.4 mm were both too thick on a print,
-and 5.2 is the next try. It is still the first thing to adjust if a hand will not close.
+`bar_d = 5.2` mm. LEGO publishes no DUPLO bar diameter: 6.4 mm (System's 3.18 mm bar at
+DUPLO's 2x scale) and then 5.4 mm were both too thick on a print, and 5.2 is the next try.
+It is still the first thing to adjust if a hand will not close.
 
-**Printing.** Each grip is a vertical rod, so it prints with nothing overhanging; the
-horizontal grips this replaced were 10 mm unsupported cantilevers. The crossbar is now
-the one bridge in F5, 38 mm between the two strut tops, anchored at both ends. The price
-of upright grips is that their layer lines run across them, so a grip is weakest where it
-leaves the crossbar — and it cannot simply be made thicker, because its diameter is set by
-the hand. If one snaps, print the frame with more walls before shortening `bar_grip_len`.
+**Printing.** Everything in F5 prints upright, so its layer lines run across the tubes,
+the uprights and the risers. The weak spots are the slider feet, where the flare helps,
+and the bends at the foot of each upright, where a figure being pulled off the bike
+levers on the bar. The bar's diameter is set by the hand, so it cannot simply be made
+thicker: print the frame with more walls first.
 
 ### F8, the kickstand, and standing up without one
 
@@ -452,7 +466,7 @@ parameter and defaults smaller than `badge_size`.
 | | | |
 |---|---|---|
 | **F1** | Beam | 22.6 mm wide — exactly the fork, so the cheeks are its own edges |
-| | Assembled envelope | 151.1 x 45.8 x 69.2 mm (the rain tent is the widest part) |
+| | Assembled envelope | 151.1 x 45.8 x 74.8 mm (the rain tent is the widest part, the handlebar the tallest) |
 | | Wheelbase | 116 mm |
 | **W** | Rear wheel | 42 mm diameter, 12 mm tread, 6 lightening holes |
 | **W** | Front wheel | 28.1 mm diameter — two thirds of the rear — same 12 mm tread, solid web |
@@ -464,15 +478,16 @@ parameter and defaults smaller than `badge_size`.
 | **A** | Axle cap | 4.6 mm collar reaching 9.4 mm in from a 14.05 x 3 mm flange, on a 9.5 mm keyed boss |
 | **A** | Axle | M3 x 30 screw + M3 nut per wheel, clamping 33 mm cap to cap; nut sunk flush, head flush on a 7.2 mm head-end flange |
 | **F6** | Fork root | 99 mm² minimum section between axle and beam, 2 mm corner fillet |
-| **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.4 mm clear of the column |
-| **F3** | Straddle wall | 3 mm thick, 15 mm tall, top 0.5 mm clear of the column |
+| **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 4.9 mm clear of the steering fork |
+| **F3** | Straddle wall | 3 mm thick, 15 mm tall, 1.2 mm clear of the triple clamps |
 | **F4** | Rear rack | two studs 16 mm apart, 26 mm platform covering its 23.8 mm stays |
-| **F5** | Handlebar | 5.2 mm crossbar with two vertical grips, 38 mm apart centre to centre, each rising 10 mm; 4.5 mm in front of each grip to the tent |
+| **F5** | Steering fork | two 5 mm tubes in 7 mm sliders, 14 mm apart, raked 6°, in two triple clamps |
+| **F5** | Handlebar | 5.2 mm ape hanger: vertical uprights 38 mm apart centre to centre, 13.5 mm of straight grip each at z = 53.2–66.8 mm, 4.5 mm in front of each to the tent |
 | **B** | Cargo box | 58.8 x 41.8 mm at the rim, 35.8 mm square at the floor |
 | **B4** | Side badge | "Celeste" at 6 mm, about 35.8 x 12.4 mm, 0.8 mm proud, on 42.4 mm of flat wall |
 | **T** | Headroom under the tent | 44 mm above the box floor |
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
 | **T5** | Roof badge | "Celeste" at 5 mm, about 30.9 x 11.4 mm, 0.8 mm deep, on a 39.8 mm square roof |
-| | Print plate | 215.7 x 119.1 x 50.7 mm, all nine pieces at once |
-| | Solid volume | F 44.4, B 15.3, T 10.0, W 10.9 rear and 5.8 front cm³ |
+| | Print plate | 215.7 x 119.1 x 70.8 mm, all nine pieces at once |
+| | Solid volume | F 43.0, B 15.3, T 10.0, W 10.9 rear and 5.8 front cm³ |
 | | Mass (upper bound, solid x 1.27) | ~110 g for all 9 pieces; far less at 15% infill |
