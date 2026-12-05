@@ -115,34 +115,35 @@ ground_clearance = 4;   // [2:0.5:10]
 // (2 x fork_y1 = 22.6 mm at the defaults), so the cheeks are the beam's own outer edges:
 // narrower and they stand proud of it as fins, wider and the beam stands proud of them.
 // Both are asserted, and the F6 echo prints the two widths side by side.
-beam_w       = 22.6;    // [10:0.2:30]
+beam_w        = 22.6;   // [10:0.2:30]
 // X position of the centre of the 2x2 cargo-box mounting deck, mm
-deck_x       = 70;      // [40:1:80]
+deck_x        = 70;     // [40:1:80]
 // X position of the handlebar, mm
-bar_x        = 43;      // [20:1:50]
-// Height of the handlebar above the ground, mm
-bar_z        = 52;      // [35:1:70]
-// Total handlebar width, mm, tip to tip. The floor on this is the rain tent: below about
-// 51 mm the grips stop standing proud of it. The render echoes the clearance.
-bar_w        = 52;      // [30:1:72]
-// Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close
-// around, so it is the first thing to change if the figure will not hold on. LEGO does
-// not publish a DUPLO bar diameter: 6.4 mm was System's 3.18 mm bar at DUPLO's 2x scale,
-// but a figure could not close its hands on that, so this is 1 mm under it.
-bar_d        = 5.4;     // [4:0.1:10]
-// Length of bare bar left at each end for a hand to grip, mm. The bar is straight and
-// horizontal, so this is also how far each end reaches past the strut holding it up:
-// printed flat that length is an unsupported overhang, which the render echoes.
-bar_grip_len = 10;      // [6:0.5:20]
-// Height of the handlebar above the top of the steering column, mm. This is the height
+bar_x         = 43;     // [20:1:50]
+// Height of the handlebar's crossbar above the ground, mm. The two grips stand up from it.
+bar_z         = 52;     // [35:1:70]
+// Distance between the centres of the two grips, mm. This is a DUPLO figure's hand
+// spacing, measured on a real figure at 38 mm, so the grips sit exactly where its hands
+// are. docs/duplo-figure.md has everything known about the figure.
+bar_grip_span = 38;     // [30:0.5:48]
+// Diameter of the handlebar, grips included, mm. This is what a DUPLO figure's hands
+// close around, so it is the first thing to change if the figure will not hold on. LEGO
+// does not publish one: 6.4 mm (System's 3.18 mm bar at DUPLO's 2x scale) was too thick
+// on a print, and so was 5.4 mm. 5.2 is the next try.
+bar_d         = 5.2;    // [4:0.1:10]
+// How far each grip rises above the crossbar's centreline, mm. A figure's hands only close
+// on a vertical bar, so the grips stand straight up; printed upright each one is a plain
+// vertical rod, with nothing overhanging.
+bar_grip_len  = 10;     // [6:0.5:20]
+// Height of the crossbar above the top of the steering column, mm. This is the height
 // of the brace triangle: raising it narrows the triangle and stands its struts up.
-bar_brace_h  = 24;      // [10:1:32]
+bar_brace_h   = 24;     // [10:1:32]
 // Diameter of the two struts bracing the bar back to the column, mm
-bar_brace_d  = 5;       // [3:0.5:9]
+bar_brace_d   = 5;      // [3:0.5:9]
 // Diameter of the steering column, mm
-column_d     = 9;       // [5:0.5:14]
+column_d      = 9;      // [5:0.5:14]
 // How much wider the foot of the steering column is than the column itself
-column_flare = 1.3;     // [1:0.05:2]
+column_flare  = 1.3;    // [1:0.05:2]
 
 // --- rider -------------------------------------------------------------
 // X position of the rider's two foot studs, mm
@@ -508,13 +509,13 @@ echo(
     )
 );
 echo(str("print plate ", plate_w, " x ", plate_d, " mm (build volume is 325 x 320)"));
-// How far each handlebar grip stands outboard of the tent at the bar's own height. This
-// is what decides whether a figure's hands reach the bar with nothing in the way.
+// The grips stand inside the tent's width, just behind its back wall, so the room a
+// figure's hand has to close round a grip is the gap between the two.
 echo(
     str(
-        "F5 grip clears the tent by ",
-        bar_w / 2 - bar_d / 2 - tent_sy(max(0, bar_z - box_rim_z)) / 2,
-        " mm per side"
+        "F5 hand room: ",
+        deck_x + box_rear_x - tent_wall - (bar_x + bar_d / 2),
+        " mm between the front of each grip and the tent's back wall"
     )
 );
 echo(str("F2 deck studs ", beam_z1, " -> ", deck_stud_top, " mm; B3 socket cavity is ", duplo_plate_h - 1, " mm deep"));
