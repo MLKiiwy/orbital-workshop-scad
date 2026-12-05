@@ -148,9 +148,10 @@ bar_x         = 43;   // [36:0.5:50]
 // Height of the lower end of each grip's straight part above the ground, mm: where a hand
 // takes hold. The grip's round tip hangs bar_d / 2 lower.
 bar_grip_z    = 52;   // [40:1:64]
-// Distance between the centres of the two grips, mm. This is a DUPLO figure's hand
-// spacing, measured on a real figure at 38 mm, so the grips sit exactly where its hands
-// are. docs/duplo-figure.md has everything known about the figure.
+// Distance between the centres of the two grips, mm. A DUPLO figure's hands are 35 mm
+// apart centre to centre; the grips are 3 mm wider than that, and the bike's owner kept
+// them at 38 after looking at this design. docs/duplo-figure.md has everything known
+// about the figure.
 bar_grip_span = 38;   // [30:0.5:48]
 // Diameter of the handlebar, mm. This is what a DUPLO figure's hands close around, so it
 // is the first thing to change if the figure will not hold on. LEGO does not publish one:

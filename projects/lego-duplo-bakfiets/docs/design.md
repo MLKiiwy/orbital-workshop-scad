@@ -212,9 +212,10 @@ drew; the dimensions below are what fits between the rider and the cargo box.
 
 **Why a hook with a free end.** A DUPLO figure's hands only close on a vertical bar — a
 printed bike showed it — and they hold a bar at its free end. So each grip hangs straight
-down with nothing under it, and the grips sit exactly where the hands are: `bar_grip_span`
-is the figure's hand spacing, 38 mm centre to centre, measured on a real figure. What is
-known about the figure, and what is still a guess, is in [duplo-figure.md](duplo-figure.md).
+down with nothing under it. The grips are `bar_grip_span` = 38 mm apart centre to centre.
+The figure's hands are 35 mm apart; the bike's owner looked at this design with the grips
+at 38 and kept them there. What is known about the figure, and what is still a guess, is
+in [duplo-figure.md](duplo-figure.md).
 
 The straight part of each grip runs from z = 52 to 64 mm, which is 30 to 42 mm above the
 footrest. Nobody has measured how high the hands are; the grip gives them 12 mm to find
