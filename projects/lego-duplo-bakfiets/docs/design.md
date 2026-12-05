@@ -131,6 +131,8 @@ tall — thin enough to pass between a figure's legs, tall enough to reach its h
 is what stops it rocking off the studs. F5's column is raked back as it rises, so the
 taller the wall the closer its rounded top comes to the column: at 15 mm the gap is
 0.5 mm, echoed every render. Raise `bar_x` or lower `rider_x` before raising the wall.
+Both wall sizes are estimates: nobody has measured a figure's legs yet
+([duplo-figure.md](duplo-figure.md)).
 
 **Why the bike is 116 mm long.** A DUPLO stud is 9.4 mm wide on a 16 mm pitch, so its
 inner edge sits only 3.3 mm from the centreline — inside the 12 mm rear tyre. The foot
@@ -176,46 +178,56 @@ keeps the stays covered. Both are asserted.
 Three separate members, not one fused web:
 
 ```
-      seen from the rear, the tent drawn in dashes
+      seen from the rear
 
-      o===========================o   <- bar: one straight cylinder
-      '--grip--' \         / '--grip--'
-       :  :::::::  \       /  :::::::  :
-       :  :: tent   \     /    tent ::  :   <- brace: two struts,
-       :  ::::::::   \   /   :::::::::  :      two points on the bar
-                      \ /
-                       |                <- one point on the column
-                       |                <- column: a plain cylinder
-                      /_\               <- flared foot into the beam
+      o                       o   <- grips: two vertical rods, 38 mm apart
+      |                       |      centre to centre, one per hand
+      |                       |
+      o=======================o   <- crossbar, bridged strut top to strut top
+        \                   /
+          \               /       <- brace: two struts, one to the foot
+            \           /            of each grip
+              \       /
+                \   /
+                  |               <- one point on the column
+                  |               <- column: a plain cylinder
+                 /_\              <- flared foot into the beam
 ```
 
 - The **column** is a cylinder, raked back slightly, flaring at its foot where it meets
   the beam. Printed upright the layer lines run across it, so the flare is what keeps the
   base from snapping off.
-- The **brace** is a triangle: one point on the top of the column, two on the bar. It
-  stops the bar twisting without fusing it to the column. `bar_brace_h` is its height, so
-  raising it narrows the triangle and stands its struts up — 24 mm gives struts at 56
-  degrees from horizontal and a 67 degree apex.
-- The **bar** is one straight horizontal cylinder, left bare for `bar_grip_len` at each
-  end so a figure can close its hands round it.
+- The **brace** is a triangle: one point on the top of the column, one at the foot of each
+  grip. It stops the bar twisting without fusing it to the column. `bar_brace_h` is its
+  height: 24 mm stands the struts at 51.6 degrees from horizontal.
+- The **bar** is a straight crossbar between the two strut tops, with a **grip** standing
+  straight up `bar_grip_len` (10 mm) off each end.
 
-At 52 mm tip to tip the bar is wider than the tent (45.8 mm), so each grip stands 1.4 mm
-clear of it at its own height — about 4 mm of bar proud on each side — and a figure's
-hands reach it with nothing in the way. Echoed every render. The tent sets the floor on
-`bar_w`: below about 51 mm the grips stop standing proud at all.
+**Why the grips are vertical, and 38 mm apart.** A DUPLO figure's hands only close on a
+vertical bar — a printed bike showed it — so no horizontal bar would do, however thin.
+The grips stand straight up, and they sit exactly where the hands are: `bar_grip_span` is
+the figure's hand spacing, 38 mm centre to centre, measured on a real figure. What is
+known about the figure, and what is still a guess, is in [duplo-figure.md](duplo-figure.md).
 
-**The grips are the one place this model needs care when printing.** A straight horizontal
-grip that is free for a hand *is* an unsupported cantilever of exactly that length: 10 mm
-at the defaults. The struts sit as far out as the wanted grip length allows (±16 mm,
-rising at 56 degrees), so the overhang is as short as a straight bar can make it, and the
-32 mm between them is a bridge anchored at both ends, which prints fine. If the tips
-droop, shorten `bar_grip_len` — that moves the struts outward one-for-one. There is no way
-to have both a straight horizontal grip and no overhang.
+The crossbar stays at `bar_z` = 52 mm and the grips rise from it, which gives the hand
+7.4 mm of clear grip between the top of the crossbar and the rounded tip, at 32.6 to 40 mm
+above the footrest. Nobody has measured how high the hands are, and a vertical grip does
+not need it: the hand closes wherever along it the arm puts it.
 
-`bar_d = 5.4` mm is a corrected estimate. LEGO publishes no DUPLO bar diameter. It started
-at 6.4 mm — System's 3.18 mm bar at DUPLO's nominal 2x scale — and a figure could not
-close its hands on that, so it is now 1 mm under the scaled figure. Still an estimate, and
-still the first thing to adjust if the figure will not hold on.
+The grips sit inside the rain tent's width, 4.5 mm behind its back wall — the room a hand
+has in front of a grip, echoed every render as "F5 hand room". The handlebar is no longer
+the widest part of the bike (43.2 mm across the grips); the tent is.
+
+`bar_d = 5.2` mm, grips and crossbar alike. LEGO publishes no DUPLO bar diameter: 6.4 mm
+(System's 3.18 mm bar at DUPLO's 2x scale) and then 5.4 mm were both too thick on a print,
+and 5.2 is the next try. It is still the first thing to adjust if a hand will not close.
+
+**Printing.** Each grip is a vertical rod, so it prints with nothing overhanging; the
+horizontal grips this replaced were 10 mm unsupported cantilevers. The crossbar is now
+the one bridge in F5, 38 mm between the two strut tops, anchored at both ends. The price
+of upright grips is that their layer lines run across them, so a grip is weakest where it
+leaves the crossbar — and it cannot simply be made thicker, because its diameter is set by
+the hand. If one snaps, print the frame with more walls before shortening `bar_grip_len`.
 
 ### F8, the kickstand, and standing up without one
 
@@ -440,7 +452,7 @@ parameter and defaults smaller than `badge_size`.
 | | | |
 |---|---|---|
 | **F1** | Beam | 22.6 mm wide — exactly the fork, so the cheeks are its own edges |
-| | Assembled envelope | 151.1 x 52 x 69.2 mm (the handlebar is the widest part) |
+| | Assembled envelope | 151.1 x 45.8 x 69.2 mm (the rain tent is the widest part) |
 | | Wheelbase | 116 mm |
 | **W** | Rear wheel | 42 mm diameter, 12 mm tread, 6 lightening holes |
 | **W** | Front wheel | 28.1 mm diameter — two thirds of the rear — same 12 mm tread, solid web |
@@ -455,12 +467,12 @@ parameter and defaults smaller than `badge_size`.
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 3.4 mm clear of the column |
 | **F3** | Straddle wall | 3 mm thick, 15 mm tall, top 0.5 mm clear of the column |
 | **F4** | Rear rack | two studs 16 mm apart, 26 mm platform covering its 23.8 mm stays |
-| **F5** | Handlebar | 5.4 mm straight bar, 52 mm tip to tip, 10 mm bare grip each end |
+| **F5** | Handlebar | 5.2 mm crossbar with two vertical grips, 38 mm apart centre to centre, each rising 10 mm; 4.5 mm in front of each grip to the tent |
 | **B** | Cargo box | 58.8 x 41.8 mm at the rim, 35.8 mm square at the floor |
 | **B4** | Side badge | "Celeste" at 6 mm, about 35.8 x 12.4 mm, 0.8 mm proud, on 42.4 mm of flat wall |
 | **T** | Headroom under the tent | 44 mm above the box floor |
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
 | **T5** | Roof badge | "Celeste" at 5 mm, about 30.9 x 11.4 mm, 0.8 mm deep, on a 39.8 mm square roof |
-| | Print plate | 215.7 x 127.9 x 50.7 mm, all nine pieces at once |
+| | Print plate | 215.7 x 119.1 x 50.7 mm, all nine pieces at once |
 | | Solid volume | F 44.4, B 15.3, T 10.0, W 10.9 rear and 5.8 front cm³ |
 | | Mass (upper bound, solid x 1.27) | ~110 g for all 9 pieces; far less at 15% infill |

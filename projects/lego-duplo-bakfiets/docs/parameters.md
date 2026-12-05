@@ -41,11 +41,11 @@ comments left on each one are the bounds it was designed within.
 | `beam_w` | `22.6` | Width of the main frame beam (Y), mm. It should be exactly as wide as the fork cheeks (2 x fork_y1 = 22.6 mm at the defaults), so the cheeks are the beam's own outer edges: narrower and they stand proud of it as fins, wider and the beam stands proud of them. Both are asserted, and the F6 echo prints the two widths side by side. |
 | `deck_x` | `70` | X position of the centre of the 2x2 cargo-box mounting deck, mm |
 | `bar_x` | `43` | X position of the handlebar, mm |
-| `bar_z` | `52` | Height of the handlebar above the ground, mm |
-| `bar_w` | `52` | Total handlebar width, mm, tip to tip. The floor on this is the rain tent: below about 51 mm the grips stop standing proud of it. The render echoes the clearance. |
-| `bar_d` | `5.4` | Diameter of the handlebar itself, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish a DUPLO bar diameter: 6.4 mm was System's 3.18 mm bar at DUPLO's 2x scale, but a figure could not close its hands on that, so this is 1 mm under it. |
-| `bar_grip_len` | `10` | Length of bare bar left at each end for a hand to grip, mm. The bar is straight and horizontal, so this is also how far each end reaches past the strut holding it up: printed flat that length is an unsupported overhang, which the render echoes. |
-| `bar_brace_h` | `24` | Height of the handlebar above the top of the steering column, mm. This is the height of the brace triangle: raising it narrows the triangle and stands its struts up. |
+| `bar_z` | `52` | Height of the handlebar's crossbar above the ground, mm. The two grips stand up from it. |
+| `bar_grip_span` | `38` | Distance between the centres of the two grips, mm. This is a DUPLO figure's hand spacing, measured on a real figure at 38 mm, so the grips sit exactly where its hands are. [duplo-figure.md](duplo-figure.md) has everything known about the figure. |
+| `bar_d` | `5.2` | Diameter of the handlebar, grips included, mm. This is what a DUPLO figure's hands close around, so it is the first thing to change if the figure will not hold on. LEGO does not publish one: 6.4 mm (System's 3.18 mm bar at DUPLO's 2x scale) was too thick on a print, and so was 5.4 mm. 5.2 is the next try. |
+| `bar_grip_len` | `10` | How far each grip rises above the crossbar's centreline, mm. A figure's hands only close on a vertical bar, so the grips stand straight up; printed upright each one is a plain vertical rod, with nothing overhanging. |
+| `bar_brace_h` | `24` | Height of the crossbar above the top of the steering column, mm. This is the height of the brace triangle: raising it narrows the triangle and stands its struts up. |
 | `bar_brace_d` | `5` | Diameter of the two struts bracing the bar back to the column, mm |
 | `column_d` | `9` | Diameter of the steering column, mm |
 | `column_flare` | `1.3` | How much wider the foot of the steering column is than the column itself |

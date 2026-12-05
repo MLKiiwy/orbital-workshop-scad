@@ -8,7 +8,7 @@
 //    F2  cargo deck       2x2 DUPLO studs up; part B clicks onto it
 //    F3  rider stand      a stud per foot plus the wall between the legs
 //    F4  rear rack        two studs over the back wheel (rear_rack)
-//    F5  steering         column, handlebar fan and grips
+//    F5  steering         column, brace, crossbar and two vertical grips
 //    F6  fork legs        one cheek each side of each wheel, mirrored
 //    F7  axles            screw hole, nut pocket, and the collar that holds
 //                         each wheel's bearing -- both cheeks, both wheels
@@ -34,13 +34,14 @@
 fork_tail = 8;
 
 // F5 geometry. The column stops short of the bar and two struts splay from its top out
-// to two points on the bar, so column, brace and bar stay three separate members. The
-// bar is straight and horizontal, so each end reaches bar_grip_len past its strut with
-// nothing under it; the struts sit as far out as the wanted grip length allows.
+// to the two ends of a straight crossbar, so column, brace and bar stay three separate
+// members. A grip stands straight up off each end of the crossbar, right over its strut:
+// a DUPLO figure's hands only close on a vertical bar, and they are bar_grip_span apart.
 column_x    = bar_x + 3; // where the column meets the beam
 column_foot = column_d * column_flare; // diameter of its flared foot
 column_top  = bar_z - bar_brace_h;
-brace_y     = bar_w / 2 - bar_grip_len; // where a strut meets the bar
+brace_y     = bar_grip_span / 2;    // where a strut meets the bar, at the foot of a grip
+grip_top_z  = bar_z + bar_grip_len; // centre of the round top of each grip
 
 // The beam stops this far short of each tyre's outermost radius. Both ends use the same
 // gap, so the frame is symmetric and the two fork roots are equally strong.
@@ -68,11 +69,18 @@ front_arch_z = max(beam_z1 + 2, front_axle_z + boss_d / 2 + 1.5);
 // printed extents of the frame, used by the print-plate layout
 // The rack reaches further back than the fork does once rack_len grows, so it, not the
 // wheel, can set the rear end of the printed frame.
-frame_x_min  = min(-fork_tail, rear_rack ? rack_x - rack_len / 2 : -fork_tail);
-frame_x_max  = wheelbase + fork_tail;
-// bar_w is the bar's full length, its round ends included, so the bar reaches exactly
-// bar_w / 2 -- and that is what makes the handlebar the widest thing on the bike.
-frame_y_half = max(beam_w / 2, fork_y1, bar_w / 2, rider_w / 2, rack_w / 2, kickstand ? kickstand_y : 0);
+frame_x_min = min(-fork_tail, rear_rack ? rack_x - rack_len / 2 : -fork_tail);
+frame_x_max = wheelbase + fork_tail;
+// The grips are the outermost part of the handlebar: bar_grip_span is centre to centre,
+// so each one reaches its own radius further out than that.
+frame_y_half = max(
+    beam_w / 2,
+    fork_y1,
+    bar_grip_span / 2 + bar_d / 2,
+    rider_w / 2,
+    rack_w / 2,
+    kickstand ? kickstand_y : 0
+);
 
 // --- validation ------------------------------------------------------
 assert(axle_z > ground_clearance, "wheel radius must exceed ground_clearance");
@@ -144,11 +152,20 @@ assert(
     rider_x + duplo_stud_d / 2 < column_x - column_foot / 2,
     "the rider's foot studs run into the foot of the steering column: lower rider_x or raise bar_x"
 );
+// The struts run from the column straight out to the grips, which sit where a figure's
+// hands are; so the brace height, not the grip span, is what keeps them printable.
 assert(
     bar_brace_h >= brace_y,
-    "the brace struts lie flatter than 45 degrees and will not print: raise bar_brace_h, or move them out with a shorter bar_grip_len"
+    str(
+        "the brace struts lie flatter than 45 degrees and will not print: raise bar_brace_h to at least ",
+        brace_y,
+        " mm"
+    )
 );
-assert(brace_y > bar_d, "bar_grip_len leaves no straight bar between the two brace struts: shorten it or widen bar_w");
+assert(
+    bar_grip_span > column_d + bar_d,
+    "bar_grip_span puts the two grips too close together to leave a crossbar between them: widen it"
+);
 assert(
     !rear_rack || rack_x + rack_len / 2 < rider_x - rider_len / 2,
     "the rear rack runs into the rider's footrest: lower rack_x or rack_len"
@@ -156,17 +173,21 @@ assert(
 
 echo(
     str(
-        "F5 bar: ",
-        bar_w,
-        " mm tip to tip, struts at +/-",
+        "F5 bar: two vertical ",
+        bar_d,
+        " mm grips ",
+        bar_grip_span,
+        " mm apart centre to centre, rising ",
+        bar_grip_len,
+        " mm off a crossbar at z=",
+        bar_z,
+        "; struts at +/-",
         brace_y,
         " at ",
         atan(bar_brace_h / brace_y),
-        " deg; each grip is ",
-        bar_grip_len,
-        " mm of bar with nothing under it, middle bridges ",
+        " deg; the crossbar bridges ",
         2 * brace_y,
-        " mm"
+        " mm between them"
     )
 );
 echo(
@@ -355,9 +376,10 @@ module frame_rear_rack() {
 
 // --- F5: steering column, handlebar and brace ------------------------
 // Three distinct members rather than one fused web: a round column up from the beam, two
-// struts splaying from its top to two points on the bar, and the bar itself -- one
-// straight horizontal cylinder, bare at each end so a DUPLO figure can close its hands
-// round it clear of the rain tent.
+// struts splaying from its top to the two ends of the bar, and the bar itself -- a
+// straight crossbar with a grip standing straight up off each end, because a DUPLO
+// figure's hands only close on a vertical bar. The grips are bar_grip_span apart, which
+// is exactly the figure's hand spacing.
 module frame_steering() {
     // column: a cylinder, raked back a little, flaring into the beam at its foot
     hull() {
@@ -368,15 +390,22 @@ module frame_steering() {
         translate([column_x, 0, beam_z0 + column_d]) sphere(d = column_d);
         translate([bar_x, 0, column_top]) sphere(d = column_d);
     }
-    // brace: a triangle standing on the bar -- one point on the column, two on the bar
+    // brace: a triangle standing on the bar -- one point on the column, one at the foot of
+    // each grip
     yflip_copy()
         hull() {
             translate([bar_x, 0, column_top]) sphere(d = bar_brace_d);
             translate([bar_x, brace_y, bar_z]) sphere(d = bar_brace_d);
         }
-    // bar: one straight horizontal cylinder, bare for bar_grip_len past each strut
+    // bar: straight between the struts, bridged from one strut top to the other ...
     translate([bar_x, 0, bar_z])
-        ycyl(d = bar_d, l = bar_w, rounding = bar_d / 2 - 0.01);
+        ycyl(d = bar_d, l = 2 * brace_y);
+    // ... then a bare vertical grip standing up off each end, its top rounded
+    yflip_copy()
+        hull() {
+            translate([bar_x, brace_y, bar_z]) sphere(d = bar_d);
+            translate([bar_x, brace_y, grip_top_z]) sphere(d = bar_d);
+        }
 }
 
 // --- F6: fork legs ----------------------------------------------------

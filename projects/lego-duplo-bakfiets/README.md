@@ -2,7 +2,7 @@
 
 > A DUPLO-compatible Dutch cargo bike: frame, cargo box, rain tent and two wheels.
 
-![The assembled bakfiets: green frame, khaki cargo box with "Celeste" moulded on the side, red rain tent, two black wheels](renders/assembled-v3.png)
+![The assembled bakfiets: green frame, khaki cargo box with "Celeste" moulded on the side, red rain tent, two black wheels](renders/assembled-v4.png)
 
 A toy "bakfiets" (Dutch front-loader cargo bike) at DUPLO scale, styled after a Dolly:
 long low frame, flared cargo box between the wheels, removable rain tent on top. LEGO has
@@ -13,7 +13,7 @@ Bakfietsen are how half of the Netherlands moves its children around, including 
 is so our daughter can play with the thing she actually rides in — an *inspiration*, not a
 copy of any particular bike.
 
-![The same bike from behind, showing the rear rack, the rider's foot studs and the tent windows](renders/assembled-rear-v3.png)
+![The same bike from behind, showing the rear rack, the rider's foot studs and the tent windows](renders/assembled-rear-v4.png)
 
 ## Parts
 
@@ -106,12 +106,13 @@ Printer and filament defaults: see [docs/print-setup.md](../../docs/print-setup.
   hold a press fit. The **axle caps want solid infill**: each one is 14 mm across and
   carries the whole wheel load in shear where its boss meets the cheek.
 - **No supports.** Every piece is modelled bottom-flat in print orientation. Three things
-  need bridging rather than supports: the handlebar grips are 10 mm of horizontal bar each
-  and print with some droop at the tips, each wheel's bed-facing dish is a 1.5 mm-high
-  ceiling that bridges in short spans, and each axle hole in the fork is horizontal — its
-  roof is the 5 mm flat that keys the cap, which is why that flat is there. Make sure
-  bridging is on.
-- Print plate (`part = "plate"`, the default): 215.7 x 127.9 x 50.7 mm, all nine pieces
+  need bridging rather than supports: the handlebar's crossbar spans 38 mm between its two
+  struts, each wheel's bed-facing dish is a 1.5 mm-high ceiling that bridges in short
+  spans, and each axle hole in the fork is horizontal — its roof is the 5 mm flat that
+  keys the cap, which is why that flat is there. Make sure bridging is on. The two
+  handlebar grips stand upright, so their layer lines run across them: they are the
+  frame's most fragile feature.
+- Print plate (`part = "plate"`, the default): 215.7 x 119.1 x 50.7 mm, all nine pieces
 - Orientation: as exported. Frame stands upright on its beam; box sits floor-down; tent
   prints **roof-down**, opening up; wheels lie flat, either face down; caps stand
   flange-down with the collar up.
@@ -184,6 +185,7 @@ See [docs/makerworld-parametric.md](../../docs/makerworld-parametric.md).
 - [x] Test print — v1, snap-in wheels
 - [x] Test print — v2, bearing wheels — **would not go together**
 - [ ] Test print — v3, bolt-on axle caps
+- [ ] Test print — v4, vertical handlebar grips
 - [ ] Final
 
 v1's snap-in wheel mount was not strong enough — the peg's petals had to flex past a barb
@@ -194,8 +196,13 @@ v2 could not be assembled. Two things were wrong, and printing it is the only wa
 would have shown up: the 8.00 mm bearing seat came out undersize and would not take a
 693ZZ at all, and the collar that reached in from each fork cheek left 4.0 mm of gap for a
 12 mm wheel to pass through. The seat is now 8.10 mm, and the collar has become its own
-part — see [docs/wheel-mount.md](docs/wheel-mount.md). The renders above are v3. What is
-still unknown about it is listed at the end of [docs/tuning.md](docs/tuning.md).
+part — see [docs/wheel-mount.md](docs/wheel-mount.md).
+
+v4 changes only the handlebar. A DUPLO figure could not hold the 5.4 mm horizontal bar: it
+was too thick, and the figure's hands only close on a vertical bar. The bar is now 5.2 mm
+with two vertical grips 38 mm apart, the figure's own hand spacing — see
+[docs/duplo-figure.md](docs/duplo-figure.md). The renders above are v4. What is still
+unknown is listed at the end of [docs/tuning.md](docs/tuning.md).
 
 ## Docs
 
@@ -203,5 +210,6 @@ still unknown about it is listed at the end of [docs/tuning.md](docs/tuning.md).
 |---|---|
 | [docs/design.md](docs/design.md) | Why the bike is shaped the way it is, part by part, with the key dimensions |
 | [docs/wheel-mount.md](docs/wheel-mount.md) | The bearing, the M3 axle, the two caps and the clamped stack |
+| [docs/duplo-figure.md](docs/duplo-figure.md) | What is known about a DUPLO figure — hands, feet, legs — and where the bike uses it |
 | [docs/parameters.md](docs/parameters.md) | Every parameter, public and private |
 | [docs/tuning.md](docs/tuning.md) | Symptom → fix, and the open questions for the next test print |

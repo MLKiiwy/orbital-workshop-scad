@@ -54,9 +54,11 @@ tables below is a private parameter: edit it in
 | Figure will not straddle the wall | Lower `rider_wall_t`, or `rider_wall_h` |
 | Figure's feet will not reach the studs | Adjust `rider_z`; the stud spacing is fixed to the DUPLO pitch |
 | Rider fouls the steering column | Raise `bar_x`/`deck_x`/`wheelbase`, or lower `rider_x` |
-| Figure's hands will not close on the bar | Lower `bar_d`; 5.4 mm is already 1 mm under the scaled-up System figure |
-| Figure cannot reach the handlebar | Adjust `bar_d` first, then `bar_grip_len`; `bar_w` moves the grips in or out |
-| Handlebar grips droop when printed | Shorten `bar_grip_len` — it moves the struts outward one-for-one |
+| Figure's hands will not close on the grips | Lower `bar_d` in 0.1–0.2 steps; 6.4 and 5.4 mm were both too thick |
+| Figure's hands do not reach the grips | `bar_z` moves them up and down, `bar_x` fore and aft. Leave `bar_grip_span`: it is the figure's hand spacing, 38 mm |
+| Hand closes on the grip but hits the crossbar or the tip | Raise `bar_grip_len` for more clear grip; it must stay under the tent roof to look right |
+| Hand will not fit in front of a grip | The tent's back wall is 4.5 mm in front ("F5 hand room"): lower `bar_x`, or raise `deck_x` |
+| A grip snapped off where it leaves the crossbar | More walls on the frame; then a shorter `bar_grip_len`. `bar_d` cannot grow without losing the hand |
 | Bike tips over too easily | `kickstand = true`, or raise `wheel_w` — diameter will not help |
 
 ## Box, tent and badge
@@ -74,7 +76,7 @@ tables below is a private parameter: edit it in
 | A crumb of outline sits inside a letter like "C" | Raise `badge_gap` past the point where the outer offset closes that counter |
 | Lettering too faint to read | Raise `badge_depth`; on the roof it may not exceed `tent_wall - 0.4` |
 
-## Open questions for the v2 test print
+## Open questions for the next test print
 
 - Whether `bearing_fit = 0` lands as a press fit or a slip fit on this printer. Printed
   holes usually come out undersize, which is the bet; the table above has both directions.
@@ -83,14 +85,15 @@ tables below is a private parameter: edit it in
 - Clutch power against real DUPLO bricks (`stud_rescale`).
 - Whether `rider_wall_t = 3` and `rider_wall_h = 15` actually fit between a DUPLO figure's
   legs. I had no figure to measure, so both are estimates.
-- Whether a figure's hands close around `bar_d = 5.4` mm. LEGO publishes no DUPLO bar
-  diameter and none of the usual parts databases carries a measured one. 6.4 mm was
-  System's 3.18 mm bar scaled 2x, a figure could not close its hands on that, and this is
-  1 mm under it — so it is a correction to an inference, not a measurement. Measure a real
-  DUPLO bar if you have one.
-- Whether the grips sit where a figure's arms actually reach. They are 52 mm apart tip to
-  tip, set by clearing the rain tent rather than by any measurement of a figure.
-- How badly the 10 mm grip tips droop in PETG (`bar_grip_len`).
+- Whether a figure's hands close around `bar_d = 5.2` mm. 6.4 and 5.4 mm were both too
+  thick on a print; 5.2 is 0.2 mm under the last one, not a measurement.
+- Whether the vertical grips sit at a height the hands reach. The grips are 38 mm apart,
+  the figure's measured hand spacing, but the hand height has never been measured: the
+  clear grip runs from 32.6 to 40 mm above the footrest. See
+  [duplo-figure.md](duplo-figure.md).
+- Whether 4.5 mm between each grip and the tent's back wall is room enough for a hand.
+- Whether a 5.2 mm grip printed upright is strong enough. Its layer lines run across it,
+  and it is loaded every time the figure is pulled off the bike.
 - Whether 6 mm lettering is legible printed in PETG. At that size a Liberation Sans Bold
   stem is about 0.8 mm — two extrusion lines at a 0.4 mm nozzle — so it is right at the
   edge of what the printer can resolve. The box side has 6.5 mm of spare wall each side,
