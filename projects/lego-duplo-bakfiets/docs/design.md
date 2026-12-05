@@ -485,7 +485,7 @@ parameter and defaults smaller than `badge_size`.
 | **F6** | Fork | cheeks at +/-6.3 to +/-11.3 mm, 5 mm thick each, flush with the 22.6 mm beam |
 | **F7** | Axle hole | 9.65 mm through each cheek, flat-topped at 4.05 mm, in a 14.05 mm boss |
 | **A** | Axle cap | 4.6 mm collar reaching 9.4 mm in from a 14.05 x 3 mm flange, on a 9.5 mm keyed boss |
-| **A** | Axle | M3 x 25 screw + M3 nut per wheel, clamping 28.8 mm cap to cap; nut sunk flush, head buried 0.8 mm |
+| **A** | Axle | M3 x 30 screw + M3 nut per wheel, clamping 33 mm cap to cap; nut sunk flush, head flush on a 7.2 mm head-end flange |
 | **F6** | Fork root | 99 mm² minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 9.3 mm clear of the steering column |
 | **F3** | Straddle wall | 3 mm thick, 15 mm tall; the footrest's front edge is 6 mm clear of the steering column |

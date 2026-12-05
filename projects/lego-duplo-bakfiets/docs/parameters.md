@@ -113,14 +113,14 @@ that opens toward the rider.
 | `bearing_race_d` | `4.8` | Outside diameter of the bearing's inner race, mm. About 4.8 on a 693ZZ. A1's thrust collar is kept inside this, so it can only ever touch the inner race. |
 | `bearing_fit` | `0.1` | Allowance on the bearing seat in the wheel, mm. Negative is interference. A printed hole comes out undersize on its own, so this is not the whole story: 0 was too tight to press a 693ZZ into at all, and 0.1 is what it took to get one in without splitting the boss. |
 | `bore_lead_in` | `1` | Depth of the conical lead-in at each end of the bearing seat, mm |
-| `screw_len` | `25` | Length of the axle screw, mm. How far the nut and the head sink into the caps follows from it: the nut goes in first until it is flush, then the head is counterbored for whatever is still missing. 25 mm is the shortest the caps take; the render echoes it. |
+| `screw_len` | `30` | Length of the axle screw, mm: M3 x 30. Everything else follows from it. The nut goes into its cap first until it is flush. A shorter screw then has the head counterbored for whatever is still missing; a longer one makes the head-end cap's flange thicker instead, so the head sits flush on it. Either way the thread ends at the nut-end cap's face. 22 mm is the shortest the caps take; the render echoes it. |
 | `screw_fit` | `"close"` | Clearance fit for the screw through the two axle caps |
 | `nut_trap` | `true` | Sink the nut into a hex pocket in the outside of the left axle cap, so it sits inside the cap rather than standing on it — and so it cannot spin while the screw is tightened. |
 | `nut_fit` | `0.2` | Extra width for the hex nut pocket, mm, on top of the nut's across-flats size |
 | `head_fit` | `0.4` | Extra diameter for the counterbore under the screw head, mm |
 | `collar_h` | `0.8` | How far A1's thrust collar stands proud of the pilot behind it, mm. This ring is the only printed surface that touches the bearing. |
 | `pilot_gap` | `0.6` | Clearance between the bearing seat and the pilot that traces its profile, mm on diameter |
-| `cap_t` | `3` | Thickness of an axle cap's flange, mm. The nut and the screw head sink into it and it is all that holds the cap against the cheek, so it carries the whole clamp load. |
+| `cap_t` | `3` | Thickness of an axle cap's flange, mm. The nut and the screw head sink into it and it is all that holds the cap against the cheek, so it carries the whole clamp load. The head-end cap's flange grows past this when the screw is longer than the caps need. |
 | `cap_proud` | `0.1` | How far an axle cap's flange floats off the cheek's outer face, mm. Small and deliberate: this gap is what keeps the clamp inside the cap-bearing-cap stack instead of letting it squeeze the two fork cheeks together onto the wheel. |
 | `cap_fit` | `0.15` | Clearance between an axle cap's boss and the hole in the cheek it plugs into, mm on diameter |
 | `cap_key` | `0.7` | How much the flat on an axle cap's boss shaves off its radius, mm. That flat is what keys the cap so the nut buried in it cannot spin, and it gives the printed hole a flat roof. |
