@@ -116,28 +116,38 @@ ground_clearance = 4;   // [2:0.5:10]
 // narrower and they stand proud of it as fins, wider and the beam stands proud of them.
 // Both are asserted, and the F6 echo prints the two widths side by side.
 beam_w = 22.6; // [10:0.2:30]
-// X position of the centre of the 2x2 cargo-box mounting deck, mm
-deck_x = 70;   // [40:1:80]
+// X position of the centre of the 2x2 cargo-box mounting deck, mm. 74 rather than 70 moves
+// the box, and the tent's back wall with it, 4 mm away from the rider: room for F5's hooks
+// to sweep back from the column to the grips. The box's front still clears the front tyre
+// (asserted); past about 77 it would not.
+deck_x = 74;   // [40:1:80]
 
 // --- steering column and handlebar (F5) ----------------------------------
-// One big column up from the beam, and on top of it a handlebar with an arch -- an
-// upside-down U -- for each hand. The hand closes on the arch's outer leg, which is
-// vertical, because that is the only kind of bar a DUPLO figure can hold.
+// One column up from the beam, a long flat oval across the bike, and on top of it two
+// separate handlebars, one per hand. Each is a hook, an upside-down J: it rises from the
+// top of the column, curves over outward and back, and hangs down to a free end, the grip.
+// A DUPLO figure's hands only close on a vertical bar, and they hold it at its free end,
+// so each grip hangs straight down with nothing under it. Seen from above the two hooks
+// make a V that opens toward the rider.
 //
-// Diameter of the steering column, mm
-column_d      = 11;   // [8:0.5:12]
-// X position of the column's axis where it leaves the top of the beam, mm. Behind it is
-// the rider's footrest, in front of it the cargo box, and the column fills the gap: its
-// back merges into the footrest and its front stays clear of the box (asserted).
-column_x      = 45.5; // [40:0.5:50]
-// Rake of the column, degrees back from vertical
-column_rake   = 3;    // [0:0.5:8]
-// X position of the handlebar, mm. The whole bar stands in this plane, square to the
-// ground, on top of the column.
-bar_x         = 43;   // [36:1:50]
-// Height of the top of the column above the ground, mm, which is where the bar's centre
-// section sits. The rest of the bar climbs from here.
-bar_z         = 36;   // [30:1:50]
+// Thickness of the column fore and aft (X), mm. The column is an oval with round ends.
+column_t      = 7;    // [5:0.5:10]
+// Width of the column across the bike (Y), mm. It stands on the beam, so at most beam_w.
+column_w      = 22;   // [12:0.5:22.6]
+// X position of the column's centre, mm, and of the roots of the two hooks on its top.
+// Behind it is the rider's footrest, in front of it the cargo box and the tent's back
+// wall; it has to clear all three (asserted).
+column_x      = 49.5; // [42:0.5:53]
+// Height of the top of the column above the ground, mm. The hooks rise from it.
+column_z      = 48;   // [36:1:60]
+// Distance between the roots of the two hooks on top of the column, centre to centre, mm
+bar_root_span = 12;   // [6:0.5:16]
+// X position of the two grips, mm. Behind the column, so each hook sweeps back to its
+// grip, and that sweep is the V seen from above.
+bar_x         = 43;   // [36:0.5:50]
+// Height of the lower end of each grip's straight part above the ground, mm: where a hand
+// takes hold. The grip's round tip hangs bar_d / 2 lower.
+bar_grip_z    = 52;   // [40:1:64]
 // Distance between the centres of the two grips, mm. This is a DUPLO figure's hand
 // spacing, measured on a real figure at 38 mm, so the grips sit exactly where its hands
 // are. docs/duplo-figure.md has everything known about the figure.
@@ -147,17 +157,9 @@ bar_grip_span = 38;   // [30:0.5:48]
 // 6.4 mm (System's 3.18 mm bar at DUPLO's 2x scale) was too thick on a print, and so was
 // 5.4 mm. 5.2 is the next try.
 bar_d         = 5.2;  // [4:0.1:10]
-// Height of each grip, mm: the arch's outer leg, from its bend at the foot to where the
-// arch starts to curve over. A figure's hands only close on a vertical bar, so this is the
-// whole grip; printed upright it is a plain vertical rod.
-bar_grip_len  = 13.5; // [8:0.5:24]
-// Width of each arch, mm, centre to centre of its two legs. Its outer leg is the grip; its
-// inner leg comes back down onto the bar's arm, so every grip is held at both ends. Much
-// past 10.5 the inner leg would land on the column's shoulder (asserted).
-bar_arch_w    = 10;   // [7:0.5:10.5]
-// Radius of the bends at the foot of each grip and where the bar leaves the column, mm,
-// measured on the bar's centreline
-bar_bend_r    = 3;    // [1:0.5:6]
+// Length of the straight part of each grip, mm, up from bar_grip_z. Above it the hook
+// curves over toward its root.
+bar_grip_len  = 12;   // [6:0.5:20]
 
 // --- rider -------------------------------------------------------------
 // X position of the rider's two foot studs, mm
@@ -513,17 +515,18 @@ plate_w = max(frame_x_max - frame_x_min, wheel_d + front_wheel_d + box_top_x + t
 plate_d = 2 * frame_y_half + plate_gap + max(wheel_d, box_top_y, tent_out_y) + plate_gap + cap_flange_d;
 
 // --- validation that spans parts -------------------------------------
+// The hooks stand between their roots on the column and their grips, so the front of
+// whichever is further forward is the part of the handlebar closest to the tent.
 assert(
-    deck_x + box_rear_x - tent_wall > bar_x + bar_d / 2 + 1,
-    "the box/tent back wall hits the handlebar: raise deck_x or lower bar_x"
+    deck_x + box_rear_x - tent_wall > max(bar_x, column_x) + bar_d / 2 + 1,
+    "the tent's back wall hits the handlebar's hooks: raise deck_x, or lower column_x or bar_x"
 );
-// F5's column is raked back as it rises, so its foot, where it leaves the beam, is the
-// part of it that comes closest to the cargo box; if it is tall enough to reach the tent's
-// skirt, that is checked too.
+// F5's column stands straight up, so its front is one plane: it must clear the cargo box,
+// and the tent's back wall too if the column is tall enough to reach the tent's skirt.
 assert(
-    deck_x + box_rear_x > column_front_x(box_z0) + 0.5 &&
-        (bar_z < tent_z0 || deck_x + box_rear_x - tent_wall > column_front_x(tent_z0) + 0.5),
-    "the steering column runs into the back of the cargo box or the tent: lower column_x or column_d, or raise deck_x"
+    deck_x + box_rear_x > column_front_x + 0.5 &&
+        (column_z < tent_z0 || deck_x + box_rear_x - tent_wall > column_front_x + 0.5),
+    "the steering column runs into the back of the cargo box or the tent: lower column_x or column_t, or raise deck_x"
 );
 assert(
     plate_w <= 325 && plate_d <= 320,
@@ -543,15 +546,17 @@ echo(
     )
 );
 echo(str("print plate ", plate_w, " x ", plate_d, " mm (build volume is 325 x 320)"));
-// The grips stand inside the tent's width, just behind its back wall, so the room a
-// figure's hand has to close round a grip is the gap between the two.
+// The grips stand inside the tent's width, behind its back wall, so the room a figure's
+// hand has in front of a grip is the gap between the two.
 echo(
     str(
         "F5 hand room: ",
         deck_x + box_rear_x - tent_wall - (bar_x + bar_d / 2),
-        " mm between the front of each grip and the tent's back wall; the column's foot is ",
-        deck_x + box_rear_x - column_front_x(box_z0),
-        " mm clear of the cargo box"
+        " mm between the front of each grip and the tent's back wall; the column is ",
+        deck_x + box_rear_x - column_front_x,
+        " mm clear of the cargo box and ",
+        deck_x + box_rear_x - tent_wall - column_front_x,
+        " mm clear of the tent"
     )
 );
 echo(str("F2 deck studs ", beam_z1, " -> ", deck_stud_top, " mm; B3 socket cavity is ", duplo_plate_h - 1, " mm deep"));

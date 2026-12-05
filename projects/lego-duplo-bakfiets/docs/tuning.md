@@ -50,23 +50,24 @@ tables below is a private parameter: edit it in
 | Symptom | Fix |
 |---------|-----|
 | A fork leg cracked where it meets the beam | `fork_window = false`, raise `cheek_t` (and `beam_w`, `rack_w` with it), or raise `fork_fillet` |
-| Steering column snapped at its base | More walls on the frame; `column_d` has room to go to 12 mm |
+| Steering column snapped at its base | More walls on the frame; `column_t` has room to go to about 8 mm before the tent (asserted) |
 | Figure will not straddle the wall | Lower `rider_wall_t`, or `rider_wall_h` |
 | Figure's feet will not reach the studs | Adjust `rider_z`; the stud spacing is fixed to the DUPLO pitch |
-| Rider fouls the steering column | Raise `column_x`/`deck_x`/`wheelbase`, or lower `rider_x` or `column_rake` |
+| Rider fouls the steering column | Raise `column_x` (with `deck_x` if the tent is in the way), or lower `rider_x` or `column_t` |
 | Figure's hands will not close on the grips | Lower `bar_d` in 0.1–0.2 steps; 6.4 and 5.4 mm were both too thick |
-| Figure's hands do not reach the grips | `bar_z` moves the whole handlebar up and down, `bar_x` fore and aft (with `column_x` under it). Leave `bar_grip_span`: it is the figure's hand spacing, 38 mm |
-| Hand closes on the grip but hits a bend or the arch | Raise `bar_grip_len` for more straight grip, or lower `bar_bend_r` |
-| Hand will not fit inside the arch | Widen `bar_arch_w`, up to 10.5 mm |
-| Hand will not fit in front of a grip | The tent's back wall is 4.5 mm in front ("F5 hand room"): lower `bar_x`, or raise `deck_x` |
-| The handlebar snapped at a bend | More walls on the frame; then a shorter `bar_grip_len`. `bar_d` cannot grow without losing the hand |
+| Figure's hands do not reach the grips | `bar_grip_z` moves the grips up and down, `bar_x` fore and aft. Leave `bar_grip_span`: it is the figure's hand spacing, 38 mm |
+| Hand will not slide far enough up a grip | Raise `bar_grip_len` for more straight grip |
+| Hand hits its hook's root leg | Lower `bar_root_span` (each hook gets longer), or raise `column_x` / lower `bar_x` |
+| A grip's tip printed badly or drooped | It hangs free when printed upright: paint a support under each tip |
+| Hand will not fit in front of a grip | The tent's back wall is 8.5 mm in front ("F5 hand room"): lower `bar_x`, or raise `deck_x` (up to about 77) |
+| A hook snapped at its root | More walls on the frame; then raise `column_z` to shorten the root legs. `bar_d` cannot grow without losing the hand |
 | Bike tips over too easily | `kickstand = true`, or raise `wheel_w` — diameter will not help |
 
 ## Box, tent and badge
 
 | Symptom | Fix |
 |---------|-----|
-| Box fouls the handlebar | Raise `deck_x`, or lower `bar_x` |
+| Box or tent fouls the handlebar or the column | Raise `deck_x`, or lower `column_x` or `bar_x` |
 | Box front does not clear the wheel | Lower `box_flare_front`, or raise `wheelbase` |
 | Tent window edges sag | Narrow that pair (`tent_window_side_w` / `tent_window_fb_w`), or keep `tent_window_cross = true` — the cross halves the bridge |
 | Side windows too small | Raise `tent_window_side_w`; the assert message names the maximum, and `echo` prints it every render |
@@ -88,16 +89,15 @@ tables below is a private parameter: edit it in
   legs. I had no figure to measure, so both are estimates.
 - Whether a figure's hands close around `bar_d = 5.2` mm. 6.4 and 5.4 mm were both too
   thick on a print; 5.2 is 0.2 mm under the last one, not a measurement.
-- Whether the vertical grips sit at a height the hands reach. The grips are 38 mm apart,
-  the figure's measured hand spacing, but the hand height has never been measured: the
-  straight grip runs from 31.3 to 43.6 mm above the footrest. See
+- Whether the hanging grips sit where the hands reach. The grips are 38 mm apart, the
+  figure's measured hand spacing, but the hand height has never been measured: the
+  straight grip runs from 30 to 42 mm above the footrest. See
   [duplo-figure.md](duplo-figure.md).
-- Whether 4.8 mm between the two legs of an arch is room enough for the hand's fingers
-  as it closes round the outer leg.
-- Whether 4.5 mm between each grip and the tent's back wall is room enough for a hand.
-- Whether a 5.2 mm handlebar printed upright is strong enough. Its layer lines run
-  across the legs of the arches, and the bar is loaded every time the figure is pulled
-  off the bike.
+- Whether a hand has room round a grip: 9.3 mm to its own hook's root leg, 8.5 mm to the
+  tent's back wall, 5.4 mm to the end of the column.
+- Whether the grips' free tips print cleanly on a painted support.
+- Whether a 5.2 mm hook printed upright is strong enough. Its layer lines run across the
+  root leg, and the hook is loaded every time the figure is pulled off the bike.
 - Whether 6 mm lettering is legible printed in PETG. At that size a Liberation Sans Bold
   stem is about 0.8 mm — two extrusion lines at a 0.4 mm nozzle — so it is right at the
   edge of what the printer can resolve. The box side has 6.5 mm of spare wall each side,
