@@ -60,7 +60,7 @@ are in [docs/design.md](docs/design.md).
 | Qty | Item | Notes |
 |-----|------|-------|
 | 2 | **693ZZ** ball bearing, 3 x 8 x 4 mm | One per wheel. Any 3 x 8 x 4 shielded bearing works. |
-| 2 | **M3 x 30** machine screw | **Socket cap head** — the counterbore is cut for one (5.5 mm head). The head-end cap's flange is 7.2 mm thick so a 30 mm screw ends flush: the head sits flush on that cap and the thread ends at the nut cap's face. Another length works too: set `screw_len`, and the head cap follows (22 mm is the shortest). |
+| 2 | **M3 x 30** machine screw | **Socket cap head** — the counterbore is cut for one (5.5 mm head). Both caps' flanges are 5.1 mm thick so a 30 mm screw ends flush: the head sits flush in one cap and the thread ends at the other's face. Another length works too: set `screw_len`, and both caps follow (22 mm is the shortest). |
 | 2 | **M3 hex nut** | 5.5 mm across flats, 2.4 mm thick. Sits flush in a pocket in the left axle cap, where it cannot spin. |
 
 Nothing else: the box and the tent click and push on. How the bearing, the screw and the
@@ -142,7 +142,7 @@ nut cannot turn in its pocket, and neither can the cap it sits in.
    it only goes in that way round; turn it until it drops. Its pilot finds the wheel's
    bore and its collar lands on the bearing's inner race. Put the nut cap on the left and
    the head cap on the right — the nut one has a hexagon in its face, the head one a plain
-   round counterbore and the thicker flange.
+   round counterbore. Both flanges are the same thickness.
 4. **Drop the nut into the hex pocket** in the left cap. It sits flush and cannot turn.
 5. **Run the screw in from the right** and **tighten until it stops.** The collars bottom
    out on the bearing's inner race and the wheel is then free to spin. The flanges should
