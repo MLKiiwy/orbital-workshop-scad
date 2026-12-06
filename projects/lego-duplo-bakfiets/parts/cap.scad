@@ -3,9 +3,9 @@
 // =====================================================================
 //  Part A — Axle cap (x4, two of each end). cap_part(nut) builds either
 //  one: nut = true traps the M3 nut, nut = false is counterbored for the
-//  screw's head -- and has the thicker flange when the screw is longer
-//  than the caps need (cap_head_extra). Two caps and one screw make up
-//  one axle.
+//  screw's head. Both have the same flange: cap_t, grown by half the
+//  excess on each when the screw is longer than the caps need
+//  (cap_extra). Two caps and one screw make up one axle.
 //
 //    A1  thrust collar   the ring that lands on the bearing's inner race
 //    A2  pilot           traces the bearing seat, so the wheel cannot rock
@@ -58,7 +58,7 @@ assert(
     "the flange barely overhangs its own hole and would pull through it: raise axle_boss_wall"
 );
 assert(
-    head_recess <= recess_max_head,
+    head_recess <= recess_max,
     str(
         "screw_len = ",
         screw_len,
@@ -67,7 +67,7 @@ assert(
         " mm it would still need ",
         head_recess,
         " mm of counterbore under the head, and only ",
-        recess_max_head,
+        recess_max,
         " mm of a cap is safe to hollow out. Use at least ",
         ceil(screw_min_len),
         " mm",
@@ -101,11 +101,13 @@ echo(
         cap_hole_d,
         " mm hole; ",
         cap_flange_d,
-        " mm flange, ",
+        " x ",
+        cap_flange_t,
+        " mm flange (cap_t ",
         cap_t,
-        " mm thick on the nut cap and ",
-        cap_head_t,
-        " on the head cap, floating ",
+        " + ",
+        cap_extra,
+        " for the screw's length) on both caps, floating ",
         cap_proud,
         " mm off the cheek"
     )
@@ -161,9 +163,6 @@ module cap_hole(l) {
 //
 // nut = true cuts the hex pocket, nut = false the counterbore under the head.
 module cap_part(nut) {
-    // the head-end cap's flange may be the thicker one: see cap_head_extra
-    flange_t = nut ? cap_t : cap_head_t;
-    face     = nut ? axle_face : axle_face_head;
     difference() {
         union() {
             // A1: the thrust collar
@@ -179,7 +178,7 @@ module cap_part(nut) {
                 ycyl(d = cap_boss_d, l = cap_face - wheel_w / 2, anchor = FRONT);
             // A4: the flange, chamfered on the edge that faces the bed
             back(cap_face)
-                ycyl(d = cap_flange_d, l = flange_t, anchor = FRONT, chamfer2 = bottom_chamfer);
+                ycyl(d = cap_flange_d, l = cap_flange_t, anchor = FRONT, chamfer2 = bottom_chamfer);
         }
         // A3's key: one flat off the top, from where the pilot's cone first grows past
         // cap_key_r out to the flange, which stays a full disc. It stops the cap -- and so
@@ -193,14 +192,14 @@ module cap_part(nut) {
                 );
         // The screw's own hole, from the collar's tip right through the flange. Sized from
         // BOSL2's screw tables, like the pocket and the head below, rather than by hand.
-        back((bearing_t / 2 + face) / 2)
+        back((bearing_t / 2 + axle_face) / 2)
             screw_hole(
                 screw_spec,
                 head = "none",
                 thread = false,
                 tolerance = screw_fit,
                 bevel = false,
-                l = cap_reach + flange_t + 2 * ovr,
+                l = cap_reach + cap_flange_t + 2 * ovr,
                 orient = BACK,
                 anchor = CENTER
             );
@@ -216,6 +215,7 @@ module cap_part(nut) {
                     orient = BACK,
                     spin = 30
                 );
-        if (!nut && head_recess > 0) back(face + ovr) ycyl(d = head_d + head_fit, l = head_recess + ovr, anchor = BACK);
+        if (!nut && head_recess > 0) back(axle_face + ovr)
+            ycyl(d = head_d + head_fit, l = head_recess + ovr, anchor = BACK);
     }
 }

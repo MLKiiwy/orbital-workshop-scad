@@ -7,9 +7,9 @@ separate printed part: **A, the axle cap**, two per wheel.
 ```
    right half of one axle, from the bike's midplane outward (mm)
 
-   0 ─── 2 ─── 2.8 ──── 5 ── 6 ─ 6.3 ─────────── 11.3  11.4 ──── 14.4
+   0 ─── 2 ─── 2.8 ──── 5 ── 6 ─ 6.3 ─────────── 11.3  11.4 ──── 16.5
     bearing  collar    pilot   cone │   boss, in the hole   │   flange
-     (steel)  4.6       7.5   ->9.5 │         9.5           │    14.05
+     (steel)  4.6       7.5   ->9.5 │         9.5           │ 14.05 x 5.1
                                     │                       │
                               cheek inner face      cheek outer face
                                                       0.1 mm of air ┘
@@ -19,9 +19,8 @@ separate printed part: **A, the axle cap**, two per wheel.
    <────────────────── M3 x 30, 33 mm cap to cap ────────────────────>
 ```
 
-The half above is the nut end. The head end is the same but for its flange, which is
-7.2 mm thick instead of 3, so its face is at 18.6 mm: that is what takes up an M3 x 30
-(see below).
+Both halves are the same: each flange is 5.1 mm thick, `cap_t`'s 3 mm plus 2.1, so each
+face is at 16.5 mm. Those two extra 2.1 mm are what take up an M3 x 30 (see below).
 
 - **W4** runs straight through the wheel — which is what keeps it symmetric — as a 10 mm
   straight band at 8.1 mm with a 45-degree conical lead-in at each end, so the bearing
@@ -107,24 +106,26 @@ the head then depends on the screw's length:
 - **A shorter screw** has the head counterbored into the right cap for whatever it is
   still short by. 22 mm is the shortest the caps take, and at 25 mm the head was buried
   0.8 mm down its counterbore.
-- **A longer screw** would leave the head standing proud, so instead the right cap's
-  flange grows thicker by exactly the excess. With both plain caps, the screw that sits
-  flush at both ends is 25.8 mm; an **M3 x 30** is 4.2 mm longer, so the head-end flange
-  is 3 + 4.2 = **7.2 mm** and the caps are 33 mm apart.
+- **A longer screw** would leave the head standing proud, so instead both caps' flanges
+  grow thicker, each by half the excess, and the two caps stay identical but for their
+  pocket. With both plain caps, the screw that sits flush at both ends is 25.8 mm; an
+  **M3 x 30** is 4.2 mm longer, so each flange is 3 + 2.1 = **5.1 mm** and the caps are
+  33 mm apart.
 
 ```
-   left cap                right cap, M3 x 30
-   =========               ==============
-   | [nut]  |              |       [head]|
-   | 2.4 mm |              |  7.2 mm     |
-   | sunk,  |              |  flange,    |
-   | flush  |              |  head flush |
-   =========               ==============
+   left cap, M3 x 30       right cap, M3 x 30
+   ===========             ===========
+   | [nut]   |             |  [head] |
+   | 5.1 mm  |             | 5.1 mm  |
+   | flange, |             | flange, |
+   | nut     |             | head    |
+   | flush   |             | flush   |
+   ===========             ===========
 ```
 
 None of that is chosen: `recess_total` is what the chosen screw is short by, the nut takes
 as much of it as its own thickness allows, and the head counterbore takes the rest;
-`cap_head_extra` is what it is too long by, and the head cap's flange takes all of it.
+`cap_extra` is half of what it is too long by, and each cap's flange takes that half.
 Either way **the thread ends flush with the left cap's outer face** and no metal stands
 outside the bike. An assert names the shortest screw the caps can take (22 mm), and the
 render echoes every one of these numbers.

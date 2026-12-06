@@ -41,7 +41,7 @@ tables below is a private parameter: edit it in
 | Nut spins in its pocket | Lower `nut_fit` |
 | Nut will not go into its pocket | Raise `nut_fit` |
 | Screw head will not sit in its counterbore | Raise `head_fit`; it is cut for a 5.5 mm socket cap head |
-| Head stands too proud for your liking | It cannot: a screw longer than the caps need makes the head-end cap's flange thicker by the excess (7.2 mm at `screw_len = 30`), so the head always sits flush or below. Up to 25.8 mm the head is counterbored instead, buried 0.8 mm at 25 |
+| Head stands too proud for your liking | It cannot: a screw longer than the caps need makes both caps' flanges thicker, each by half the excess (5.1 mm each at `screw_len = 30`), so the head always sits flush or below. Up to 25.8 mm the head is counterbored instead, buried 0.8 mm at 25 |
 | W6 dish floor sags on the first layer over it | Raise `web_t` to shallow the dish, or turn bridging up |
 | Tread looks too coarse / too fine | Lower / raise `tread_tex_size`; `wheel_texture` switches the pattern or turns it off |
 
