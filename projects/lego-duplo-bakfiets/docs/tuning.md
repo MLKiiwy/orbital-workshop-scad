@@ -57,10 +57,11 @@ tables below is a private parameter: edit it in
 | Figure's hands will not close on the grips | Lower `bar_d` in 0.1–0.2 steps; 6.4 and 5.4 mm were both too thick |
 | Figure's hands do not reach the grips | `bar_grip_z` moves the grips up and down, `bar_x` fore and aft. If the hands reach outward for them, bring `bar_grip_span` (38) toward 35, the hands' own spacing |
 | Hand will not slide far enough up a grip | Raise `bar_grip_len` for more straight grip |
-| Hand hits its hook's root leg | Lower `bar_root_span` (each hook gets longer), or raise `column_x` / lower `bar_x` |
+| Hand hits the stem | Narrow `bar_stem_w`, or raise `column_x` / lower `bar_x` |
 | A grip's tip printed badly or drooped | It hangs free when printed upright: paint a support under each tip |
 | Hand will not fit in front of a grip | The tent's back wall is 8.5 mm in front ("F5 hand room"): lower `bar_x`, or raise `deck_x` (up to about 77) |
-| A hook snapped at its root | More walls on the frame; then raise `column_z` to shorten the root legs. `bar_d` cannot grow without losing the hand |
+| The handlebar snapped at its stem | More walls on the frame; then widen `bar_stem_w`, or raise `column_z` to shorten the stem. `bar_d` cannot grow without losing the hand |
+| The top bar sagged when printed | It bridges about 13 mm from the stem to each grip: paint a support under it too |
 | Bike tips over too easily | `kickstand = true`, or raise `wheel_w` — diameter will not help |
 
 ## Box, tent and badge
@@ -93,11 +94,12 @@ tables below is a private parameter: edit it in
   wider than the hands' centres (35 mm), and the hand height has never been measured: the
   straight grip runs from 30 to 42 mm above the footrest. See
   [duplo-figure.md](duplo-figure.md).
-- Whether a hand has room round a grip: 9.3 mm to its own hook's root leg, 8.5 mm to the
-  tent's back wall, 5.4 mm to the end of the column.
+- Whether a hand has room round a grip: 13.1 mm to the stem, 8.5 mm to the tent's back
+  wall, 5.4 mm to the end of the column.
 - Whether the grips' free tips print cleanly on a painted support.
-- Whether a 5.2 mm hook printed upright is strong enough. Its layer lines run across the
-  root leg, and the hook is loaded every time the figure is pulled off the bike.
+- Whether a 5.2 mm handlebar printed upright is strong enough. Its layer lines run across
+  the stem, and the handlebar is loaded every time the figure is pulled off the bike.
+- Whether each arm of the top bar bridges its 13 mm cleanly.
 - Whether 6 mm lettering is legible printed in PETG. At that size a Liberation Sans Bold
   stem is about 0.8 mm — two extrusion lines at a 0.4 mm nozzle — so it is right at the
   edge of what the printer can resolve. The box side has 6.5 mm of spare wall each side,

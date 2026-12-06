@@ -176,23 +176,23 @@ keeps the stays covered. Both are asserted.
 
 ### F5, the steering column and handlebar
 
-One column, a long flat oval across the bike, and on its top two separate handlebars, one
-per hand. Each is a hook, an upside-down J: it rises from the column, curves over outward
-and back, and hangs down to a free end, the grip. This is the shape the bike's owner
-drew; the dimensions below are what fits between the rider and the cargo box.
+One column, a long flat oval across the bike, and on its top one handlebar: a stem up from
+the middle of the column, a flat top bar out to each side, and at each end a grip that
+bends straight down to a free end. This is the shape the bike's owner sketched; the
+dimensions below are what fits between the rider and the cargo box.
 
 ```
-   from above (front up)              from the left (front left)
+   from behind                                   from above (front up)
 
-   ======= tent back wall x = 54.1 =======          .--.
-       .----------------------.                    /    \
-       '---o--------------o---'  <- column        |      |  <- grip, hanging
-          /   roots 12     \       7 x 22 mm     |      |     straight down
-         /    mm apart      \      at x = 49.5   |      |     z = 52-64 mm
-        /                    \                   |      o  <- free tip
-       o  grips 38 mm apart   o  x = 43         |
-                rider                        [column]
-                                              |    |  <- top at z = 48 mm
+   .-----------.---.-----------.                 ===== tent back wall x = 54.1 =====
+   |           |   |           |  <- top bar,        .-----------------.
+   |           |   |           |     z = 67 mm       '-------[o]-------' <- column
+   o  grips    |   |           o                         /  stem \        7 x 22 mm
+      hang     |   | <- stem,                           /  9 mm   \       at x = 49.5
+      free,    |   |    9 mm wide                      /   wide    \
+      38 mm    |   |                                  o  grips 38   o  x = 43
+      apart  [ column ]                                 mm apart
+               |   |  <- top at z = 48 mm                 rider
 ```
 
 - The **column** is an oval with round ends, `column_t` 7 mm fore and aft by `column_w`
@@ -200,42 +200,47 @@ drew; the dimensions below are what fits between the rider and the cargo box.
   from inside the beam to z = 48 mm. It stands 6 mm in front of the rider's footrest,
   1.1 mm behind the tent's back wall and 3.1 mm behind the cargo box (all asserted and
   echoed).
-- Each **hook** stands in its own vertical plane, from its root on the column top to its
-  grip. Its root leg rises straight up from inside the column. A half circle (radius 7.3
-  mm on the centreline) carries it over the top, and the grip hangs straight down
-  `bar_grip_len` = 12 mm to a round free tip. The roots are `bar_root_span` = 12 mm apart.
-  Each hook is one tube swept along that centreline (BOSL2's `arc()` and `path_sweep()`),
-  mirrored for the other hand.
-- The **grips** sit behind the roots and further out, so seen from above each hook sweeps
-  back 26.6 degrees from straight across the bike, and the two make a V of 127 degrees
-  that opens toward the rider.
+- The **stem** is an oval post of bar, `bar_stem_w` = 9 mm across and `bar_d` thick, from
+  inside the column's top up to the top bar, rounded off over its top.
+- The **top bar** runs flat at z = 67 mm from the top of the stem out to each grip. Each
+  half of it is an arm in its own vertical plane, and each arm bends straight down over
+  `bar_bend_r` = 3 mm into its grip, which hangs `bar_grip_len` = 12 mm to a round free
+  tip. Each arm and its grip is one tube swept along its centreline (BOSL2's
+  `round_corners()` and `path_sweep()`), mirrored for the other hand.
+- The **grips** sit behind the stem and further out, so seen from above each arm sweeps
+  back 20.8 degrees from straight across the bike, and the two make a V of 138 degrees
+  that opens toward the rider. From the side the handlebar is an upside-down J.
 
-**Why a hook with a free end.** A DUPLO figure's hands only close on a vertical bar — a
+**Why a free end on each grip.** A DUPLO figure's hands only close on a vertical bar — a
 printed bike showed it — and they hold a bar at its free end. So each grip hangs straight
 down with nothing under it. The grips are `bar_grip_span` = 38 mm apart centre to centre.
 The figure's hands are 35 mm apart; the bike's owner looked at this design with the grips
 at 38 and kept them there. What is known about the figure, and what is still a guess, is
 in [duplo-figure.md](duplo-figure.md).
 
+**Why one piece.** An earlier v4 had two separate hooks, each with its own leg on the
+column and a round arch over to its grip. Joined into one handlebar the top is flatter,
+and the two grips share one stem that is nearly twice as wide as a single leg.
+
 The straight part of each grip runs from z = 52 to 64 mm, which is 30 to 42 mm above the
 footrest. Nobody has measured how high the hands are; the grip gives them 12 mm to find
 their own height. Around each grip a hand has:
 
-- 9.3 mm to its own hook's root leg (inside the hook),
+- 13.1 mm to the stem,
 - 8.5 mm to the tent's back wall in front, echoed every render as "F5 hand room",
 - 5.4 mm to the end of the column, which is also below the grip's tip.
 
-The tops of the hooks, at 73.9 mm, are the highest point of the bike, above the tent
-roof's 69.2.
+The top of the handlebar, at 69.6 mm, is the highest point of the bike, just above the
+tent roof's 69.2.
 
-**Why the cargo box moved 4 mm forward.** For the V to show, and for each hook to read as
-a J from the side, its root has to stand well in front of its grip. The grips stay where
-the hands were (x = 43), and at `deck_x` = 70 the tent's back wall was only 7 mm in front
-of them, which left the hooks 3 mm of sweep: a nearly flat V, and two legs that overlapped
-from the side. `deck_x` = 74 moves the box and the tent 4 mm away from the rider and gives
-the hooks 6.5 mm. The box's sloped front then clears the front tyre by 3.5 mm instead of
-6.5 (asserted at 1 mm); the bike's length does not change, because the box sits between
-the wheels.
+**Why the cargo box moved 4 mm forward.** For the V to show, and for the handlebar to read
+as a J from the side, the stem has to stand well in front of the grips. The grips stay
+where the hands were (x = 43), and at `deck_x` = 70 the tent's back wall was only 7 mm in
+front of them, which left 3 mm of sweep: a nearly flat V, and a stem that overlapped the
+grips from the side. `deck_x` = 74 moves the box and the tent 4 mm away from the rider and
+gives the top bar 6.5 mm of sweep. The box's sloped front then clears the front tyre by
+3.5 mm instead of 6.5 (asserted at 1 mm); the bike's length does not change, because the
+box sits between the wheels.
 
 `bar_d = 5.2` mm. LEGO publishes no DUPLO bar diameter: 6.4 mm (System's 3.18 mm bar at
 DUPLO's 2x scale) and then 5.4 mm were both too thick on a print, and 5.2 is the next try.
@@ -243,12 +248,12 @@ It is still the first thing to adjust if a hand will not close.
 
 **Printing.** The frame prints upright, so each grip's free end starts in mid air: **paint
 a support under each grip's tip** in Bambu Studio (a tree support from the plate). The grip
-then grows up from that support until the top of its hook joins it to the root leg. The
-underside of each hook's round top bridges about 9 mm, like the roof of a horizontal hole.
-The root legs are upright rods with their layer lines running across them, so they are the
-weak spot. The bar's diameter is set by the hand and cannot simply be made thicker; if a
-hook breaks, print the frame with more walls first, or raise `column_z` to shorten the root
-legs.
+then grows up from that support until the top bar joins it to the stem. Each arm of the
+top bar is a bridge of about 13 mm, from the top of the stem to the bend over its grip;
+if it sags, paint a support under it too. The stem is an upright post with its layer lines
+running across it, so it is the weak spot. The bar's diameter is set by the hand and
+cannot simply be made thicker; if the handlebar breaks, print the frame with more walls
+first, then widen `bar_stem_w` or raise `column_z` to shorten the stem.
 
 ### F8, the kickstand, and standing up without one
 
@@ -287,9 +292,9 @@ needs to drop in. The shell is deliberately lopsided, the way a real bakfiets bo
 ```
 
 - The **back wall is vertical** so the box can sit close to the steering column: the
-  tent skirt over it clears the column by 1.1 mm and the handlebar's hooks by 2 mm, both
+  tent skirt over it clears the column by 1.1 mm and the handlebar's stem by 2 mm, both
   asserted. `deck_x` = 74 puts it 4 mm further forward than it used to be, to make room
-  for the hooks (see F5).
+  for the handlebar's sweep (see F5).
 - The **front face leans out** over the front wheel. An assert checks the perpendicular
   distance from the wheel's centre to that sloped face rather than a plain horizontal gap,
   because the box is *meant* to overhang the wheel. Default clearance is 3.5 mm.
@@ -475,7 +480,7 @@ parameter and defaults smaller than `badge_size`.
 | | | |
 |---|---|---|
 | **F1** | Beam | 22.6 mm wide — exactly the fork, so the cheeks are its own edges |
-| | Assembled envelope | 151.1 x 45.8 x 73.9 mm (the rain tent is the widest part, the handlebar the tallest) |
+| | Assembled envelope | 151.1 x 45.8 x 69.6 mm (the rain tent is the widest part, the handlebar the tallest) |
 | | Wheelbase | 116 mm |
 | **W** | Rear wheel | 42 mm diameter, 12 mm tread, 6 lightening holes |
 | **W** | Front wheel | 28.1 mm diameter — two thirds of the rear — same 12 mm tread, solid web |
@@ -491,12 +496,12 @@ parameter and defaults smaller than `badge_size`.
 | **F3** | Straddle wall | 3 mm thick, 15 mm tall; the footrest's front edge is 6 mm clear of the steering column |
 | **F4** | Rear rack | two studs 16 mm apart, 26 mm platform covering its 23.8 mm stays |
 | **F5** | Steering column | an oval 7 x 22 mm, straight up, top at z = 48 mm, 1.1 mm clear of the tent and 3.1 mm of the cargo box |
-| **F5** | Handlebar | two hooks of 5.2 mm bar, roots 12 mm apart, sweeping back 26.6° (a V of 127° from above); the grips hang free, 38 mm apart centre to centre, 12 mm straight each at z = 52–64 mm, 8.5 mm in front of each to the tent, 9.3 mm inside each hook |
+| **F5** | Handlebar | one piece of 5.2 mm bar: a 9 mm stem, a flat top bar at z = 67 mm sweeping back 20.8° (a V of 138° from above), bending down over r = 3 mm into the grips; the grips hang free, 38 mm apart centre to centre, 12 mm straight each at z = 52–64 mm, 8.5 mm in front of each to the tent, 13.1 mm to the stem |
 | **B** | Cargo box | 58.8 x 41.8 mm at the rim, 35.8 mm square at the floor |
 | **B4** | Side badge | "Celeste" at 6 mm, about 35.8 x 12.4 mm, 0.8 mm proud, on 42.4 mm of flat wall |
 | **T** | Headroom under the tent | 44 mm above the box floor |
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
 | **T5** | Roof badge | "Celeste" at 5 mm, about 30.9 x 11.4 mm, 0.8 mm deep, on a 39.8 mm square roof |
-| | Print plate | 215.7 x 119.1 x 69.9 mm, all nine pieces at once |
+| | Print plate | 215.7 x 119.1 x 65.6 mm, all nine pieces at once |
 | | Solid volume | F 46.2, B 15.3, T 10.0, W 10.9 rear and 5.8 front cm³ |
 | | Mass (upper bound, solid x 1.27) | ~110 g for all 9 pieces; far less at 15% infill |
