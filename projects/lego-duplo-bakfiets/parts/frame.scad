@@ -8,7 +8,7 @@
 //    F2  cargo deck       2x2 DUPLO studs up; part B clicks onto it
 //    F3  rider stand      a stud per foot plus the wall between the legs
 //    F4  rear rack        two studs over the back wheel (rear_rack)
-//    F5  steering         an oval column, a hook per hand with a free grip
+//    F5  steering         an oval column, one handlebar with two free grips
 //    F6  fork legs        one cheek each side of each wheel, mirrored
 //    F7  axles            screw hole, nut pocket, and the collar that holds
 //                         each wheel's bearing -- both cheeks, both wheels
@@ -34,24 +34,25 @@
 fork_tail = 8;
 
 // F5 geometry: one column straight up from the beam, an oval column_t thick and column_w
-// wide, and on its top the roots of two hooks, one per hand.
+// wide, and on its top the handlebar's stem.
 column_front_x = column_x + column_t / 2;
 column_rear_x  = column_x - column_t / 2;
 
-// Each hook stands in its own vertical plane, from its root on the column top to its grip,
-// and is an upside-down J in that plane: a root leg straight up, a half circle over the
-// top, and the grip straight down to its free end. The grip sits behind the root and
-// further out, so seen from above each hook sweeps back hook_sweep degrees from straight
-// across the bike, and the two together make a V that opens toward the rider.
-bar_root_y    = bar_root_span / 2;
+// The handlebar: an oval stem up from the column, a flat top bar, and at each end of it a
+// grip bending straight down to its free end. Each half of the top bar -- an arm -- runs
+// in its own vertical plane, from the top of the stem to the bend over its grip. The grip
+// sits behind the stem and further out, so seen from above each arm sweeps back
+// bar_sweep degrees from straight across the bike, and the two make a V that opens
+// toward the rider.
+bar_stem_y    = (bar_stem_w - bar_d) / 2; // where each arm leaves the top of the stem
 grip_y        = bar_grip_span / 2;
-hook_dx       = bar_x - column_x; // negative: the grip is behind the root
-hook_dy       = grip_y - bar_root_y;
-hook_len      = norm([hook_dx, hook_dy]); // root to grip, seen from above
-hook_r        = hook_len / 2; // the half circle over the top, on the centreline
-hook_sweep    = atan2(-hook_dx, hook_dy);
-hook_spring_z = bar_grip_z + bar_grip_len; // where the grip and the root leg meet the half circle
-bar_top_z     = hook_spring_z + hook_r + bar_d / 2; // the highest point of the bike
+bar_arm_dx    = bar_x - column_x; // negative: the grip is behind the stem
+bar_arm_dy    = grip_y - bar_stem_y;
+bar_arm_len   = norm([bar_arm_dx, bar_arm_dy]); // stem to grip, seen from above
+bar_sweep     = atan2(-bar_arm_dx, bar_arm_dy);
+bar_run_z     = bar_grip_z + bar_grip_len + bar_bend_r; // the top bar's centreline
+bar_top_z     = bar_run_z + bar_d / 2; // the highest point of the bike
+grip_stem_gap = bar_arm_len - bar_d;   // room for a hand between a grip and the stem
 
 // The beam stops this far short of each tyre's outermost radius. Both ends use the same
 // gap, so the frame is symmetric and the two fork roots are equally strong.
@@ -170,23 +171,28 @@ assert(
 );
 assert(column_w <= beam_w, "the column is wider than the beam it stands on: lower column_w");
 assert(column_t <= column_w, "the column is thicker than it is wide: raise column_w or lower column_t");
-assert(bar_d < column_t, "the column is thinner than the hooks it carries: raise column_t");
+assert(bar_d < column_t, "the column is thinner than the handlebar it carries: raise column_t");
+assert(bar_stem_w >= bar_d, "the handlebar's stem is thinner than the bar: raise bar_stem_w");
+assert(bar_stem_w <= column_w, "the handlebar's stem stands out past the ends of the column: lower bar_stem_w");
 assert(
-    bar_root_y + bar_d / 2 <= column_w / 2,
-    "the hooks' roots stand out past the ends of the column: lower bar_root_span or raise column_w"
+    bar_bend_r > bar_d / 2,
+    "the bend over each grip is tighter than the bar is thick, so it would fold into itself: raise bar_bend_r"
 );
-assert(bar_root_span > bar_d, "the two hooks' roots run into each other: raise bar_root_span");
 assert(
-    hook_len >= 2 * bar_d,
+    grip_stem_gap >= bar_d,
     str(
         "each grip hangs only ",
-        hook_len - bar_d,
-        " mm from its own hook's root leg, too little for a hand: lower bar_root_span or bar_x, or raise column_x"
+        grip_stem_gap,
+        " mm from the stem, too little for a hand: lower bar_stem_w or bar_x, or raise column_x"
     )
 );
 assert(
-    hook_spring_z > column_z,
-    "the hooks start to curve over below the top of the column: raise bar_grip_z or bar_grip_len, or lower column_z"
+    bar_arm_len >= bar_bend_r + bar_d,
+    "the top bar is too short for the bend over its grip: lower bar_bend_r or bar_stem_w"
+);
+assert(
+    bar_run_z - bar_d > column_z,
+    "the top bar runs down into the column: raise bar_grip_z or bar_grip_len, or lower column_z"
 );
 assert(
     grip_y - column_w / 2 >= bar_d || bar_grip_z - bar_d / 2 > column_z,
@@ -205,25 +211,29 @@ echo(
         column_w,
         " mm, its top at z=",
         column_z,
-        "; handlebar: two hooks of ",
+        "; handlebar: one piece of ",
         bar_d,
-        " mm bar, roots ",
-        bar_root_span,
-        " mm apart, each sweeping back ",
-        hook_sweep,
+        " mm bar, a stem ",
+        bar_stem_w,
+        " mm wide up to a flat top bar at z=",
+        bar_run_z,
+        ", each arm sweeping back ",
+        bar_sweep,
         " deg (a V of ",
-        180 - 2 * hook_sweep,
-        " deg seen from above); grips ",
+        180 - 2 * bar_sweep,
+        " deg seen from above) and bending down over r=",
+        bar_bend_r,
+        " into a grip; grips ",
         bar_grip_span,
         " mm apart centre to centre, straight from z=",
         bar_grip_z,
         " to ",
-        hook_spring_z,
+        bar_grip_z + bar_grip_len,
         ", ",
-        hook_len - bar_d,
-        " mm from the hook's own root leg and ",
+        grip_stem_gap,
+        " mm from the stem and ",
         grip_y - bar_d / 2 - column_w / 2,
-        " mm out from the column's end; top of the hooks at z=",
+        " mm out from the column's end; top of the handlebar at z=",
         bar_top_z
     )
 );
@@ -407,22 +417,20 @@ module frame_rear_rack() {
 
 // --- F5: steering column and handlebar -------------------------------
 // One column straight up from the beam, a long flat oval across the bike, and on its top
-// two separate hooks, one per hand. Each hook rises from the column, curves over outward
-// and back, and hangs down to a free end: the grip. A DUPLO figure's hands only close on a
-// vertical bar, and they hold it at its free end, so each grip hangs straight down with
-// nothing under it. Printed upright, that free end starts in mid air: paint a support
-// under each grip's tip in the slicer. The rest stands straight up or is the round top of
-// a hook, which bridges.
+// one handlebar: a stem, a flat top bar, and a grip at each end that bends straight down
+// to a free end. A DUPLO figure's hands only close on a vertical bar, and they hold it at
+// its free end, so each grip hangs straight down with nothing under it. Printed upright,
+// that free end starts in mid air: paint a support under each grip's tip in the slicer.
+// The stem stands straight up; the top bar bridges from it to the top of each grip.
 
-// One hook's centreline in its own vertical plane, as (s, z) with s measured along the
-// ground from the root (s = 0) to the grip (s = hook_len): the root leg from inside the
-// column top up to hook_spring_z, the half circle over, and the grip down to bar_grip_z.
-// The half circle meets both legs square, so there are no corners to round.
-bar_hook_n = 25; // points on each hook's half circle
-function bar_hook_path() = concat(
-    [[0, column_z - bar_d]],
-    reverse(arc(n = bar_hook_n, r = hook_r, cp = [hook_r, hook_spring_z], angle = [0, 180])),
-    [[hook_len, bar_grip_z]]
+// One arm of the top bar and its grip, as (s, z) in the arm's own vertical plane, with s
+// measured along the ground from the top of the stem (s = 0) to the grip (s =
+// bar_arm_len): along the top bar, over the bend, and down the grip to bar_grip_z.
+function bar_arm_path() = round_corners(
+    [[0, bar_run_z], [bar_arm_len, bar_run_z], [bar_arm_len, bar_grip_z]],
+    radius = [0, bar_bend_r, 0],
+    closed = false,
+    $fn = 48
 );
 
 module frame_steering() {
@@ -432,13 +440,21 @@ module frame_steering() {
         yflip_copy()
             translate([column_x, column_w / 2 - column_t / 2, beam_z0])
                 cyl(d = column_t, h = column_z - beam_z0, anchor = BOTTOM);
-    // the two hooks: the right one is swept along its centreline, turned into its plane,
-    // then mirrored; a ball rounds off each grip's free end
-    dir = [hook_dx, hook_dy] / hook_len;
+    // the stem: an oval post from inside the column's top up to the top bar, rounded off
+    // over its top, where the two arms leave it
+    hull()
+        yflip_copy()
+            translate([column_x, bar_stem_y, 0]) {
+                up(column_z - bar_d) cyl(d = bar_d, h = bar_run_z - column_z + bar_d, anchor = BOTTOM);
+                up(bar_run_z) sphere(d = bar_d);
+            }
+    // the two arms with their grips: the right one is swept along its centreline, turned
+    // into its plane, then mirrored; a ball rounds off each grip's free end
+    dir = [bar_arm_dx, bar_arm_dy] / bar_arm_len;
     yflip_copy() {
         path_sweep(
             circle(d = bar_d),
-            [for (p = bar_hook_path()) [column_x + p.x * dir.x, bar_root_y + p.x * dir.y, p.y]]
+            [for (p = bar_arm_path()) [column_x + p.x * dir.x, bar_stem_y + p.x * dir.y, p.y]]
         );
         translate([bar_x, grip_y, bar_grip_z]) sphere(d = bar_d);
     }
