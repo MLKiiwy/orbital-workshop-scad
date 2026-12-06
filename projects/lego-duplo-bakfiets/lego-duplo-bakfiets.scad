@@ -178,7 +178,7 @@ rider_w      = 34; // [18:1:44]
 // Thickness of the wall the DUPLO figure straddles, mm
 rider_wall_t = 3;  // [1.6:0.1:9]
 // Height of that wall above the footrests, mm. Tall enough to reach a figure's hips is
-// what stops it rocking off the studs; the render echoes how close the top comes to F5.
+// what stops it rocking off the studs.
 rider_wall_h = 15; // [6:0.5:26]
 
 // --- rear rack ---------------------------------------------------------

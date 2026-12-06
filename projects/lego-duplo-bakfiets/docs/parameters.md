@@ -73,7 +73,7 @@ that opens toward the rider.
 | `rider_len` | `16` | Length of the footrest platform (X), mm |
 | `rider_w` | `34` | Width of the footrest platform (Y), mm |
 | `rider_wall_t` | `3` | Thickness of the wall the DUPLO figure straddles, mm |
-| `rider_wall_h` | `15` | Height of that wall above the footrests, mm. Tall enough to reach a figure's hips is what stops it rocking off the studs; the render echoes how close the top comes to F5. |
+| `rider_wall_h` | `15` | Height of that wall above the footrests, mm. Tall enough to reach a figure's hips is what stops it rocking off the studs. |
 
 ## Rear rack
 

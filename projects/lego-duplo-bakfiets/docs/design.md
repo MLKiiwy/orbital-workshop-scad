@@ -4,7 +4,7 @@ Why the bike is shaped the way it is. The wheel mount has its own page:
 [wheel-mount.md](wheel-mount.md).
 
 Parts are labelled with one letter each — **F** frame, **B** cargo box, **T** rain tent,
-**W** wheel — and sub-features are numbered within their part (`F1`, `B3`, `T4`, …). The
+**W** wheel, **A** axle cap — and sub-features are numbered within their part (`F1`, `B3`, `T4`, …). The
 same labels are used in the `.scad` files.
 
 ## Coordinates and files
@@ -21,6 +21,7 @@ parts/
   cargo-box.scad            B
   rain-tent.scad            T
   wheel.scad                W   — wheel_part(d), called twice at two diameters
+  cap.scad                  A   — cap_part(nut), the nut-end and head-end axle caps
 ```
 
 **Open `lego-duplo-bakfiets.scad`, never a part file.** The part files are pulled in with
@@ -264,8 +265,8 @@ Be clear about what that buys, though: **wheel diameter does nothing for tipping
 two-wheeler falls sideways regardless of how big its wheels are, and the loaded box puts
 the centre of gravity well above both axles. What resists a nudge is tread width, which is
 why `wheel_w` went from 9 to 12 mm along with the diameter — and why it stayed at 12 when
-the wheels went over to bearings, even though that is what makes the clamped stack 28.8 mm
-and leaves M3 x 22 as the shortest screw the axle can take. On a flat floor the bike will
+the wheels went over to bearings, even though that is what makes the clamped stack at least
+28.8 mm and leaves M3 x 22 as the shortest screw the axle can take. On a flat floor the bike will
 stand; knocked, it will still go over.
 
 `kickstand = true` brings it back. Its foot is coplanar with the underside of the frame,
@@ -489,7 +490,7 @@ parameter and defaults smaller than `badge_size`.
 | **W5** | Tread pattern | `trunc_diamonds`, 5 mm blocks, 0.7 mm deep, cut inward |
 | **F6** | Fork | cheeks at +/-6.3 to +/-11.3 mm, 5 mm thick each, flush with the 22.6 mm beam |
 | **F7** | Axle hole | 9.65 mm through each cheek, flat-topped at 4.05 mm, in a 14.05 mm boss |
-| **A** | Axle cap | 4.6 mm collar reaching 9.4 mm in from a 14.05 x 3 mm flange, on a 9.5 mm keyed boss |
+| **A** | Axle cap | 4.6 mm collar reaching 9.4 mm in from a 14.05 x 5.1 mm flange, on a 9.5 mm keyed boss; both caps 14.5 mm tall |
 | **A** | Axle | M3 x 30 screw + M3 nut per wheel, clamping 33 mm cap to cap; nut sunk flush, head flush; both flanges 5.1 mm |
 | **F6** | Fork root | 99 mm² minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 9.3 mm clear of the steering column |
@@ -503,5 +504,5 @@ parameter and defaults smaller than `badge_size`.
 | **T3** | Tent windows | 30 x 18 mm front and back, 34 x 18 mm each side with a 2.4 mm cross |
 | **T5** | Roof badge | "Celeste" at 5 mm, about 30.9 x 11.4 mm, 0.8 mm deep, on a 39.8 mm square roof |
 | | Print plate | 215.7 x 119.1 x 65.6 mm, all nine pieces at once |
-| | Solid volume | F 46.2, B 15.3, T 10.0, W 10.9 rear and 5.8 front cm³ |
-| | Mass (upper bound, solid x 1.27) | ~110 g for all 9 pieces; far less at 15% infill |
+| | Solid volume | F 46.2, B 15.3, T 10.0, W 10.9 rear and 5.8 front, A 1.2 each cm³; 92.9 cm³ for the whole plate |
+| | Mass (upper bound, solid x 1.27) | ~118 g for all 9 pieces; far less at 15% infill |

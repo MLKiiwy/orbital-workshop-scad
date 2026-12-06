@@ -81,8 +81,8 @@ tables below is a private parameter: edit it in
 
 ## Open questions for the next test print
 
-- Whether `bearing_fit = 0` lands as a press fit or a slip fit on this printer. Printed
-  holes usually come out undersize, which is the bet; the table above has both directions.
+- Whether `bearing_fit = 0.1` holds the bearing firmly. 0 would not take a 693ZZ at all
+  on the v2 print; the table above has both directions.
 - How the W6 dish floor bridges on the bed-facing face. It is cosmetic, on the inside of
   the wheel, and 1.5 mm up, so a little sag is tolerable — `web_t` is the knob if not.
 - Clutch power against real DUPLO bricks (`stud_rescale`).
@@ -100,6 +100,7 @@ tables below is a private parameter: edit it in
 - Whether a 5.2 mm handlebar printed upright is strong enough. Its layer lines run across
   the stem, and the handlebar is loaded every time the figure is pulled off the bike.
 - Whether each arm of the top bar bridges its 13 mm cleanly.
+- Whether an M3 x 30 lands flush at both ends, in two caps with 5.1 mm flanges.
 - Whether 6 mm lettering is legible printed in PETG. At that size a Liberation Sans Bold
   stem is about 0.8 mm — two extrusion lines at a 0.4 mm nozzle — so it is right at the
   edge of what the printer can resolve. The box side has 6.5 mm of spare wall each side,
