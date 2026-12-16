@@ -16,6 +16,8 @@
 //    A  Axle cap    x4   parts/cap.scad         cap_part(nut)
 //                        two of each end: the nut one traps the nut, the
 //                        head one is counterbored for the screw's head
+//                        or, with axle_style = "pin", cap_pin_part():
+//                        four screwless caps, an experiment
 //                        parts/duplo.scad       the shared DUPLO interface
 //                        parts/badge.scad       the shared lettering (B4, T5)
 //
@@ -28,6 +30,7 @@
 //  Hardware, never printed, per wheel: one 693ZZ ball bearing (3 x 8 x 4 mm)
 //  pressed into W4, and one M3 screw and nut clamping its inner race between
 //  the two A caps. The wheels run on steel, not on a printed snap fit.
+//  axle_style = "pin" tries it without the screw and nut: see part A.
 //
 //  The fork is a closed arch with no dropout, so the wheel goes in sideways
 //  between two cheeks that have to be flat: everything that reaches the
@@ -80,7 +83,7 @@ use <../../libs/LEGO.scad/LEGO.scad>
 
 /* [Model] */
 // Which piece to render. "Print plate" lays all nine pieces out flat, ready to slice; "Assembled bike" is the show-off view.
-part = "plate"; // [plate:Print plate (all pieces), assembled:Assembled bike, frame:Frame only, box:Cargo box only, tent:Rain tent only, wheel_rear:Rear wheel only, wheel_front:Front wheel only, cap_nut:Axle cap, nut end, cap_head:Axle cap, head end]
+part = "plate"; // [plate:Print plate (all pieces), assembled:Assembled bike, frame:Frame only, box:Cargo box only, tent:Rain tent only, wheel_rear:Rear wheel only, wheel_front:Front wheel only, cap_nut:Axle cap, nut end, cap_head:Axle cap, head end, cap_pin:Axle cap, screwless (try-out)]
 
 /* [Name badge] */
 // Mould the name onto the bike: raised on both sides of the cargo box, sunk into the tent roof. Off leaves all three faces plain.
@@ -269,16 +272,31 @@ pilot_gap      = 0.6; // [0.2:0.05:1.2]
 // Thickness of an axle cap's flange, mm. The nut and the screw head sink into it and it is
 // all that holds the cap against the cheek, so it carries the whole clamp load. Both
 // flanges grow past this, by the same amount, when the screw is longer than the caps need.
-cap_t     = 3;        // [1.5:0.1:5]
+cap_t      = 3;       // [1.5:0.1:5]
 // How far an axle cap's flange floats off the cheek's outer face, mm. Small and deliberate:
 // this gap is what keeps the clamp inside the cap-bearing-cap stack instead of letting it
 // squeeze the two fork cheeks together onto the wheel.
-cap_proud = 0.1;      // [0:0.05:0.4]
+cap_proud  = 0.1;     // [0:0.05:0.4]
 // Clearance between an axle cap's boss and the hole in the cheek it plugs into, mm on diameter
-cap_fit   = 0.15;     // [0:0.05:0.5]
+cap_fit    = 0.15;    // [0:0.05:0.5]
 // How much the flat on an axle cap's boss shaves off its radius, mm. That flat is what keys
 // the cap so the nut buried in it cannot spin, and it gives the printed hole a flat roof.
-cap_key   = 0.7;      // [0.3:0.1:1.5]
+cap_key    = 0.7;     // [0.3:0.1:1.5]
+// Which axle caps the print plate and the assembled view use. "screw" is the tested build:
+// an M3 screw and nut clamp the bearing's inner race between a nut cap and a head cap.
+// "pin" is an experiment, with no hardware but the bearing: a screwless cap pushes into
+// each cheek and a short printed pin on its tip goes into the bearing's bore. The
+// frame and the wheels are the same for both.
+axle_style = "screw"; // [screw:M3 screw and nut, pin:Screwless pin caps]
+// Allowance on a pin cap's pin in the bearing's bore, mm on diameter. Negative is
+// interference. The pin is what centres the inner race and, with the boss in its hole,
+// what keeps the cap in.
+pin_fit    = 0.1;     // [-0.2:0.02:0.4]
+// Gap left between the tips of the two pins in the middle of the bearing, mm
+pin_gap    = 0.4;     // [0.2:0.1:1]
+// Thickness of a pin cap's flange, mm. No nut, no head and no clamp load to carry, so it
+// is much thinner than a screw cap's flange: it only gives a finger something to push on.
+pin_cap_t  = 2;       // [1.4:0.1:5]
 // Material left around the cap hole in each fork cheek, mm. The hole is as fat as the
 // pilot, so this is the main strength knob on the cheek -- and the boss it leaves must
 // still fit inside the fork leg (asserted against fork_tail).
@@ -316,8 +334,13 @@ tent_h       = 26;       // [14:1:44]
 tent_wall    = 2;        // [1.6:0.1:4]
 // How far the tent skirt reaches down over the box collar, mm. Must not exceed box_collar_h.
 tent_skirt_h = 4;        // [3:0.5:12]
-// Interference per side between the tent skirt and the box collar, mm. Lower = looser.
-tent_grip    = 0.25;     // [0:0.05:0.6]
+// Gap per side between the tent skirt and the box collar, mm. Negative is interference.
+// Higher = looser. -0.25 (a press fit) would not go on; 0.15 went on but was a bit loose.
+tent_fit     = 0.05;     // [-0.3:0.05:0.5]
+// Width of the ledge inside the tent that rests on the box rim, mm. With a gap round the
+// collar nothing else holds the tent up. It has to land on the flat part of the rim, inside
+// the box wall minus the rim's 0.8 mm inner chamfer.
+tent_ledge   = 1;        // [0.6:0.1:1.2]
 // How much of the box's lean the tent mirrors. 1 makes it an exact mirror: vertical at
 // the back, leaning in toward the front by as much as the box leans out.
 tent_mirror  = 1;        // [0:0.05:1.2]
@@ -576,20 +599,28 @@ module axle_hardware(x, z) {
     translate([x, 0, z]) {
         color("Silver") tube(od = bearing_od, id = bearing_id, h = bearing_t, orient = BACK, anchor = CENTER);
         color("DimGray") {
-            back(axle_face - head_recess)
-                screw(screw_full, head = "socket", thread = false, orient = BACK, anchor = "head_bot");
-            fwd(axle_face - nut_depth) nut(screw_spec, thread = false, orient = BACK, anchor = TOP);
+            // the pin build has no screw and no nut: the bearing is all the hardware
+            if (axle_style == "screw") {
+                back(axle_face - head_recess)
+                    screw(screw_full, head = "socket", thread = false, orient = BACK, anchor = "head_bot");
+                fwd(axle_face - nut_depth) nut(screw_spec, thread = false, orient = BACK, anchor = TOP);
+            }
         }
     }
 }
 
 // The two A caps at one axle, in place: the head one on the right, the nut one on the
-// left. They are printed parts, not hardware, so they are drawn whatever show_hardware
-// says -- without them the fork has a hole through each cheek and nothing in it.
+// left, or two pin caps. They are printed parts, not hardware, so they are drawn whatever
+// show_hardware says -- without them the fork has a hole through each cheek and nothing in it.
 module axle_caps(x, z) {
     translate([x, 0, z]) {
-        cap_part(false);
-        yflip() cap_part(true);
+        if (axle_style == "pin") {
+            cap_pin_part();
+            yflip() cap_pin_part();
+        } else {
+            cap_part(false);
+            yflip() cap_part(true);
+        }
     }
 }
 
@@ -634,6 +665,10 @@ module wheel_print(d) {
 module cap_print(nut) {
     up(axle_face) xrot(-90) cap_part(nut);
 }
+// The same way up, so the pin is the last thing printed.
+module cap_pin_print() {
+    up(pin_face) xrot(-90) cap_pin_part();
+}
 
 module print_plate() {
     row2 = frame_y_half + plate_gap;
@@ -654,10 +689,11 @@ module print_plate() {
         box_print();
     translate([tx, row2 + tent_out_y / 2, 0]) tent_print();
     // the caps are small enough to sit in one line behind everything else: two nut ones
-    // first, then two head ones, in the order the assembly steps use them
+    // first, then two head ones, in the order the assembly steps use them -- or four pin caps
     for (i = [0:3])
         translate([x0 + (i + 0.5) * (cap_flange_d + plate_gap / 2), row3 + cap_flange_d / 2, 0])
-            cap_print(i < 2);
+            if (axle_style == "pin") cap_pin_print();
+            else cap_print(i < 2);
 }
 
 if (part == "assembled") assembled();
@@ -669,4 +705,5 @@ else if (part == "wheel_rear") wheel_print(wheel_d);
 else if (part == "wheel_front") wheel_print(front_wheel_d);
 else if (part == "cap_nut") cap_print(true);
 else if (part == "cap_head") cap_print(false);
+else if (part == "cap_pin") cap_pin_print();
 else assert(false, str("unknown part: ", part));

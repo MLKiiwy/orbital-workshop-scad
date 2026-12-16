@@ -28,10 +28,14 @@ caps.
 | Rain tent | 1 | `"tent"` | [parts/rain-tent.scad](parts/rain-tent.scad) |
 | Wheel | 2 | `"wheel_rear"`, `"wheel_front"` | [parts/wheel.scad](parts/wheel.scad) |
 | Axle cap | 4 | `"cap_nut"` x2, `"cap_head"` x2 | [parts/cap.scad](parts/cap.scad) |
+| Axle cap, screwless (**try-out**) | 4 | `"cap_pin"` x4, instead of the four above | [parts/cap.scad](parts/cap.scad) |
+
+The screwless caps are an experiment, not the default build: see
+[Trying it without the screw](#trying-it-without-the-screw).
 
 ```
                       __________           Rain tent  x1
-                      |          \         press-fits over the box rim
+                      |          \         slips over the box rim
                  ==   |  []   []   \
      o     o      |   |             \
     _________     |   |______________\
@@ -63,7 +67,8 @@ are in [docs/design.md](docs/design.md).
 | 2 | **M3 x 30** machine screw | **Socket cap head** — the counterbore is cut for one (5.5 mm head). Both caps' flanges are 5.1 mm thick so a 30 mm screw ends flush: the head sits flush in one cap and the thread ends at the other's face. Another length works too: set `screw_len`, and both caps follow (22 mm is the shortest). |
 | 2 | **M3 hex nut** | 5.5 mm across flats, 2.4 mm thick. Sits flush in a pocket in the left axle cap, where it cannot spin. |
 
-Nothing else: the box and the tent click and push on. How the bearing, the screw and the
+Nothing else: the box and the tent click and push on. The screwless try-out needs only the
+two bearings. How the bearing, the screw and the
 two caps work together — and why the collar is a separate part rather than part of the
 fork — is in [docs/wheel-mount.md](docs/wheel-mount.md).
 
@@ -150,9 +155,32 @@ nut cannot turn in its pocket, and neither can the cap it sits in.
    is pulling on the wheel's faces rather than on the race: check the bearing is centred
    in its seat.
 6. Press the cargo box down onto the 2x2 deck studs.
-7. Drop the rain tent over the box collar. The taper self-centres it.
+7. Drop the rain tent over the box collar. Its skirt slips over with a little play
+   (`tent_fit`) and the ledge inside it comes to rest on the box rim.
 
 Anything that does not fit: [docs/tuning.md](docs/tuning.md).
+
+### Trying it without the screw
+
+Once assembled, the wheels turned well even with the M3 screw left out, so there is a
+second set of axle caps to try: **`cap_pin`, four of them, no screw and no nut.** It is an
+option beside the screwed caps, not a replacement, and the frame and wheels are the same
+for both — swap the caps and nothing else.
+
+Each pin cap is the screwed cap with no hole in it: the same collar, pilot and keyed boss,
+so it drops into the same hole, with a thinner 2 mm flange (instead of 5.1 mm), because
+there is no nut or head to sink and no clamp to carry. On its tip a **2.9 mm pin, 1.8 mm
+long,** goes into the bearing's 3 mm bore from each side; the two tips stop 0.4 mm apart in
+the middle. The pin holds the inner race on the axis, as the screw did, and with the boss
+in its hole it is what keeps the cap in. Each cap stands 3.1 mm less proud of the bike.
+
+Steps 1 and 2 are the same. Then push a pin cap into each hole, flat up, until its collar
+lands on the bearing's inner race; hold the wheel while you push the second one. There is
+nothing to tighten. To take one out, lever the flange's edge off the cheek.
+
+Export them with `-D 'part="cap_pin"'` (print 4), or set `axle_style = "pin"` to put them
+on the print plate and in the assembled view. If the caps fall out, tighten `pin_fit`; if
+a pin will not go into the bearing, loosen it ([docs/tuning.md](docs/tuning.md)).
 
 ## Export
 
@@ -170,6 +198,9 @@ M=projects/lego-duplo-bakfiets/lego-duplo-bakfiets.scad
 ./scripts/export.sh $M 3mf -D 'part="wheel_front"'
 ./scripts/export.sh $M 3mf -D 'part="cap_nut"'    # print 2
 ./scripts/export.sh $M 3mf -D 'part="cap_head"'   # print 2
+
+# the screwless try-out, instead of the four caps above
+./scripts/export.sh $M 3mf -D 'part="cap_pin"'    # print 4
 ```
 
 Set `part = "assembled"` in the OpenSCAD GUI to see the whole bike. Always export from
@@ -190,6 +221,7 @@ See [docs/makerworld-parametric.md](../../docs/makerworld-parametric.md).
 - [x] Test print — v2, bearing wheels — **would not go together**
 - [ ] Test print — v3, bolt-on axle caps
 - [ ] Test print — v4, oval steering column and a one-piece handlebar
+- [ ] Test print — screwless pin caps (option, `axle_style = "pin"`)
 - [ ] Final
 
 v1's snap-in wheel mount was not strong enough — the peg's petals had to flex past a barb

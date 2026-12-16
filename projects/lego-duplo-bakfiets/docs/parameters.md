@@ -125,6 +125,10 @@ that opens toward the rider.
 | `cap_proud` | `0.1` | How far an axle cap's flange floats off the cheek's outer face, mm. Small and deliberate: this gap is what keeps the clamp inside the cap-bearing-cap stack instead of letting it squeeze the two fork cheeks together onto the wheel. |
 | `cap_fit` | `0.15` | Clearance between an axle cap's boss and the hole in the cheek it plugs into, mm on diameter |
 | `cap_key` | `0.7` | How much the flat on an axle cap's boss shaves off its radius, mm. That flat is what keys the cap so the nut buried in it cannot spin, and it gives the printed hole a flat roof. |
+| `axle_style` | `"screw"` | Which axle caps the print plate and the assembled view use. "screw" is the tested build: an M3 screw and nut clamp the bearing's inner race between a nut cap and a head cap. "pin" is an experiment, with no hardware but the bearing: a screwless cap pushes into each cheek and a short printed pin on its tip goes into the bearing's bore. The frame and the wheels are the same for both. |
+| `pin_fit` | `0.1` | Allowance on a pin cap's pin in the bearing's bore, mm on diameter. Negative is interference. The pin is what centres the inner race and, with the boss in its hole, what keeps the cap in. |
+| `pin_gap` | `0.4` | Gap left between the tips of the two pins in the middle of the bearing, mm |
+| `pin_cap_t` | `2` | Thickness of a pin cap's flange, mm. No nut, no head and no clamp load to carry, so it is much thinner than a screw cap's flange: it only gives a finger something to push on. |
 | `axle_boss_wall` | `2.2` | Material left around the cap hole in each fork cheek, mm. The hole is as fat as the pilot, so this is the main strength knob on the cheek — and the boss it leaves must still fit inside the fork leg (asserted against fork_tail). |
 | `fork_window` | `true` | Cut a lightening window in each fork leg |
 | `cheek_t` | `5` | Thickness of each fork cheek, mm. The cheeks carry the whole wheel load into the beam, so this is the main strength knob; raise beam_w and rack_w to match. |
@@ -149,7 +153,8 @@ that opens toward the rider.
 | `tent_h` | `26` | Height of the tent above the box rim, mm |
 | `tent_wall` | `2` | Tent wall thickness, mm |
 | `tent_skirt_h` | `4` | How far the tent skirt reaches down over the box collar, mm. Must not exceed box_collar_h. |
-| `tent_grip` | `0.25` | Interference per side between the tent skirt and the box collar, mm. Lower = looser. |
+| `tent_fit` | `0.05` | Gap per side between the tent skirt and the box collar, mm. Negative is interference. Higher = looser. -0.25 (a press fit) would not go on; 0.15 went on but was a bit loose. |
+| `tent_ledge` | `1` | Width of the ledge inside the tent that rests on the box rim, mm. With a gap round the collar nothing else holds the tent up. It has to land on the flat part of the rim, inside the box wall minus the rim's 0.8 mm inner chamfer. |
 | `tent_mirror` | `1` | How much of the box's lean the tent mirrors. 1 makes it an exact mirror: vertical at the back, leaning in toward the front by as much as the box leans out. |
 | `tent_window_fb_w` | `30` | Width of the windows in the front and back walls, mm. 0 leaves both solid. The limit here is the tent's width, which is why these are narrower than the side windows. |
 | `tent_window_fb_h` | `18` | Height of the front and back windows, mm |

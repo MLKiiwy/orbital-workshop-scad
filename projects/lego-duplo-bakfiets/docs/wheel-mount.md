@@ -149,6 +149,42 @@ tables decide the fit. `show_hardware = true` with `part = "assembled"` draws th
 screw, nut and bearing in place; the caps are drawn whatever it says, because they are
 printed parts rather than hardware.
 
+## Without the screw: the pin cap (try-out)
+
+After the first assembly the wheels turned well even with the screw left out, so
+`cap_pin_part()` tries that on purpose. It is an **option**, picked with
+`axle_style = "pin"` or exported alone with `part = "cap_pin"`; the screwed caps stay the
+default, and the frame and the wheels are the same for both.
+
+```
+   right half of one axle, pin cap (mm)
+
+   0 ─ 0.2 ──── 2 ─── 2.8 ──── 5 ── 6 ─ 6.3 ─────────── 11.3  11.4 ── 13.4
+     gap  pin   collar    pilot   cone │   boss, in the hole   │  flange
+          2.9    4.6       7.5   ->9.5 │         9.5           │ 14.05 x 2
+```
+
+It is the screw cap with no hole in it, built from the same `cap_solid()` and
+`cap_key_cut()` modules, so the collar, pilot, boss and flat are the same numbers and it
+fits the same hole. Three things change:
+
+- **No hole, no pocket, no counterbore.** The cap is solid.
+- **A 2 mm flange** (`pin_cap_t`) instead of 5.1 mm. A screw cap's flange holds a
+  sunk nut or head and carries the clamp; this one only has to give a finger something to
+  push on. Each pin cap stands 3.1 mm less proud.
+- **A5, a pin on the tip**: 2.9 mm (`bearing_id - pin_fit`) and 1.8 mm long, from the
+  collar into the inner race's bore, stopping `pin_gap / 2` short of the midplane so the
+  two pins never touch. The pin does what the screw did for the inner race, holding it
+  on the axis; the boss in the cheek still carries the load into the fork.
+
+What the screw also did, and nothing does now, is **clamp the stack**. The collar still
+lands on the inner race and the flange still floats 0.1 mm off the cheek, but the cap is
+held in only by friction: the keyed boss in its hole, and the pin in the bearing's bore.
+`pin_fit` is the knob for that. If the caps fall out, tighten it toward a press fit in the
+bearing's bore. The test print will tell. Rendering the pin caps against both wheels and
+the frame returns empty intersections; against the bearings only the collars' faces touch
+the inner races, with zero volume.
+
 ## Why it is bolted at all
 
 The first test print's snap-in wheels were not strong enough: the peg's petals had to flex

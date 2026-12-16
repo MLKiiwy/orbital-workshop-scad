@@ -1,13 +1,14 @@
-// LEGO DUPLO bakfiets — part T, the rain tent: gripping skirt, leaning canopy, windows
+// LEGO DUPLO bakfiets — part T, the rain tent: skirt and rim ledge, leaning canopy, windows
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
 // =====================================================================
 //  Part T — Rain tent (x1).
 //
-//    T1  skirt           the band that press-fits onto the box collar (B2)
+//    T1  skirt           the band that slips over the box collar (B2)
 //    T2  canopy          the walls and roof, leaning in toward the front
 //    T3  windows         one per side; two cutting prisms do all four
 //    T4  mullion cross   left standing inside the side windows
 //    T5  roof badge      badge_text sunk into the roof (parts/badge.scad)
+//    T6  rim ledge       the ring inside the skirt that sits on the box rim
 //
 //  Modelled in ride position, relative to the centre of the box rim (the
 //  main file puts it at x = deck_x + box_shift). Prints roof-down.
@@ -66,6 +67,18 @@ function in_rrect(w, h, hx, hy, r) =
 
 // --- validation ------------------------------------------------------
 assert(tent_wall >= 0.9, "tent_wall must be >= 0.9 mm (2 extrusion lines at 0.45 mm)");
+assert(
+    tent_wall - tent_fit >= 0.9,
+    "tent_fit leaves the skirt under 0.9 mm thick: lower tent_fit or thicken tent_wall"
+);
+assert(
+    tent_ledge <= box_wall - 0.8,
+    "tent_ledge reaches past the flat of the box rim into its inner chamfer: lower tent_ledge or thicken box_wall"
+);
+assert(
+    tent_lean_x * tent_ledge / tent_h < 3 / 4 * tent_wall,
+    "the rim ledge pokes out through the leaning front wall: lower tent_ledge or tent_mirror, or raise tent_h"
+);
 assert(
     tent_skirt_h <= box_collar_h,
     "tent_skirt_h must not exceed box_collar_h, or the skirt binds on the flare below it"
@@ -184,10 +197,10 @@ module tent_shell() {
                     anchor = BOTTOM
                 );
         }
-        // skirt bore: a press fit on the box collar
+        // skirt bore: tent_fit per side around the box collar
         up(tent_z0 - ovr)
             cuboid(
-                [box_top_x - 2 * tent_grip, box_top_y - 2 * tent_grip, tent_skirt_h + ovr],
+                [box_top_x + 2 * tent_fit, box_top_y + 2 * tent_fit, tent_skirt_h + ovr],
                 rounding = box_round,
                 edges = "Z",
                 anchor = BOTTOM
@@ -250,10 +263,32 @@ module tent_badge() {
             badge_2d(badge_roof_size);
 }
 
+// --- T6: rim ledge ---------------------------------------------------
+// The skirt clears the collar by tent_fit all round, so this ring is what the tent sits
+// on: a flat underside on the box rim, tent_ledge wide. It narrows at 45 degrees up into
+// the canopy wall, so printed roof-down it is a plain 45-degree overhang, not a shelf.
+module tent_ledge_ring() {
+    up(box_rim_z)
+        rect_tube(
+            // the outer edge runs a quarter of a wall into the canopy wall, so the two fuse
+            size = [box_top_x + tent_wall / 2, box_top_y + tent_wall / 2],
+            isize1 = [box_top_x - 2 * tent_ledge, box_top_y - 2 * tent_ledge],
+            isize2 = [box_top_x, box_top_y],
+            h = tent_ledge,
+            rounding = box_round,
+            irounding1 = max(0, box_round - tent_ledge),
+            irounding2 = box_round,
+            anchor = BOTTOM
+        );
+}
+
 // --- part T -----------------------------------------------------------
 module tent_part() {
     difference() {
-        tent_shell();
+        union() {
+            tent_shell();
+            tent_ledge_ring();
+        }
         tent_windows();
         tent_badge();
     }
