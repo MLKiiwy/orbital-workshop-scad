@@ -492,6 +492,7 @@ parameter and defaults smaller than `badge_size`.
 | **F7** | Axle hole | 9.65 mm through each cheek, flat-topped at 4.05 mm, in a 14.05 mm boss |
 | **A** | Axle cap | 4.6 mm collar reaching 9.4 mm in from a 14.05 x 5.1 mm flange, on a 9.5 mm keyed boss; both caps 14.5 mm tall |
 | **A** | Axle | M3 x 30 screw + M3 nut per wheel, clamping 33 mm cap to cap; nut sunk flush, head flush; both flanges 5.1 mm |
+| **A** | Pin cap (try-out) | the same cap with no hole and a 14.05 x 2 mm flange, plus a 2.9 x 1.8 mm pin into the bearing's bore; 26.8 mm cap to cap, no hardware |
 | **F6** | Fork root | 99 mm² minimum section between axle and beam, 2 mm corner fillet |
 | **F3** | Rider foot studs | 16 mm apart, top at z = 22 mm, 9.3 mm clear of the steering column |
 | **F3** | Straddle wall | 3 mm thick, 15 mm tall; the footrest's front edge is 6 mm clear of the steering column |

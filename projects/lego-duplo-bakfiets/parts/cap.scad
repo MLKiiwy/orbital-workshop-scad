@@ -7,10 +7,16 @@
 //  excess on each when the screw is longer than the caps need
 //  (cap_extra). Two caps and one screw make up one axle.
 //
+//  cap_pin_part() is the screwless alternative, an experiment picked with
+//  axle_style = "pin" (x4, all alike): the same collar, pilot, boss and
+//  key, so it drops into the same hole, but solid, with a pin_cap_t
+//  flange and an A5 pin on its tip that goes into the bearing's bore.
+//
 //    A1  thrust collar   the ring that lands on the bearing's inner race
 //    A2  pilot           traces the bearing seat, so the wheel cannot rock
 //    A3  boss + key      fills the hole in the cheek and carries the load
 //    A4  flange + pocket the seat for the nut or for the screw's head
+//    A5  pin             pin caps only: half an axle, into the inner race
 //
 //  Print orientation: flange down on the bed, collar up. Every surface
 //  above the flange either steps inward or stands vertical, so a cap
@@ -138,6 +144,43 @@ echo(
     )
 );
 
+// --- the screwless pin cap --------------------------------------------
+// A5. Each pin fills half the inner race's bore, from the collar's tip to pin_gap / 2 short
+// of the midplane, so the two caps' pins meet in the middle of the bearing without
+// touching. The cap is otherwise the screw cap with no hole in it, so its boss, key and
+// collar are the same numbers and it fits the same hole in the cheek.
+pin_d    = bearing_id - pin_fit;
+pin_len  = bearing_t / 2 - pin_gap / 2;
+pin_lead = min(0.3, pin_len / 4); // chamfer on the pin's tip, so it finds the bore
+pin_face = cap_face + pin_cap_t;  // outer face of a pin cap
+
+assert(axle_style == "screw" || axle_style == "pin", "axle_style must be \"screw\" or \"pin\"");
+assert(pin_len >= 1, "the pins would barely reach into the bearing: lower pin_gap");
+assert(pin_d < collar_d - 0.8, "the pin is nearly as fat as the thrust collar it stands on: raise pin_fit");
+assert(pin_cap_t > bottom_chamfer + 0.6, "pin_cap_t leaves almost nothing of the flange above its chamfer: raise it");
+
+echo(
+    str(
+        "A pin cap: ",
+        pin_d,
+        " mm pin, ",
+        pin_len,
+        " mm long, into the ",
+        bearing_id,
+        " mm bore (",
+        pin_gap,
+        " mm between the two tips); ",
+        cap_flange_d,
+        " x ",
+        pin_cap_t,
+        " mm flange, its face ",
+        pin_face,
+        " mm off the midplane against ",
+        axle_face,
+        " for a screw cap"
+    )
+);
+
 // --- the hole part A plugs into ---------------------------------------
 // A3's own negative, so the cheek's hole and the boss that fills it can never drift apart:
 // a cap_hole_d cylinder with its top shaved off at cap_key_r, half the fit above where the
@@ -162,34 +205,40 @@ module cap_hole(l) {
 // -- not the shield, not the outer race, which turns with the wheel.
 //
 // nut = true cuts the hex pocket, nut = false the counterbore under the head.
+// A1 to A4 as solids, with a flange flange_t thick: the body every cap shares.
+module cap_solid(flange_t) {
+    // A1: the thrust collar
+    back(bearing_t / 2)
+        ycyl(d = collar_d, l = collar_h, anchor = FRONT);
+    // A2: the pilot -- straight while the bearing seat is straight, then 45 degrees
+    // out with the seat's own lead-in cone, a constant pilot_gap off it either way
+    if (pilot_y1 > pilot_y0)
+        back(pilot_y0) ycyl(d = pilot_d0, l = pilot_y1 - pilot_y0, anchor = FRONT);
+    back(pilot_y1) ycyl(d1 = pilot_d1, d2 = pilot_d2, l = wheel_w / 2 - pilot_y1, anchor = FRONT);
+    // A3: the boss, from the wheel's face out through the cheek to the flange
+    back(wheel_w / 2)
+        ycyl(d = cap_boss_d, l = cap_face - wheel_w / 2, anchor = FRONT);
+    // A4: the flange, chamfered on the edge that faces the bed
+    back(cap_face)
+        ycyl(d = cap_flange_d, l = flange_t, anchor = FRONT, chamfer2 = bottom_chamfer);
+}
+
+// A3's key: one flat off the top, from where the pilot's cone first grows past cap_key_r
+// out to the flange, which stays a full disc. It stops the cap -- and so the nut buried in
+// it -- from turning, and it gives the cheek's printed hole a short flat roof to bridge.
+module cap_key_cut() {
+    back(pilot_y1)
+        up(cap_key_r)
+            cuboid(
+                [2 * cap_flange_d, cap_face - pilot_y1, 2 * cap_flange_d],
+                anchor = FRONT + BOTTOM
+            );
+}
+
 module cap_part(nut) {
     difference() {
-        union() {
-            // A1: the thrust collar
-            back(bearing_t / 2)
-                ycyl(d = collar_d, l = collar_h, anchor = FRONT);
-            // A2: the pilot -- straight while the bearing seat is straight, then 45 degrees
-            // out with the seat's own lead-in cone, a constant pilot_gap off it either way
-            if (pilot_y1 > pilot_y0)
-                back(pilot_y0) ycyl(d = pilot_d0, l = pilot_y1 - pilot_y0, anchor = FRONT);
-            back(pilot_y1) ycyl(d1 = pilot_d1, d2 = pilot_d2, l = wheel_w / 2 - pilot_y1, anchor = FRONT);
-            // A3: the boss, from the wheel's face out through the cheek to the flange
-            back(wheel_w / 2)
-                ycyl(d = cap_boss_d, l = cap_face - wheel_w / 2, anchor = FRONT);
-            // A4: the flange, chamfered on the edge that faces the bed
-            back(cap_face)
-                ycyl(d = cap_flange_d, l = cap_flange_t, anchor = FRONT, chamfer2 = bottom_chamfer);
-        }
-        // A3's key: one flat off the top, from where the pilot's cone first grows past
-        // cap_key_r out to the flange, which stays a full disc. It stops the cap -- and so
-        // the nut buried in it -- from turning, and it gives the cheek's printed hole a
-        // short flat roof to bridge.
-        back(pilot_y1)
-            up(cap_key_r)
-                cuboid(
-                    [2 * cap_flange_d, cap_face - pilot_y1, 2 * cap_flange_d],
-                    anchor = FRONT + BOTTOM
-                );
+        cap_solid(cap_flange_t);
+        cap_key_cut();
         // The screw's own hole, from the collar's tip right through the flange. Sized from
         // BOSL2's screw tables, like the pocket and the head below, rather than by hand.
         back((bearing_t / 2 + axle_face) / 2)
@@ -218,4 +267,21 @@ module cap_part(nut) {
         if (!nut && head_recess > 0) back(axle_face + ovr)
             ycyl(d = head_d + head_fit, l = head_recess + ovr, anchor = BACK);
     }
+}
+
+// --- part A, screwless: the pin cap -----------------------------------
+// Built like cap_part(), along +Y from the midplane; the left-hand one is yflip() of it.
+// With no screw nothing clamps the stack: the collar still lands on the inner race and the
+// flange still floats cap_proud off the cheek, but what keeps the cap in is friction -- the
+// keyed boss in its hole and the A5 pin in the bearing's bore. The pin also does what the
+// screw did for the inner race: it holds it on the axis, so the bearing turns and not the
+// race on the caps. Printed flange-down like the others, the pin is the top of the print.
+module cap_pin_part() {
+    difference() {
+        cap_solid(pin_cap_t);
+        cap_key_cut();
+    }
+    // A5: the pin, from the collar's tip in toward the midplane, chamfered at its tip
+    back(pin_gap / 2)
+        ycyl(d = pin_d, l = pin_len + eps, anchor = FRONT, chamfer1 = pin_lead);
 }

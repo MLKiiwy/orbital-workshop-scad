@@ -44,6 +44,9 @@ tables below is a private parameter: edit it in
 | Screw head will not sit in its counterbore | Raise `head_fit`; it is cut for a 5.5 mm socket cap head |
 | Head stands too proud for your liking | It cannot: a screw longer than the caps need makes both caps' flanges thicker, each by half the excess (5.1 mm each at `screw_len = 30`), so the head always sits flush or below. Up to 25.8 mm the head is counterbored instead, buried 0.8 mm at 25 |
 | W6 dish floor sags on the first layer over it | Raise `web_t` to shallow the dish, or turn bridging up |
+| Pin cap falls out (`axle_style = "pin"`) | Lower `pin_fit` in 0.05 steps, toward a press fit in the bearing's bore (negative) |
+| Pin will not go into the bearing | Raise `pin_fit` in 0.05 steps. A pin that snapped off was too tight |
+| Pin cap wheel rocks | The pin is too loose to hold the inner race on the axis: lower `pin_fit` |
 | Tread looks too coarse / too fine | Lower / raise `tread_tex_size`; `wheel_texture` switches the pattern or turns it off |
 
 ## Frame, rider and handlebar
@@ -102,6 +105,9 @@ tables below is a private parameter: edit it in
   the stem, and the handlebar is loaded every time the figure is pulled off the bike.
 - Whether each arm of the top bar bridges its 13 mm cleanly.
 - Whether an M3 x 30 lands flush at both ends, in two caps with 5.1 mm flanges.
+- Whether the screwless pin caps stay in on friction alone, and whether a 2.9 mm pin
+  printed upright fits the bearing's 3 mm bore and takes the wheel's load across its
+  layer lines.
 - Whether 6 mm lettering is legible printed in PETG. At that size a Liberation Sans Bold
   stem is about 0.8 mm — two extrusion lines at a 0.4 mm nozzle — so it is right at the
   edge of what the printer can resolve. The box side has 6.5 mm of spare wall each side,

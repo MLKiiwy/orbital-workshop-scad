@@ -125,6 +125,10 @@ that opens toward the rider.
 | `cap_proud` | `0.1` | How far an axle cap's flange floats off the cheek's outer face, mm. Small and deliberate: this gap is what keeps the clamp inside the cap-bearing-cap stack instead of letting it squeeze the two fork cheeks together onto the wheel. |
 | `cap_fit` | `0.15` | Clearance between an axle cap's boss and the hole in the cheek it plugs into, mm on diameter |
 | `cap_key` | `0.7` | How much the flat on an axle cap's boss shaves off its radius, mm. That flat is what keys the cap so the nut buried in it cannot spin, and it gives the printed hole a flat roof. |
+| `axle_style` | `"screw"` | Which axle caps the print plate and the assembled view use. "screw" is the tested build: an M3 screw and nut clamp the bearing's inner race between a nut cap and a head cap. "pin" is an experiment, with no hardware but the bearing: a screwless cap pushes into each cheek and a short printed pin on its tip goes into the bearing's bore. The frame and the wheels are the same for both. |
+| `pin_fit` | `0.1` | Allowance on a pin cap's pin in the bearing's bore, mm on diameter. Negative is interference. The pin is what centres the inner race and, with the boss in its hole, what keeps the cap in. |
+| `pin_gap` | `0.4` | Gap left between the tips of the two pins in the middle of the bearing, mm |
+| `pin_cap_t` | `2` | Thickness of a pin cap's flange, mm. No nut, no head and no clamp load to carry, so it is much thinner than a screw cap's flange: it only gives a finger something to push on. |
 | `axle_boss_wall` | `2.2` | Material left around the cap hole in each fork cheek, mm. The hole is as fat as the pilot, so this is the main strength knob on the cheek — and the boss it leaves must still fit inside the fork leg (asserted against fork_tail). |
 | `fork_window` | `true` | Cut a lightening window in each fork leg |
 | `cheek_t` | `5` | Thickness of each fork cheek, mm. The cheeks carry the whole wheel load into the beam, so this is the main strength knob; raise beam_w and rack_w to match. |
