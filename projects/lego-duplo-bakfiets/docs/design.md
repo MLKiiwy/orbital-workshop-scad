@@ -39,7 +39,7 @@ the Customizer and to `-D`.
 ## How the pieces mate
 
 ```
-      T  Rain tent     T1 skirt presses down over the B2 collar
+      T  Rain tent     T1 skirt slips over the B2 collar, T6 ledge sits on its rim
           |
           v
       B  Cargo box     B3 sockets click down onto the F2 deck studs

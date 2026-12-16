@@ -31,7 +31,7 @@ caps.
 
 ```
                       __________           Rain tent  x1
-                      |          \         press-fits over the box rim
+                      |          \         slips over the box rim
                  ==   |  []   []   \
      o     o      |   |             \
     _________     |   |______________\
@@ -150,7 +150,8 @@ nut cannot turn in its pocket, and neither can the cap it sits in.
    is pulling on the wheel's faces rather than on the race: check the bearing is centred
    in its seat.
 6. Press the cargo box down onto the 2x2 deck studs.
-7. Drop the rain tent over the box collar. The taper self-centres it.
+7. Drop the rain tent over the box collar. Its skirt slips over with a little play
+   (`tent_fit`) and the ledge inside it comes to rest on the box rim.
 
 Anything that does not fit: [docs/tuning.md](docs/tuning.md).
 

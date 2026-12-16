@@ -316,8 +316,13 @@ tent_h       = 26;       // [14:1:44]
 tent_wall    = 2;        // [1.6:0.1:4]
 // How far the tent skirt reaches down over the box collar, mm. Must not exceed box_collar_h.
 tent_skirt_h = 4;        // [3:0.5:12]
-// Interference per side between the tent skirt and the box collar, mm. Lower = looser.
-tent_grip    = 0.25;     // [0:0.05:0.6]
+// Gap per side between the tent skirt and the box collar, mm. Negative is interference.
+// Higher = looser. It was -0.25 (a press fit) and the printed tent would not go on.
+tent_fit     = 0.15;     // [-0.3:0.05:0.5]
+// Width of the ledge inside the tent that rests on the box rim, mm. With a gap round the
+// collar nothing else holds the tent up. It has to land on the flat part of the rim, inside
+// the box wall minus the rim's 0.8 mm inner chamfer.
+tent_ledge   = 1;        // [0.6:0.1:1.2]
 // How much of the box's lean the tent mirrors. 1 makes it an exact mirror: vertical at
 // the back, leaning in toward the front by as much as the box leans out.
 tent_mirror  = 1;        // [0:0.05:1.2]
