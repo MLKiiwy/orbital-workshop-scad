@@ -20,7 +20,7 @@ tables below is a private parameter: edit it in
 | Box is too tight / will not seat | Lower `stud_rescale`, or lower `wall_splines_rescale` |
 | Sockets bind on real DUPLO | `wall_splines_rescale = 0.3` — the LEGO.scad author notes this value for Bambu + PETG |
 | Tent falls off the box | Lower `tent_fit` in 0.05 steps (negative is a press fit) |
-| Tent will not go on | Raise `tent_fit` in 0.05 steps. It went from -0.25 to 0.15 after the v4 print |
+| Tent will not go on | Raise `tent_fit` in 0.05 steps. -0.25 would not go on and 0.15 was a bit loose, so it is now 0.05 |
 | Tent rocks or sits crooked on the box | The T6 ledge is not sitting flat on the rim: lower `tent_ledge` if it catches the rim's inner chamfer |
 
 ## Wheels, bearings and the axle
